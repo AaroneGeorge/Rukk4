@@ -161,7 +161,7 @@ export class Scout {
     } catch (e) {
       const reason = revertName(e);
       this.mark(c.name, { scout: this.name, at, result: `write refused: ${reason}` });
-      log({ agent: this.name, event: 'write-refused', payee: c.name, refused: reason });
+      log({ agent: this.name, event: 'write-refused', refused: reason });
       return reason;
     }
     const verdict = await judge(call.request, call.response);

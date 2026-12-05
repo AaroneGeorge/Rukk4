@@ -17,9 +17,8 @@ export type Candidate = {
 };
 
 const TEXT_UPDATED = keccak256(toHex('TextUpdated(uint256,string,string,string)'));
-const DATA_UPDATED = keccak256(toHex('DataUpdated(uint256,string,string,bytes)'));
 const LINKED = keccak256(toHex('Linked(uint256,bytes32,bytes)'));
-const KEYS = ['agent-endpoint[a2a]', 'agent-endpoint[mcp]', 'agent-context', 'accounts[11155111]'];
+const ENDPOINT_KEYS = ['agent-endpoint[a2a]', 'agent-endpoint[mcp]'];
 const STEP = 5000n;
 
 type Log = { address: Address; topics: Hex[]; data: Hex };
@@ -51,21 +50,24 @@ async function linkedNames(from: bigint, to: bigint): Promise<Map<string, string
 export async function census(blocks: bigint): Promise<Candidate[]> {
   const head = await logsClient.getBlockNumber();
   const from = head - blocks;
-  const hits = await logs({ topics: [[TEXT_UPDATED, DATA_UPDATED], null, KEYS.map((k) => keccak256(toHex(k)))] }, from, head);
+  const hits = await logs({ topics: [TEXT_UPDATED, null, ENDPOINT_KEYS.map((k) => keccak256(toHex(k)))] }, from, head);
   const linked = await linkedNames(from, head);
   const found = new Map<string, Address>();
   for (const l of hits) {
     const name = linked.get(`${l.address.toLowerCase()}:${hexToBigInt(l.topics[1]!)}`);
     if (name && name.includes('.')) found.set(name, l.address.toLowerCase() as Address);
   }
-  console.log(`census: ${hits.length} record updates, ${linked.size} linked records, ${found.size} names`);
+  console.log(`census: ${hits.length} endpoint record updates, ${linked.size} linked records, ${found.size} names`);
   const out: Candidate[] = [];
-  for (const [name, resolver] of found) {
-    const [a2a, mcp, web, context, email, payTo, accts] = await Promise.all([
-      text(name, 'agent-endpoint[a2a]'), text(name, 'agent-endpoint[mcp]'), text(name, 'agent-endpoint[web]'),
-      text(name, 'agent-context'), text(name, 'email'), addr(name), accounts(name),
-    ]);
-    out.push({ name, resolver, a2a, mcp, web, context, email, payTo, accounts: accts });
+  const all = [...found];
+  for (let i = 0; i < all.length; i += 20) {
+    out.push(...(await Promise.all(all.slice(i, i + 20).map(async ([name, resolver]) => {
+      const [a2a, mcp, web, context, email, payTo, accts] = await Promise.all([
+        text(name, 'agent-endpoint[a2a]'), text(name, 'agent-endpoint[mcp]'), text(name, 'agent-endpoint[web]'),
+        text(name, 'agent-context'), text(name, 'email'), addr(name), accounts(name),
+      ]);
+      return { name, resolver, a2a, mcp, web, context, email, payTo, accounts: accts };
+    }))));
   }
   return out;
 }

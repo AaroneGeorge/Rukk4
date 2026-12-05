@@ -34,6 +34,8 @@ const scoutCard = (name: string) =>
     skills: [{ id: 'recent_cheques', name: 'Recent cheques', tags: ['log'], description: 'What this scout paid recently, from the public log.', examples: ['recent'] }],
   });
 
+const CENSUS_BLOCKS = 500_000n;
+
 const scoutByPath = new Map(names.scouts.map((n) => [`/a2a/${n.split('.')[0]}`, n]));
 
 function recentFor(agent: string) {
@@ -92,7 +94,15 @@ console.log(`rukka-agents on :${server.port} | cashier key ${cashierWallet ? 'se
 new MailDoor(cashierWallet).start();
 
 if (config.scouts.on && scouts.length) {
-  if (!loadCensus().length) writeJson('census.json', await census(150_000n));
+  const refresh = async () => {
+    try {
+      writeJson('census.json', await census(CENSUS_BLOCKS));
+    } catch (e) {
+      console.error('census failed', e instanceof Error ? e.message : e);
+    }
+  };
+  if (!loadCensus().length) await refresh();
+  setInterval(refresh, 2 * 3600_000);
   let turn = 0;
   const step = Math.max(10_000, Math.floor(config.scouts.intervalMs / scouts.length));
   const tick = async () => {
