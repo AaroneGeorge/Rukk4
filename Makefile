@@ -16,9 +16,10 @@ verify: verify-deps
 verify-deps:
 	cd verify && npm ci --silent --no-audit --no-fund
 
-test:
+test: verify-deps
 	cd contracts && forge test --no-match-path 'test/fork/*'
 	bun test ./sdk ./agents
+	cd verify && node --test
 
 test-fork:
 	cd contracts && forge test --match-path 'test/fork/*' --fork-url $(PUBLIC_RPC)
