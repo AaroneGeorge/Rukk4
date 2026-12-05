@@ -37,7 +37,7 @@ deploy:
 	@DEPLOYER_KEY=$(call key,DEPLOYER_KEY) ETHERSCAN_API_KEY=$(call key,ETHERSCAN_API_KEY) contracts/script/deploy.sh
 
 ens:
-	bun ens/setup.ts
+	cd ens && bun install && bun setup.ts
 
 site:
 	cd site && bun run build

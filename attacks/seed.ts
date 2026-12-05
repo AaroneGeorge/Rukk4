@@ -22,6 +22,8 @@ import {
 const CIRCLE_USDC: Address = '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238';
 const FLOAT = { cashier: 100n * USDC, scout: 40n * USDC } as Record<string, bigint>;
 const TILL = 20n * USDC;
+/** Kept small on purpose: the till swaps tender tokens 1:1, so free MockUSDC can draw Circle USDC out of it. */
+const CIRCLE_TILL = 3n * USDC;
 const HEDERA_TESTNET = 296n;
 
 async function floats() {
@@ -37,10 +39,12 @@ async function floats() {
   const till = await rukka.till(MOCK_USDC);
   if (till < TILL) await sendOk(owner, rukkaCall('stockTill', [MOCK_USDC, TILL - till]), 'stock the till with MockUSDC');
 
+  const circleTill = await rukka.till(CIRCLE_USDC);
   const circle = await pub.readContract({ address: CIRCLE_USDC, abi: erc20Abi, functionName: 'balanceOf', args: [owner.address] });
-  if (circle > 0n) {
-    await sendOk(owner, tokenCall(CIRCLE_USDC, 'approve', [rukka.address, circle]), 'approve Circle USDC');
-    await sendOk(owner, rukkaCall('stockTill', [CIRCLE_USDC, circle]), `stock the till with ${circle} Circle USDC units`);
+  const add = CIRCLE_TILL > circleTill ? (circle < CIRCLE_TILL - circleTill ? circle : CIRCLE_TILL - circleTill) : 0n;
+  if (add > 0n) {
+    await sendOk(owner, tokenCall(CIRCLE_USDC, 'approve', [rukka.address, add]), 'approve Circle USDC');
+    await sendOk(owner, rukkaCall('stockTill', [CIRCLE_USDC, add]), `stock the till with ${Number(add) / 1e6} Circle USDC`);
   }
 }
 
