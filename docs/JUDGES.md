@@ -16,7 +16,7 @@
 - Every cashed cheque paid the address the name resolved to at that block (the `ChequeCashed` event, the token `Transfer` in the same receipt, and an ENS read at that block).
 - Every live attack's transaction is mined and reverted without running out of gas, is the same call as the stored simulation, and that simulation still reverts today with the expected error.
 - Every ENS record claimed resolves through the Universal Resolver.
-- The agent keys are refused on `rukka.policy` and hold their one grant.
+- The cashier key holds the role for `rukka.status`, none for `rukka.policy`, and a policy write from it is refused today.
 
 ## Where to look
 
