@@ -16,6 +16,20 @@ type Visit = { scout: string; at: string; result: string; chequeId?: string };
 const VISITS = 'visited.json';
 const RISKY = /\b(send|pay|transfer|withdraw|swap|buy|sell|mint|burn|deploy|delete|remove|create|post|execute|approve|sign|bet|order|trade)\b/i;
 
+/** Counts only: the names of agents that did not answer are never published. */
+export function scoutTotals() {
+  const visits = Object.values(readJson<Record<string, Visit>>(VISITS, {}));
+  const count = (prefix: string) => visits.filter((v) => v.result.startsWith(prefix)).length;
+  return {
+    called: visits.filter((v) => !v.result.startsWith('skipped')).length,
+    paid: count('paid'),
+    stopped: count('stopped'),
+    noAnswer: count('no answer'),
+    refusedByContract: count('write refused'),
+    skippedByContractFilter: count('skipped'),
+  };
+}
+
 /** No calls to private, local or tailnet hosts, and only http(s). */
 export function isPublicUrl(raw: string): boolean {
   let u: URL;

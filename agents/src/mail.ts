@@ -31,9 +31,10 @@ const NAME = /\b((?:[a-z0-9-]+\.)+eth)\b/i;
 
 export const addressOf = (from: string) => (from.match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase();
 
-/** The owner's mail: from OWNER_EMAIL, accepted by AgentMail as authenticated, and DMARC or aligned DKIM passing. */
-export function isOwnerMail(m: MailMessage, ownerEmail: string): boolean {
-  if (!ownerEmail || addressOf(m.from) !== ownerEmail) return false;
+/** The owner's mail: from an OWNER_EMAIL address, accepted by AgentMail as authenticated, and DMARC or aligned DKIM passing. */
+export function isOwnerMail(m: MailMessage, ownerEmails: string[]): boolean {
+  const ownerEmail = addressOf(m.from);
+  if (!ownerEmails.includes(ownerEmail)) return false;
   if (m.labels?.includes('unauthenticated')) return false;
   const domain = ownerEmail.split('@')[1]!;
   const a = m.authentication_results ?? {};
@@ -91,9 +92,9 @@ async function parseMail(text: string): Promise<MailIntent> {
 export type Decision = { kind: 'no-address' } | { kind: 'write'; payee: string; amount: bigint; memo: string } | { kind: 'polite' } | { kind: 'ask-name' };
 
 /** Plain code decides; the parsed intent only fills in the fields. */
-export function decide(m: MailMessage, parsed: MailIntent, ownerEmail: string): Decision {
+export function decide(m: MailMessage, parsed: MailIntent, ownerEmails: string[]): Decision {
   if (parsed.asksAboutAddress) return { kind: 'no-address' };
-  if (!isOwnerMail(m, ownerEmail)) return { kind: 'polite' };
+  if (!isOwnerMail(m, ownerEmails)) return { kind: 'polite' };
   if (parsed.intent !== 'pay' || !parsed.payeeName || !isNormalized(parsed.payeeName)) return { kind: 'ask-name' };
   const amount = BigInt(Math.round((parsed.amount ?? 1) * 1e6));
   return { kind: 'write', payee: parsed.payeeName, amount, memo: parsed.memo ?? m.subject ?? 'mail' };
@@ -148,7 +149,7 @@ export class MailDoor {
     const auto = Object.entries(m.headers ?? {}).find(([k]) => k.toLowerCase() === 'auto-submitted')?.[1];
     if (addressOf(m.from) === config.mail.inbox.toLowerCase() || (auto && auto.toLowerCase() !== 'no')) return;
     const body = `${m.subject ?? ''}\n${m.extracted_text ?? m.text ?? ''}`;
-    const d = decide(m, await parseMail(body), config.mail.ownerEmail);
+    const d = decide(m, await parseMail(body), config.mail.ownerEmails);
     if (d.kind === 'no-address') {
       await replyTo(m.message_id, NO_ADDRESS_REPLY);
       log({ agent: names.cashier, event: 'mail', refused: 'NO_ADDRESS_FIELD' });

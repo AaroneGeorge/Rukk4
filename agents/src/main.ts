@@ -1,14 +1,13 @@
 import { agentCard, handleRpc, reply, RPC, RpcError } from './a2a.ts';
 import { Cashier, CASHIER_PATH, cashierCard } from './cashier.ts';
-import { census, loadCensus } from './census.ts';
+import { loadCensus, refreshCensus } from './census.ts';
 import { wallet } from './chain.ts';
 import { config, names } from './config.ts';
 import { deskToday } from './desk.ts';
 import { publicLog } from './log.ts';
 import { MailDoor } from './mail.ts';
 import { handleMcp } from './mcp.ts';
-import { Scout } from './scout.ts';
-import { writeJson } from './store.ts';
+import { Scout, scoutTotals } from './scout.ts';
 
 const cashierWallet = config.keys.cashier ? wallet(config.keys.cashier) : undefined;
 const cashier = new Cashier(cashierWallet);
@@ -35,8 +34,6 @@ const scoutCard = (name: string) =>
     skills: [{ id: 'recent_cheques', name: 'Recent cheques', tags: ['log'], description: 'What this scout paid recently, from the public log.', examples: ['recent'] }],
   });
 
-const CENSUS_BLOCKS = 500_000n;
-
 const scoutByPath = new Map(names.scouts.map((n) => [`/a2a/${n.split('.')[0]}`, n]));
 
 function recentFor(agent: string) {
@@ -54,10 +51,11 @@ const server = Bun.serve({
       return json({
         service: 'Rukka agents', site: config.siteUrl,
         agents: { cashier: { name: names.cashier, card: `${config.publicUrl}${CASHIER_PATH}/.well-known/agent-card.json` }, scouts: names.scouts },
-        endpoints: { desk: 'POST /desk {"name":"yourname.eth"}', log: 'GET /log (JSON lines)', mcp: 'POST /mcp (tools: pay_name, cheques_for, about)' },
+        endpoints: { totals: 'GET /totals', desk: 'POST /desk {"name":"yourname.eth"}', log: 'GET /log (JSON lines)', mcp: 'POST /mcp (tools: pay_name, cheques_for, about)' },
       });
     }
     if (path === '/health') return json({ ok: true, desk: deskToday(), scouts: scouts.length, mail: !!config.mail.key });
+    if (path === '/totals') return json({ scouts: scoutTotals(), desk: deskToday() });
     if (path === '/log') return new Response(publicLog(), { headers: { 'content-type': 'application/x-ndjson; charset=utf-8', ...CORS } });
 
     if (path === '/desk' && req.method === 'POST') {
@@ -98,13 +96,14 @@ new MailDoor(cashierWallet).start();
 if (config.scouts.on && scouts.length) {
   const refresh = async () => {
     try {
-      writeJson('census.json', await census(CENSUS_BLOCKS));
+      const r = await refreshCensus();
+      console.log(`census: ${r.added} new names, ${r.total} in all`);
     } catch (e) {
       console.error('census failed', e instanceof Error ? e.message : e);
     }
   };
   if (!loadCensus().length) await refresh();
-  setInterval(refresh, 2 * 3600_000);
+  setInterval(refresh, 30 * 60_000);
   let turn = 0;
   let busy = false;
   let stopping = false;

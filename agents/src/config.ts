@@ -32,7 +32,7 @@ export const config = {
   mail: {
     key: env('AGENTMAIL_API_KEY'),
     inbox: env('AGENTMAIL_INBOX'),
-    ownerEmail: env('OWNER_EMAIL').toLowerCase(),
+    ownerEmails: env('OWNER_EMAIL').toLowerCase().split(',').map((e) => e.trim()).filter(Boolean),
     pollMs: 20_000,
   },
 };

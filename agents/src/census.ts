@@ -19,7 +19,8 @@ export type Candidate = {
 const TEXT_UPDATED = keccak256(toHex('TextUpdated(uint256,string,string,string)'));
 const LINKED = keccak256(toHex('Linked(uint256,bytes32,bytes)'));
 const ENDPOINT_KEYS = ['agent-endpoint[a2a]', 'agent-endpoint[mcp]'];
-const STEP = 5000n;
+const STEP = BigInt(process.env.LOGS_STEP || '5000');
+const FULL_SWEEP = 500_000n;
 
 type Log = { address: Address; topics: Hex[]; data: Hex };
 
@@ -47,9 +48,8 @@ async function linkedNames(from: bigint, to: bigint): Promise<Map<string, string
   return names;
 }
 
-export async function census(blocks: bigint): Promise<Candidate[]> {
-  const head = await logsClient.getBlockNumber();
-  const from = head - blocks;
+/** Names whose agent endpoint records changed in blocks [from, head], read through the Universal Resolver. */
+export async function census(from: bigint, head: bigint): Promise<Candidate[]> {
   const hits = await logs({ topics: [TEXT_UPDATED, null, ENDPOINT_KEYS.map((k) => keccak256(toHex(k)))] }, from, head);
   const linked = await linkedNames(from, head);
   const found = new Map<string, Address>();
@@ -74,10 +74,26 @@ export async function census(blocks: bigint): Promise<Candidate[]> {
 
 export const loadCensus = () => readJson<Candidate[]>('census.json', []);
 
+type Meta = { head: string };
+
+/** Scans the blocks since the last census (all of the last FULL_SWEEP blocks the first time) and merges by name. */
+export async function refreshCensus(): Promise<{ added: number; total: number }> {
+  const head = await logsClient.getBlockNumber();
+  const meta = readJson<Meta | null>('census-meta.json', null);
+  const known = new Map(loadCensus().map((c) => [c.name, c]));
+  const from = meta && known.size ? BigInt(meta.head) - 100n : head - FULL_SWEEP;
+  let added = 0;
+  for (const c of await census(from, head)) {
+    if (!known.has(c.name)) added++;
+    known.set(c.name, c);
+  }
+  writeJson('census.json', [...known.values()]);
+  writeJson('census-meta.json', { head: head.toString() });
+  return { added, total: known.size };
+}
+
 if (import.meta.main) {
-  const blocks = BigInt(process.argv[2] ?? '150000');
-  const found = await census(blocks);
-  writeJson('census.json', found);
-  const reachable = found.filter((c) => c.a2a || c.mcp);
-  console.log(`names ${found.length} | with endpoint ${reachable.length} | with accounts ${found.filter((c) => c.accounts.length).length} | with addr ${found.filter((c) => c.payTo).length}`);
+  const r = await refreshCensus();
+  const all = loadCensus();
+  console.log(`census: ${r.added} new, ${r.total} names | with accounts ${all.filter((c) => c.accounts.length).length} | with addr ${all.filter((c) => c.payTo).length}`);
 }

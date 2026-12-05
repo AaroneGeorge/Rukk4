@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import './helpers.ts';
 import { addressOf, decide, isOwnerMail, mentionsAddress, parseByRules, type MailIntent, type MailMessage } from '../src/mail.ts';
 
-const OWNER = 'owner@example.com';
+const OWNER = ['owner@example.com'];
 const ownerMail = (extra: Partial<MailMessage> = {}): MailMessage => ({
   message_id: 'm1',
   from: 'Owner <owner@example.com>',
@@ -55,8 +55,12 @@ describe('isOwnerMail', () => {
     expect(isOwnerMail(ownerMail({ from: 'eve@example.com' }), OWNER)).toBe(false);
   });
 
+  test('any address on the allow-list is the owner', () => {
+    expect(isOwnerMail(ownerMail(), ['other@example.org', 'owner@example.com'])).toBe(true);
+  });
+
   test('no owner configured is never the owner', () => {
-    expect(isOwnerMail(ownerMail(), '')).toBe(false);
+    expect(isOwnerMail(ownerMail(), [])).toBe(false);
   });
 
   test('the unauthenticated label is refused', () => {
