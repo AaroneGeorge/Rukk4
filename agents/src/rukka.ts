@@ -1,0 +1,98 @@
+import { BaseError, ContractFunctionRevertedError, keccak256, type Address, type Hex } from 'viem';
+import { rukkaAbi } from '../../sdk/src/abi.ts';
+import { consentStatusName } from '../../sdk/src/consent.ts';
+import { dnsEncode } from '../../sdk/src/dns.ts';
+import { locked, pub, type Wallet } from './chain.ts';
+import { config } from './config.ts';
+import { addr, data, text } from './ens.ts';
+
+export const STATUS = ['None', 'Open', 'Cashed', 'Stopped', 'Reclaimed'] as const;
+
+let resolved: Address | undefined = config.rukka;
+
+/** The contract address: env, else the `rukka.chequebook` text on the root name. */
+export async function rukkaAddress(): Promise<Address> {
+  if (resolved) return resolved;
+  const t = await text(config.rootName, 'rukka.chequebook');
+  if (!/^0x[0-9a-fA-F]{40}$/.test(t)) throw new Error('contract address unknown: set RUKKA_ADDRESS or rukka.chequebook');
+  return (resolved = t as Address);
+}
+
+let funder: Address | undefined = config.funder;
+
+/** Whose float backs our agents' cheques: env, else the root name's address record (OWNER). */
+async function funderAddress(): Promise<Address> {
+  if (funder) return funder;
+  const a = await addr(config.rootName);
+  if (!a) throw new Error('funder unknown: set FUNDER_ADDRESS or the root name address');
+  return (funder = a);
+}
+
+const read = async <T>(functionName: string, args: unknown[]): Promise<T> =>
+  (await pub.readContract({ address: await rukkaAddress(), abi: rukkaAbi, functionName: functionName as never, args: args as never })) as T;
+
+export async function consentOf(name: string, account: Address) {
+  const [status, expiresAt] = await read<[number, bigint]>('consentOf', [dnsEncode(name), account]);
+  return { status: consentStatusName[status] ?? 'INVALID', expiresAt };
+}
+
+export async function inspect(name: string) {
+  const [readable, resolver, payTo, accounts, preference, policy] = await read<[boolean, Address, Address, Address[], Hex, Hex]>('inspect', [dnsEncode(name)]);
+  return { readable, resolver, payTo, accounts, preference, policy };
+}
+
+export type Cheque = {
+  writer: Address; funder: Address; payableFrom: bigint; staleAfter: bigint; status: number;
+  token: Address; amount: bigint; drawerNode: Hex; policyHash: Hex; memoHash: Hex; payee: Hex;
+};
+
+export const getCheque = (id: bigint) => read<Cheque>('getCheque', [id]);
+
+export const chequeCount = () => read<bigint>('chequeCount', []);
+
+export async function quoteCash(id: bigint, casher: Address) {
+  const [refusal, payTo, tokenOut, prefIndex] = await read<[Hex, Address, Address, bigint]>('quoteCash', [id, casher]);
+  return { refusal, payTo, tokenOut, prefIndex };
+}
+
+/** keccak256 of the drawer's `rukka.policy` record, the hash a cheque must present. */
+export async function policyHash(drawer: string): Promise<Hex> {
+  const record = await data(drawer, 'rukka.policy');
+  if (record === '0x') throw new Error(`PolicyMissing on ${drawer}`);
+  return keccak256(record);
+}
+
+export type WriteOrder = { drawer: string; payee: string; amount: bigint; payableFrom: bigint; staleAfter: bigint; memoHash: Hex };
+
+export async function writeAs(w: Wallet, o: WriteOrder): Promise<{ id: bigint; tx: Hex }> {
+  const funder = await funderAddress();
+  const address = await rukkaAddress();
+  const args = [dnsEncode(o.drawer), funder, await policyHash(o.drawer), dnsEncode(o.payee), o.amount, o.payableFrom, o.staleAfter, o.memoHash] as const;
+  return locked(w, async () => {
+    const { result, request } = await pub.simulateContract({ account: w.account, address, abi: rukkaAbi, functionName: 'writeAs', args });
+    const tx = await w.writeContract(request);
+    const receipt = await pub.waitForTransactionReceipt({ hash: tx });
+    if (receipt.status !== 'success') throw new Error(`writeAs reverted in ${tx}`);
+    return { id: result, tx };
+  });
+}
+
+export async function stopCheque(w: Wallet, id: bigint): Promise<Hex> {
+  const address = await rukkaAddress();
+  return locked(w, async () => {
+    const { request } = await pub.simulateContract({ account: w.account, address, abi: rukkaAbi, functionName: 'stop', args: [id] });
+    const tx = await w.writeContract(request);
+    await pub.waitForTransactionReceipt({ hash: tx });
+    return tx;
+  });
+}
+
+/** The custom error name of a reverted call, e.g. `OverDailyCap`, or the plain message. */
+export function revertName(e: unknown): string {
+  if (e instanceof BaseError) {
+    const r = e.walk((x) => x instanceof ContractFunctionRevertedError);
+    if (r instanceof ContractFunctionRevertedError && r.data?.errorName) return r.data.errorName;
+    return e.shortMessage;
+  }
+  return e instanceof Error ? e.message : String(e);
+}
