@@ -7,11 +7,13 @@ import { sendForgedNotice, sendRecordedNotice, type RpcOutcome } from '../lib/no
 import { Stamp } from '../components/Stamp';
 import { Empty, Tx } from '../components/ui';
 import { plainReason } from '../lib/reasons';
+import { payeeAddressInputs } from '../lib/abiCheck';
+import { checkName } from '../components/NameField';
 import { ATTACKS, type Attack } from '../repoData';
 
 type Outcome = { state: 'running' } | { state: 'refused'; name: string; plain: string; expected: boolean } | { state: 'passed' } | { state: 'error'; message: string };
 
-const expectedNames = (a: Attack) => a.error.split(/[\s/,]+/).filter(Boolean);
+const expectedNames = (a: Attack) => a.error.split(/\s*\/\s*/).filter(Boolean);
 
 const NOTICE_PLAIN: Record<string, string> = {
   NoticeSignerNotListed: 'The cashier recovered the signer and asked the chequebook’s consentOf: the key is not an account the scout’s name lists.',
@@ -19,7 +21,9 @@ const NOTICE_PLAIN: Record<string, string> = {
 };
 
 const liveNotice = (a: Attack) => a.error === 'NoticeSignerNotListed' || !!a.notice;
-const canRerun = (a: Attack) => !!a.simulate || liveNotice(a);
+const IN_BROWSER = ['abi-no-payee-address'];
+const LOOKALIKE = 'Dukaan.eth';
+const canRerun = (a: Attack) => !!a.simulate || liveNotice(a) || IN_BROWSER.includes(a.check ?? '') || a.error.startsWith('refused with the normalised');
 
 function fromRpc(a: Attack, r: RpcOutcome): Outcome {
   if (r.ok) return { state: 'passed' };
@@ -27,6 +31,25 @@ function fromRpc(a: Attack, r: RpcOutcome): Outcome {
 }
 
 async function rerun(a: Attack, rukka: Address | undefined): Promise<Outcome> {
+  if (a.check === 'abi-no-payee-address' && rukka) {
+    try {
+      const r = await payeeAddressInputs(rukka);
+      if (r.payeeInputs.length) return { state: 'passed' };
+      return {
+        state: 'refused',
+        name: a.error,
+        plain: `Sourcify’s verified ABI: ${r.checked.join(', ')} take no payee address (their only address inputs: ${r.otherInputs.join(', ')}).`,
+        expected: true,
+      };
+    } catch (err) {
+      return { state: 'error', message: `Sourcify did not answer (${(err as Error).message})` };
+    }
+  }
+  if (a.error.startsWith('refused with the normalised')) {
+    const c = checkName(LOOKALIKE);
+    if (c.kind !== 'unnormalized') return { state: 'passed' };
+    return { state: 'refused', name: a.error, plain: `Typed “${c.typed}”: refused, the site shows “${c.normalized}”.`, expected: true };
+  }
   try {
     if (a.notice) return fromRpc(a, await sendRecordedNotice(a.notice));
     if (a.error === 'NoticeSignerNotListed' && rukka) return fromRpc(a, await sendForgedNotice(rukka));
@@ -51,10 +74,10 @@ function Result({ o }: { o: Outcome | undefined }) {
   if (o.state === 'error') return <span className="muted">{o.message}</span>;
   return (
     <span>
-      <span className={`st ${o.expected ? 'paid' : 'stopped'}`}>
+      <code className={o.expected ? 'ok' : 'bad'}>
         {o.name}
         {o.expected ? '' : ' (unexpected)'}
-      </span>
+      </code>
       <br />
       <span className="muted" style={{ fontSize: 14 }}>
         {o.plain}
@@ -89,8 +112,8 @@ export function Attacks() {
       <h1>What the chequebook refuses</h1>
       <p className="lede">
         Each attack with a reverted transaction was sent to Sepolia for real. The button repeats every on-chain attack now, as a read-only call from
-        the attacker’s address, and prints the error the contract returns today. Forged notices go to our live cashier agent, signed by a key made
-        in your browser. The rest are covered by tests in the repository.
+        the attacker’s address, and prints the error the contract returns today. The no-address rule is read from the ABI Sourcify verified, and a
+        forged notice goes to our live cashier agent, signed by a key made in your browser. The rest are covered by tests in the repository.
       </p>
       <div className="btn-row" style={{ margin: '18px 0 26px' }}>
         <button type="button" className="btn" disabled={running || !runnable.length} onClick={() => void runAll()}>
@@ -104,7 +127,7 @@ export function Attacks() {
         {done > 0 && done === runnable.length && !running && <Stamp kind="refused" line={`${done} OF ${runnable.length}`} tilt={-5} className="wall-stamp" />}
       </div>
       <div className="ledger">
-        <table>
+        <table className="wall">
           <caption>Attacks and the refusal each one meets</caption>
           <thead>
             <tr>
@@ -119,17 +142,15 @@ export function Attacks() {
             {list.map((a) => (
               <tr key={a.id}>
                 <td className="num">{a.id}</td>
-                <td>{a.title}</td>
-                <td className="num">{a.error}</td>
+                <td className="w-attack">{a.title}</td>
                 <td>
-                  {a.tx ? <Tx hash={a.tx} label="reverted tx" /> : null}
-                  {a.test && (
-                    <div className="num muted" style={{ fontSize: 12 }}>
-                      {a.test}
-                    </div>
-                  )}
+                  <code>{a.error}</code>
                 </td>
-                <td>{canRerun(a) ? <Result o={outcomes[a.id]} /> : <span className="muted">test only</span>}</td>
+                <td className="w-proof">
+                  {a.tx ? <Tx hash={a.tx} label="reverted tx" /> : null}
+                  {a.test && <div className="tests">{a.test}</div>}
+                </td>
+                <td className="w-result">{canRerun(a) ? <Result o={outcomes[a.id]} /> : <span className="muted">test only</span>}</td>
               </tr>
             ))}
           </tbody>

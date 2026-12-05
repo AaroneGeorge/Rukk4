@@ -816,3 +816,37 @@ pre.cmd {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+.wall td {
+  white-space: normal;
+}
+
+.wall .w-attack {
+  min-width: 190px;
+}
+
+.wall .w-proof {
+  min-width: 150px;
+  max-width: 240px;
+}
+
+.wall .w-result {
+  min-width: 250px;
+}
+
+.wall .tests {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+.wall code.ok {
+  color: var(--green);
+  font-weight: 500;
+}
+
+.wall code.bad {
+  color: var(--red);
+  font-weight: 500;
+}

@@ -13,3 +13,4 @@ export const CAST_RPC = 'https://ethereum-sepolia-rpc.publicnode.com';
 export const ETHERSCAN = 'https://sepolia.etherscan.io';
 
 export const MINT_AMOUNT = 10_000_000n;
+export const SOURCIFY = 'https://sourcify.dev/server';

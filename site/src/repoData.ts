@@ -70,6 +70,7 @@ export type Attack = {
   tx?: Hex;
   simulate?: { from: Address; to: Address; data: Hex };
   notice?: Json;
+  check?: string;
 };
 
 export const ATTACKS: Attack[] | null = (() => {
@@ -83,7 +84,8 @@ export const ATTACKS: Attack[] | null = (() => {
       title: String(a.title ?? ''),
       error: String(a.error ?? ''),
       layer: typeof a.layer === 'string' ? a.layer : undefined,
-      test: typeof a.test === 'string' ? a.test : undefined,
+      test: Array.isArray(a.test) ? a.test.map(String).join(' · ') : typeof a.test === 'string' ? a.test : undefined,
+      check: typeof a.check === 'string' ? a.check : undefined,
       tx: typeof a.tx === 'string' && a.tx.startsWith('0x') ? (a.tx as Hex) : undefined,
       simulate:
         a.simulate && typeof a.simulate === 'object' && asAddress((a.simulate as Json).to)
