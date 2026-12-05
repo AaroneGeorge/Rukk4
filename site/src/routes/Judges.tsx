@@ -2,6 +2,17 @@ import { Link } from 'react-router';
 import { ROOT_NAME } from '../config';
 import { useRukka } from '../chain/hooks';
 import { Addr } from '../components/ui';
+import { CLAIM_GROUPS, EXHIBITS } from '../repoData';
+
+const EXHIBIT_WORDS: Record<string, string> = {
+  open: 'Open and long-dated. Press Cash from your wallet: unless your account is one the name lists, it is refused.',
+  early: 'Dated far ahead. Cashing it now is refused with NotYetPayable.',
+  stopped: 'Stopped by the drawer before its date. Cashing it is refused with ChequeStopped.',
+  cashed: 'Cashed once, to the name’s address record. A second cash is refused with AlreadyCashed.',
+  consent: 'Made out to a name whose listed account has no consent that verifies. Cashing it is refused.',
+  stale: 'Past its stale date. It cannot be cashed; the drawer may take it back.',
+  follow: 'Follows the name: the payee changed its address record after the cheque was written, and the cash paid the new address.',
+};
 
 const LIMITS = [
   'The contract cannot normalise names (ENSIP-15). This site refuses a name that is not in normalised form and shows the normalised spelling; an agent calling the contract directly must normalise for itself.',
@@ -44,6 +55,50 @@ export function Judges() {
           chequebook’s address is published as the <code>rukka.chequebook</code> record on <span className="num">{ROOT_NAME}</span>.
         </li>
       </ol>
+
+      {EXHIBITS.length > 0 && (
+        <section className="section">
+          <h2>Exhibits that stay put</h2>
+          <p>Cheques written on the frozen contract and never touched again, so every refusal can be checked against the chain today.</p>
+          <div className="ledger">
+            <table>
+              <caption>Permanent exhibits</caption>
+              <thead>
+                <tr>
+                  <th scope="col">No.</th>
+                  <th scope="col">What it shows</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXHIBITS.map((e) => (
+                  <tr key={e.label}>
+                    <td className="num">
+                      <Link to={`/cheque/${e.id}`}>{e.id.padStart(4, '0')}</Link>
+                    </td>
+                    <td style={{ whiteSpace: 'normal' }}>{EXHIBIT_WORDS[e.label] ?? e.label}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {CLAIM_GROUPS.length > 0 && (
+        <section className="section">
+          <h2>What we claim</h2>
+          <p>
+            Each line is re-checked from public chain data by <code>make verify</code>, with no keys.
+          </p>
+          <ol className="claims">
+            {CLAIM_GROUPS.map(([id, text]) => (
+              <li key={id}>
+                <span className="num muted">{id}</span> {text}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="section">
         <h2>Honest limits</h2>

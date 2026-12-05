@@ -6,6 +6,8 @@ type Json = Record<string, unknown>;
 const deployments = import.meta.glob<Json>('../../contracts/deployments/11155111.json', { eager: true, import: 'default' });
 const manifests = import.meta.glob<Json>('../../ens/manifest.json', { eager: true, import: 'default' });
 const attackFiles = import.meta.glob<unknown>('../../proofs/attacks.json', { eager: true, import: 'default' });
+const claimFiles = import.meta.glob<Json>('../../proofs/claims.json', { eager: true, import: 'default' });
+const exhibitFiles = import.meta.glob<Json>('../../proofs/exhibits.json', { eager: true, import: 'default' });
 
 const deployment: Json = Object.values(deployments)[0] ?? {};
 const manifest: Json = Object.values(manifests)[0] ?? {};
@@ -93,4 +95,18 @@ export const ATTACKS: Attack[] | null = (() => {
           : undefined,
       notice: a.notice && typeof a.notice === 'object' ? (a.notice as Json) : undefined,
     }));
+})();
+
+export const CLAIM_GROUPS: [string, string][] = (() => {
+  const groups = (Object.values(claimFiles)[0]?.groups ?? {}) as Json;
+  return Object.entries(groups)
+    .filter((e): e is [string, string] => typeof e[1] === 'string')
+    .sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)));
+})();
+
+export const EXHIBITS: { label: string; id: string }[] = (() => {
+  const cheques = (Object.values(exhibitFiles)[0]?.cheques ?? {}) as Json;
+  return Object.entries(cheques)
+    .filter(([, id]) => typeof id === 'string' || typeof id === 'number')
+    .map(([label, id]) => ({ label, id: String(id) }));
 })();

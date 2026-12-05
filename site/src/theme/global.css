@@ -789,3 +789,16 @@ pre.cmd {
     margin-bottom: 22px;
   }
 }
+
+.claims {
+  list-style: none;
+  padding: 0;
+  max-width: var(--measure);
+}
+
+.claims li {
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+}
