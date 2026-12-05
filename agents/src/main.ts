@@ -106,15 +106,26 @@ if (config.scouts.on && scouts.length) {
   if (!loadCensus().length) await refresh();
   setInterval(refresh, 2 * 3600_000);
   let turn = 0;
+  let busy = false;
+  let stopping = false;
   const step = Math.max(10_000, Math.floor(config.scouts.intervalMs / scouts.length));
   const tick = async () => {
+    if (stopping) return;
     const s = scouts[turn++ % scouts.length]!;
+    busy = true;
     try {
       console.log(`${s.name}: ${await s.round()}`);
     } catch (e) {
       console.error(`${s.name} round failed`, e instanceof Error ? e.message : e);
     }
+    busy = false;
+    if (stopping) process.exit(0);
     setTimeout(tick, step);
   };
-  setTimeout(tick, 5_000);
+  setTimeout(tick, 90_000);
+  process.on('SIGTERM', () => {
+    stopping = true;
+    if (!busy) process.exit(0);
+    console.log('stopping after the current scout round');
+  });
 }
