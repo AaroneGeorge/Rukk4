@@ -11,7 +11,8 @@ import { AGENTS, ATTACKS, FIXTURE_NAMES, isOwnName } from '../repoData';
 
 function Counters() {
   const cheques = useCheques();
-  if (cheques.isError) return <ErrorNote title="The ledger could not be read from Sepolia." error={cheques.error} />;
+  if (cheques.isError)
+    return <ErrorNote title="The ledger could not be read from Sepolia just now." error={cheques.error} onRetry={() => void cheques.refetch()} />;
   const list = cheques.data ?? [];
   const by = (s: string) => list.filter((c) => c.status === s).length;
   const outside = new Set(list.filter((c) => c.status === 'Cashed' && !isOwnName(c.payeeName)).map((c) => c.payeeName));
@@ -40,6 +41,7 @@ function Latest() {
   const cheques = useCheques();
   if (cheques.isPending) return <Loading>Reading the latest cheques</Loading>;
   if (cheques.isError) return null;
+
   const latest = [...cheques.data].reverse().slice(0, 12);
   return <ChequeLedger cheques={latest} caption="Latest cheques" empty="No cheque has been written yet. The first one could be yours." />;
 }
@@ -131,7 +133,7 @@ export function Board() {
 
       <section className="section" aria-labelledby="ledger-h">
         <h2 id="ledger-h">The ledger, read from the chain</h2>
-        {rukka.isError && <ErrorNote title="The chequebook could not be found." error={rukka.error} />}
+        {rukka.isError && <ErrorNote title="The chequebook could not be found." error={rukka.error} onRetry={() => void rukka.refetch()} />}
         {!rukka.isError && (
           <>
             <Counters />

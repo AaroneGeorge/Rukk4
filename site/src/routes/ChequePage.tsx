@@ -2,8 +2,7 @@ import { useParams, Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { decodeFunctionData, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
 import { useWriteContract } from 'wagmi';
-import { castCashLine, dnsDecode, NO_PREFERENCE, rukkaAbi, type Cheque as ChequeData } from '@sdk/index';
-import { CAST_RPC } from '../config';
+import { dnsDecode, NO_PREFERENCE, rukkaAbi, type Cheque as ChequeData } from '@sdk/index';
 import { publicClient } from '../chain/clients';
 import { WithWallet } from '../chain/wallet';
 import { useCheque, useChequeTxs, usePrefIndex, useQuote, useRukka, useTender } from '../chain/hooks';
@@ -15,6 +14,7 @@ import { dayTime, money, short, shownStatus } from '../lib/format';
 import { plainReason } from '../lib/reasons';
 import { useTxRunner } from '../lib/tx';
 import { drawerLabel } from '../lib/drawer';
+import { CAST_INDEX_NOTE, castCashCommand } from '../lib/cast';
 
 function quoteSentence(refusal: string, c: ChequeData, account: Address | undefined): string {
   const args: Record<string, readonly unknown[]> = {
@@ -196,12 +196,13 @@ function CastLine({ c }: { c: ChequeData }) {
   const rukka = useRukka().data!;
   const prefIndex = usePrefIndex(c);
   if (c.status !== 'Open') return null;
-  const line = castCashLine(rukka.address, c.id, prefIndex, CAST_RPC);
+  const line = castCashCommand(rukka.address, c.id, prefIndex);
   return (
     <div className="panel">
       <h2>Cash it from an agent</h2>
       <p className="hint">Send from an account the name lists. The money goes to the name’s address record, not to the sender.</p>
       <pre className="cmd">{line}</pre>
+      <p className="hint">{CAST_INDEX_NOTE}</p>
       <CopyButton text={line} label="Copy the cast command" />
     </div>
   );
@@ -224,9 +225,9 @@ function ChequePageBody() {
   const tender = useTender().data;
 
   if (id === null) return <ErrorNote title={`“${raw}” is not a cheque number.`} />;
-  if (rukka.isError) return <ErrorNote title="The chequebook could not be found." error={rukka.error} />;
+  if (rukka.isError) return <ErrorNote title="The chequebook could not be found." error={rukka.error} onRetry={() => void rukka.refetch()} />;
   if (rukka.isPending || cheque.isPending) return <Loading>Fetching cheque No. {id.toString()} from Sepolia</Loading>;
-  if (cheque.isError) return <ErrorNote title={`Cheque No. ${id} could not be read.`} error={cheque.error} />;
+  if (cheque.isError) return <ErrorNote title={`Cheque No. ${id} could not be read just now.`} error={cheque.error} onRetry={() => void cheque.refetch()} />;
   if (!cheque.data)
     return (
       <ErrorNote title={`There is no cheque No. ${id} in this chequebook.`}>
@@ -338,7 +339,14 @@ function ChequePageBody() {
             <dt>Transactions</dt>
             <dd>
               {txs.isPending && <span className="loading">Searching logs</span>}
-              {txs.isError && <span className="muted">Logs unavailable from the public nodes right now.</span>}
+              {txs.isError && (
+                <span className="muted">
+                  The public nodes did not return the logs.{' '}
+                  <button type="button" className="linkish" onClick={() => void txs.refetch()}>
+                    Try again
+                  </button>
+                </span>
+              )}
               {t?.written && (
                 <div>
                   written <Tx hash={t.written} />

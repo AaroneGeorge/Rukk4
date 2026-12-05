@@ -10,7 +10,7 @@ export function Loading({ children }: { children: ReactNode }) {
   );
 }
 
-export function ErrorNote({ title, error, children }: { title: string; error?: unknown; children?: ReactNode }) {
+export function ErrorNote({ title, error, onRetry, children }: { title: string; error?: unknown; onRetry?: () => void; children?: ReactNode }) {
   const detail = error instanceof Error ? ((error as { shortMessage?: string }).shortMessage ?? error.message) : error ? String(error) : null;
   return (
     <div className="note bad" role="alert">
@@ -19,6 +19,11 @@ export function ErrorNote({ title, error, children }: { title: string; error?: u
       </p>
       {detail && <p className="muted">{detail}</p>}
       {children}
+      {onRetry && (
+        <button type="button" className="btn ghost" onClick={onRetry}>
+          Try again
+        </button>
+      )}
     </div>
   );
 }

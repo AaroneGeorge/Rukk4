@@ -804,3 +804,15 @@ pre.cmd {
   display: grid;
   grid-template-columns: 48px 1fr;
 }
+
+.linkish {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

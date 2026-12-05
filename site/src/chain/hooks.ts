@@ -18,11 +18,16 @@ import { publicClient } from './clients';
 
 const tenderAbi = parseAbi(['function tender() view returns (address[])']);
 
+/** Public nodes sometimes hang; a read that takes longer than this fails into a "retry" state instead of spinning. */
+function within<T>(ms: number, what: string, p: Promise<T>): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000} s`)), ms))]);
+}
+
 export function useRukka() {
   return useQuery({
     queryKey: ['chequebook', ROOT_NAME],
     queryFn: async (): Promise<RukkaClient> => {
-      const address = (await chequebookOf(publicClient, ROOT_NAME)) ?? (import.meta.env.DEV ? DEPLOYED_AT : null);
+      const address = (await within(15_000, `Reading ${ROOT_NAME}`, chequebookOf(publicClient, ROOT_NAME))) ?? (import.meta.env.DEV ? DEPLOYED_AT : null);
       if (!address) throw new Error(`${ROOT_NAME} has no rukka.chequebook record on Sepolia yet.`);
       return createRukka({ address, publicClient });
     },
@@ -64,8 +69,9 @@ export function useCheques() {
   return useQuery({
     queryKey: ['cheques', rukka?.address],
     enabled: !!rukka,
-    queryFn: () => rukka!.listCheques(),
+    queryFn: () => within(20_000, 'Reading the ledger', rukka!.listCheques()),
     refetchInterval: 30_000,
+    retry: 2,
   });
 }
 
@@ -75,7 +81,7 @@ export function useCheque(id: bigint | null) {
     queryKey: ['cheque', rukka?.address, id?.toString()],
     enabled: !!rukka && id !== null,
     queryFn: async (): Promise<Cheque | null> => {
-      const c = await rukka!.getCheque(id!);
+      const c = await within(15_000, 'Reading the cheque', rukka!.getCheque(id!));
       return c.status === 'None' ? null : c;
     },
     refetchInterval: 20_000,
@@ -92,7 +98,7 @@ export function useInspect(name: string | null) {
     queryKey: ['inspect', rukka?.address, name],
     enabled: !!rukka && !!name,
     queryFn: async (): Promise<Inspection> => {
-      const view = await rukka!.inspect(name!);
+      const view = await within(20_000, 'The contract read', rukka!.inspect(name!));
       const consents = await Promise.all(view.accounts.map(async (account) => ({ account, ...(await rukka!.consentOf(name!, account)) })));
       return { ...view, consents };
     },
@@ -153,10 +159,14 @@ export function useChequeTxs(id: bigint | null) {
     queryKey: ['chequeTxs', rukka?.address, id?.toString()],
     enabled: !!rukka && id !== null,
     queryFn: async (): Promise<ChequeTxs> => {
-      const latest = await publicClient.getBlockNumber();
+      const latest = await within(10_000, 'Reading the block number', publicClient.getBlockNumber());
       const floor = latest > LOG_WINDOW ? latest - LOG_WINDOW : 0n;
       const fromBlock = DEPLOY_BLOCK && DEPLOY_BLOCK > floor ? DEPLOY_BLOCK : floor;
-      const logs = await publicClient.getContractEvents({ address: rukka!.address, abi: rukkaAbi, args: { id: id! }, fromBlock, toBlock: latest });
+      const logs = await within(
+        15_000,
+        'Searching the logs',
+        publicClient.getContractEvents({ address: rukka!.address, abi: rukkaAbi, args: { id: id! }, fromBlock, toBlock: latest }),
+      );
       const out: ChequeTxs = {};
       for (const l of logs) {
         if (l.eventName === 'ChequeWritten') out.written = l.transactionHash;
@@ -167,6 +177,7 @@ export function useChequeTxs(id: bigint | null) {
       return out;
     },
     staleTime: 20_000,
+    retry: 2,
   });
 }
 

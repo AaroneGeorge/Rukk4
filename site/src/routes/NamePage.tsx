@@ -1,18 +1,18 @@
 import { Link, useParams } from 'react-router';
-import { cashCall, castCashLine, type Cheque } from '@sdk/index';
-import { CAST_RPC } from '../config';
+import { cashCall, type Cheque } from '@sdk/index';
 import { useCheques, usePrefIndex, useRukka, useTokenSymbol } from '../chain/hooks';
 import { ChequeLedger } from '../components/ChequeLedger';
 import { ContractRead } from '../components/ContractRead';
 import { checkName, NameVerdict } from '../components/NameField';
 import { CopyButton, ErrorNote, Loading } from '../components/ui';
 import { money } from '../lib/format';
+import { CAST_INDEX_NOTE, castCashCommand } from '../lib/cast';
 
 function HowToCash({ c }: { c: Cheque }) {
   const rukka = useRukka().data!;
   const prefIndex = usePrefIndex(c);
   const symbol = useTokenSymbol()(c.token);
-  const line = castCashLine(rukka.address, c.id, prefIndex, CAST_RPC);
+  const line = castCashCommand(rukka.address, c.id, prefIndex);
   const call = cashCall(rukka.address, c.id, prefIndex);
   return (
     <div className="panel">
@@ -22,6 +22,7 @@ function HowToCash({ c }: { c: Cheque }) {
         </span>
       </h2>
       <pre className="cmd">{line}</pre>
+      <p className="hint">{CAST_INDEX_NOTE}</p>
       <pre className="cmd">{JSON.stringify(call)}</pre>
       <div className="btn-row">
         <CopyButton text={line} label="Copy cast" />
@@ -66,7 +67,7 @@ export function NamePage() {
       <div className="grid-2 section" style={{ marginTop: 24 }}>
         <div>
           {cheques.isPending && <Loading>Reading the ledger for {name}</Loading>}
-          {cheques.isError && <ErrorNote title="The ledger could not be read." error={cheques.error} />}
+          {cheques.isError && <ErrorNote title="The ledger could not be read just now." error={cheques.error} onRetry={() => void cheques.refetch()} />}
           {cheques.data && (
             <ChequeLedger cheques={[...mine].reverse()} caption={`Cheques to ${name}`} empty="No cheque has been written to this name yet." />
           )}

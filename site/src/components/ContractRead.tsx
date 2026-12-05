@@ -12,7 +12,7 @@ export function ContractRead({ name, chequeToken, amount }: { name: string; cheq
   const symbol = (a: Address) => tender.find((t) => t.address.toLowerCase() === a.toLowerCase())?.symbol ?? 'token';
 
   if (view.isPending) return <Loading>Asking the contract what it reads for {name}</Loading>;
-  if (view.isError) return <ErrorNote title={`The contract’s inspect(${name}) call failed.`} error={view.error} />;
+  if (view.isError) return <ErrorNote title={`The contract’s inspect(${name}) call failed.`} error={view.error} onRetry={() => void view.refetch()} />;
   const v = view.data;
 
   if (!v.readable)
