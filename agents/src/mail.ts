@@ -20,6 +20,7 @@ export type MailMessage = {
   text?: string;
   extracted_text?: string;
   labels?: string[];
+  headers?: Record<string, string>;
   authentication_results?: { spf?: string; dkim?: string; dmarc?: string; dkim_domain?: string; dmarc_domain?: string };
 };
 
@@ -144,6 +145,8 @@ export class MailDoor {
   }
 
   async handle(m: MailMessage) {
+    const auto = Object.entries(m.headers ?? {}).find(([k]) => k.toLowerCase() === 'auto-submitted')?.[1];
+    if (addressOf(m.from) === config.mail.inbox.toLowerCase() || (auto && auto.toLowerCase() !== 'no')) return;
     const body = `${m.subject ?? ''}\n${m.extracted_text ?? m.text ?? ''}`;
     const d = decide(m, await parseMail(body), config.mail.ownerEmail);
     if (d.kind === 'no-address') {

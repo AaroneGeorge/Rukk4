@@ -8,14 +8,16 @@ import { addr, data, text } from './ens.ts';
 
 export const STATUS = ['None', 'Open', 'Cashed', 'Stopped', 'Reclaimed'] as const;
 
-let resolved: Address | undefined = config.rukka;
+let resolved: { address: Address; at: number } | undefined;
 
-/** The contract address: env, else the `rukka.chequebook` text on the root name. */
+/** The contract address: env, else the `rukka.chequebook` text on the root name (re-read every 10 minutes). */
 export async function rukkaAddress(): Promise<Address> {
-  if (resolved) return resolved;
+  if (config.rukka) return config.rukka;
+  if (resolved && Date.now() - resolved.at < 600_000) return resolved.address;
   const t = await text(config.rootName, 'rukka.chequebook');
   if (!/^0x[0-9a-fA-F]{40}$/.test(t)) throw new Error('contract address unknown: set RUKKA_ADDRESS or rukka.chequebook');
-  return (resolved = t as Address);
+  resolved = { address: t as Address, at: Date.now() };
+  return resolved.address;
 }
 
 let funder: Address | undefined = config.funder;
