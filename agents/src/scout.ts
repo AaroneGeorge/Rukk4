@@ -14,6 +14,8 @@ import { appendLine, readJson, writeJson } from './store.ts';
 
 type Visit = { scout: string; at: string; result: string; chequeId?: string };
 const VISITS = 'visited.json';
+/** A host whose agents gave no answer this many times, and never answered, is not called again. */
+const SILENT_HOST_LIMIT = 2;
 const RISKY = /\b(send|pay|transfer|withdraw|swap|buy|sell|mint|burn|deploy|delete|remove|create|post|execute|approve|sign|bet|order|trade)\b/i;
 
 /** Counts only: the names of agents that did not answer are never published. */
@@ -146,9 +148,17 @@ export class Scout {
     const visited = readJson<Record<string, Visit>>(VISITS, {});
     const census = loadCensus();
     const perHost = new Map<string, number>();
-    for (const c of census) if (visited[c.name]) perHost.set(hostOf(c), (perHost.get(hostOf(c)) ?? 0) + 1);
+    const silent = new Map<string, number>();
+    for (const c of census) {
+      const v = visited[c.name];
+      if (!v) continue;
+      perHost.set(hostOf(c), (perHost.get(hostOf(c)) ?? 0) + 1);
+      if (v.result.startsWith('no answer')) silent.set(hostOf(c), (silent.get(hostOf(c)) ?? 0) + 1);
+      else if (/^(paid|stopped)/.test(v.result)) silent.set(hostOf(c), -Infinity);
+    }
     return census
       .filter((c) => endpointOf(c) && c.payTo && c.accounts.length && !c.name.endsWith(`.${names.root}`) && !visited[c.name])
+      .filter((c) => (silent.get(hostOf(c)) ?? 0) < SILENT_HOST_LIMIT)
       .sort((a, b) => (perHost.get(hostOf(a)) ?? 0) - (perHost.get(hostOf(b)) ?? 0))[0];
   }
 
@@ -179,7 +189,7 @@ export class Scout {
     const endpoint = endpointOf(c)!;
     const call = endpoint.kind === 'a2a' ? await callA2a(endpoint.url, this.name) : await callMcp(endpoint.url);
     if (!call.ok || !call.response.trim()) {
-      this.mark(c.name, { scout: this.name, at, result: 'no answer' });
+      this.mark(c.name, { scout: this.name, at, result: `no answer: ${call.response.slice(0, 160)}` });
       log({ agent: this.name, event: 'call', call: `${call.kind} no answer` });
       return 'no answer';
     }
