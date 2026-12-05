@@ -37,7 +37,7 @@ The agent's key cannot change that record: on its resolver it holds a grant for 
 
 ## ENS layout
 
-The root name and every agent are listed in [`ens/manifest.json`](../ens/manifest.json): the root `rukka.eth`, `cashier.rukka.eth` and the scouts, each with its own PermissionedResolver (EAC grants are per resolver), and the fixture payee `dukaan.eth`. Each agent name carries `agent-context`, `agent-endpoint[a2a]`, an ENSIP-25 `agent-registration[...]` link to its ERC-8004 entry, `accounts[11155111]` with a consent proof, `payment-preference` and `rukka.policy`. The root name carries `rukka.chequebook`, the contract address, which is how the site and `make verify` find the contract.
+The root name and every agent are listed in [`ens/manifest.json`](../ens/manifest.json): the root `rukka.eth`, `cashier.rukka.eth` and the scouts, each with its own PermissionedResolver (EAC grants are per resolver), and the fixture payee `dukaan.eth`. Each agent name carries `agent-context`, `agent-endpoint[a2a]`, an ENSIP-25 `agent-registration[...]` link to its ERC-8004 entry, `accounts[11155111]` with a consent proof, `payment-preference` and `rukka.policy`. The root name carries `rukka.chequebook`, the contract address: the site finds the contract through it, and `make verify` checks it against the deployment.
 
 ## Agents
 

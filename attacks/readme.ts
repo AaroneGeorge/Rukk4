@@ -74,15 +74,15 @@ const CHECKLIST: { phrase: string; where: string; groups: string[] }[] = [
   { phrase: 'verify', where: 'ENSIP-28 consent is verified on-chain at cash time', groups: ['C3'] },
   { phrase: 'and pay', where: 'A cheque is payable to a name; the contract pays the name\'s address record when cashed', groups: ['C2', 'C4'] },
   { phrase: 'fleet as a subtree … spawn … prune', where: '`cashier.` and `scout-N.` under the root name; `ens/spawn.ts`, `ens/prune.ts`', groups: ['C10'] },
-  { phrase: 'Enhanced Access Control: delegate the rights to edit specific records', where: 'Each agent key may write exactly `rukka.status` on its own name', groups: ['C8'] },
-  { phrase: 'let agents share them with each other', where: 'All agents write the shared `rukka.board` record on the root name', groups: ['C9'] },
+  { phrase: 'Enhanced Access Control: delegate the rights to edit specific records', where: 'The cashier key may write `rukka.status` on its own name, and is refused on `rukka.policy`', groups: ['C8'] },
+  { phrase: 'let agents share them with each other', where: 'The agent keys are granted one shared record, `rukka.board`, on the root name', groups: ['C9'] },
   { phrase: 'how to reach it over MCP or A2A (ENSIP-26)', where: '`agent-context`, `agent-endpoint[a2a]` on every agent name; live A2A server', groups: ['C11'] },
   { phrase: 'link its name to its entry in an onchain agent registry (ENSIP-25)', where: '`agent-registration[<ERC-8004 registry>][<id>]` on the agent names', groups: ['C11'] },
   { phrase: 'list the accounts it operates with each account\'s signed consent (ENSIP-28)', where: '`accounts[11155111]` + proof records; checked by the contract for every cash and every agent write', groups: ['C3', 'C11'] },
   { phrase: 'which assets and chains it prefers to be paid in (ENSIP-31)', where: '`payment-preference` read and validated on-chain at cash time', groups: ['C5', 'C11'] },
   { phrase: 'not just a cosmetic add-on', where: 'The cheque has no address field; without an on-chain ENS read nothing can be paid', groups: ['C1', 'C2'] },
   { phrase: 'registered on Sepolia … and resolve', where: 'Every record above is read through the Universal Resolver by `make verify`', groups: ['C11'] },
-  { phrase: 'no hard-coded values', where: 'The site and `make verify` find the contract through `rukka.chequebook` on the root name; the payout address is read at cash time', groups: ['C11'] },
+  { phrase: 'no hard-coded values', where: 'The site finds the contract through `rukka.chequebook` on the root name, and `make verify` checks that record; the payout address is read at cash time', groups: ['C11'] },
 ];
 
 function checklist() {

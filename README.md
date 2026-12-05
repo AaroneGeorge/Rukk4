@@ -81,15 +81,15 @@ The prize text, phrase by phrase, and where each part lives.
 | verify | ENSIP-28 consent is verified on-chain at cash time | C3 |
 | and pay | A cheque is payable to a name; the contract pays the name's address record when cashed | C2, C4 |
 | fleet as a subtree … spawn … prune | `cashier.` and `scout-N.` under the root name; `ens/spawn.ts`, `ens/prune.ts` | C10 |
-| Enhanced Access Control: delegate the rights to edit specific records | Each agent key may write exactly `rukka.status` on its own name | C8 |
-| let agents share them with each other | All agents write the shared `rukka.board` record on the root name | C9 |
+| Enhanced Access Control: delegate the rights to edit specific records | The cashier key may write `rukka.status` on its own name, and is refused on `rukka.policy` | C8 |
+| let agents share them with each other | The agent keys are granted one shared record, `rukka.board`, on the root name | C9 |
 | how to reach it over MCP or A2A (ENSIP-26) | `agent-context`, `agent-endpoint[a2a]` on every agent name; live A2A server | C11 |
 | link its name to its entry in an onchain agent registry (ENSIP-25) | `agent-registration[<ERC-8004 registry>][<id>]` on the agent names | C11 |
 | list the accounts it operates with each account's signed consent (ENSIP-28) | `accounts[11155111]` + proof records; checked by the contract for every cash and every agent write | C3, C11 |
 | which assets and chains it prefers to be paid in (ENSIP-31) | `payment-preference` read and validated on-chain at cash time | C5, C11 |
 | not just a cosmetic add-on | The cheque has no address field; without an on-chain ENS read nothing can be paid | C1, C2 |
 | registered on Sepolia … and resolve | Every record above is read through the Universal Resolver by `make verify` | C11 |
-| no hard-coded values | The site and `make verify` find the contract through `rukka.chequebook` on the root name; the payout address is read at cash time | C11 |
+| no hard-coded values | The site finds the contract through `rukka.chequebook` on the root name, and `make verify` checks that record; the payout address is read at cash time | C11 |
 | live demo | https://rukka.pages.dev | the site reads Sepolia directly |
 <!-- checklist:end -->
 
