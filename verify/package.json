@@ -1,0 +1,14 @@
+{
+  "name": "rukka-verify",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "main": "core.mjs",
+  "exports": { ".": "./core.mjs" },
+  "bin": { "rukka-verify": "verify.mjs" },
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "viem": "2.58.10"
+  }
+}
