@@ -1,0 +1,30 @@
+{
+  "rukka": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+  "drawer": "0xD92C7a78B0d156DA616258BE2Fea23A332a581b1",
+  "payee": "dukaan.eth",
+  "consentName": "consent-fixture.dukaan.eth",
+  "cheques": {
+    "open": "7",
+    "early": "8",
+    "stopped": "9",
+    "cashed": "10",
+    "consent": "11",
+    "stale": "12",
+    "follow": "13"
+  },
+  "txs": {
+    "consentFixture": "0xcae7d07a5bee8e5e8b372b21c56581ceeaa3cd065c68d823283cd3052ca254c0",
+    "write_open": "0xfc49dc14314cb6048b5e6627bdeb12ad8d924e8b398623407b544216ff8c8a8f",
+    "write_early": "0x795a9d03cdb989bcfc3611e9716792c522ac3b783738d4211a110ff7c0a5191f",
+    "write_stopped": "0x162c37f785db02fc352c7b7066b9b8f6821e882fec9a9e86dfbb56965393a8e5",
+    "write_cashed": "0xb5ac4aead29f9d1d140c566bad9ee97d01d53e7ce354a6924bb245e8fa3a427e",
+    "write_consent": "0x8ddf6275487b2b1efdb815b89026b75f30a81e9b86f22954dbb77ef78f9e5448",
+    "write_stale": "0xae21302d4acc669ee066eb81c9bc2972f07c73838c727ba44d0cfd2bd30f01e6",
+    "stop": "0x48dec2c0336f37a4d40e88cbfdc1aad320d4a11d90228a362c5e5f814a9db962",
+    "cash": "0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535",
+    "follow_write": "0x0b7c6241f1da5c596bfab2f1dcaf307f25907da1018c95eec57f5af38870939b",
+    "follow_records": "0x0cf25643acf8ae166c0c3c7151cecde09f37b28ddabfe945a6eaece52b907271",
+    "follow_cash": "0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0"
+  },
+  "formerPayTo": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813"
+}
