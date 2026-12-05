@@ -1,6 +1,7 @@
 import { BaseError, ContractFunctionRevertedError, keccak256, parseEventLogs, type Address, type Hex } from 'viem';
 import { rukkaAbi } from '../../sdk/src/abi.ts';
 import { consentStatusName } from '../../sdk/src/consent.ts';
+import { pickPreference } from '../../sdk/src/preference.ts';
 import { dnsEncode } from '../../sdk/src/dns.ts';
 import { locked, pub, type Wallet } from './chain.ts';
 import { config } from './config.ts';
@@ -51,11 +52,6 @@ export type Cheque = {
 export const getCheque = (id: bigint) => read<Cheque>('getCheque', [id]);
 
 export const chequeCount = () => read<bigint>('chequeCount', []);
-
-export async function quoteCash(id: bigint, casher: Address) {
-  const [refusal, payTo, tokenOut, prefIndex] = await read<[Hex, Address, Address, bigint]>('quoteCash', [id, casher]);
-  return { refusal, payTo, tokenOut, prefIndex };
-}
 
 /** keccak256 of the drawer's `rukka.policy` record, the hash a cheque must present. */
 export async function policyHash(drawer: string): Promise<Hex> {
@@ -114,4 +110,11 @@ export function revertName(e: unknown): string {
     return e.shortMessage;
   }
   return e instanceof Error ? e.message : String(e);
+}
+
+/** The `prefIndex` a cash of this cheque must pass: the payee's earliest payable ENSIP-31 entry, as the contract picks it. */
+export async function prefIndexFor(name: string, id: bigint): Promise<bigint> {
+  const [view, c, tender] = await Promise.all([inspect(name), getCheque(id), read<Address[]>('tender', [])]);
+  const tills = new Map(await Promise.all(tender.map(async (t) => [t.toLowerCase(), await read<bigint>('till', [t])] as const)));
+  return pickPreference(view.preference, { chequeToken: c.token, amount: c.amount, tender, till: (t) => tills.get(t.toLowerCase()) ?? 0n }).prefIndex;
 }

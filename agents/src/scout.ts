@@ -9,7 +9,7 @@ import { judge, type Verdict } from './judge.ts';
 import { log } from './log.ts';
 import { sendMail } from './mail.ts';
 import { scheduleBoard, setText } from './records.ts';
-import { consentOf, inspect, quoteCash, revertName, rukkaAddress, stopCheque, writeAs, writeRefusal } from './rukka.ts';
+import { consentOf, inspect, prefIndexFor, revertName, rukkaAddress, stopCheque, writeAs, writeRefusal } from './rukka.ts';
 import { readJson, writeJson } from './store.ts';
 
 type Visit = { scout: string; at: string; result: string; chequeId?: string };
@@ -190,7 +190,7 @@ export class Scout {
         log({ agent: this.name, event: 'stop-failed', chequeId: id.toString(), refused: revertName(e) });
       }
     }
-    const notice = await this.notify(c, call.a2aUrl, account, id, at, payableFrom, staleAfter, stopped);
+    const notice = await this.notify(c, call.a2aUrl, id, at, payableFrom, staleAfter, stopped);
     const result = stopped ? `stopped: ${verdict.why}` : `paid: ${verdict.why}`;
     this.mark(c.name, { scout: this.name, at, result, chequeId: id.toString() });
     log({
@@ -203,9 +203,9 @@ export class Scout {
     return result;
   }
 
-  private async notify(c: Candidate, a2aUrl: string | undefined, account: Address, id: bigint, at: string, payableFrom: bigint, staleAfter: bigint, stopped?: Verdict) {
+  private async notify(c: Candidate, a2aUrl: string | undefined, id: bigint, at: string, payableFrom: bigint, staleAfter: bigint, stopped?: Verdict) {
     const rukka = await rukkaAddress();
-    const prefIndex = await quoteCash(id, account).then((q) => q.prefIndex).catch(() => NO_PREFERENCE);
+    const prefIndex = await prefIndexFor(c.name, id).catch(() => NO_PREFERENCE);
     const signed = await signNotice({
       account: this.w.account as Parameters<typeof signNotice>[0]['account'],
       rukka,

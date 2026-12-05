@@ -9,7 +9,7 @@ import { DeskLimit, reserve } from './desk.ts';
 import { log } from './log.ts';
 import { verifyNotice } from './notices.ts';
 import { scheduleBoard, setText } from './records.ts';
-import { chequeCount, consentOf, getCheque, inspect, quoteCash, revertName, rukkaAddress, STATUS, writeAs } from './rukka.ts';
+import { chequeCount, consentOf, getCheque, prefIndexFor, revertName, rukkaAddress, STATUS, writeAs } from './rukka.ts';
 
 export const CASHIER_PATH = '/a2a/cashier';
 
@@ -49,12 +49,10 @@ export async function chequesFor(name: string): Promise<OpenCheque[]> {
   const n = Number(await chequeCount());
   const all = await Promise.all(Array.from({ length: n }, (_, i) => getCheque(BigInt(i + 1)).then((c) => ({ id: BigInt(i + 1), c }))));
   const mine = all.filter(({ c }) => c.payee.toLowerCase() === dns && STATUS[c.status] === 'Open');
-  if (!mine.length) return [];
-  const view = await inspect(name);
   const rukka = await rukkaAddress();
   return Promise.all(
     mine.map(async ({ id, c }) => {
-      const prefIndex = view.accounts.length ? (await quoteCash(id, view.accounts[0]!)).prefIndex : NO_PREFERENCE;
+      const prefIndex = await prefIndexFor(name, id).catch(() => NO_PREFERENCE);
       return {
         id: id.toString(), amount: (Number(c.amount) / 1e6).toString(), token: c.token,
         payableFrom: new Date(Number(c.payableFrom) * 1000).toISOString(), staleAfter: new Date(Number(c.staleAfter) * 1000).toISOString(),

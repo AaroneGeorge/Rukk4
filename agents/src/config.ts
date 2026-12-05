@@ -46,5 +46,4 @@ export const fleet = [names.cashier, ...names.scouts];
 
 export const userAgent = `rukka-scout (+${config.siteUrl})`;
 
-export const CHAIN_ID = 11155111;
 export const USDC = 1_000_000n;
