@@ -48,5 +48,6 @@ forge verify-contract "$address" src/Rukka.sol:Rukka --chain sepolia --verifier 
   --constructor-args "$args" --watch || echo "Sourcify verification failed; retry with the same command"
 if [ -n "${ETHERSCAN_API_KEY:-}" ]; then
   forge verify-contract "$address" src/Rukka.sol:Rukka --chain sepolia --verifier etherscan \
-    --etherscan-api-key "$ETHERSCAN_API_KEY" --constructor-args "$args" --watch || echo "Etherscan verification failed"
+    --etherscan-api-key "$ETHERSCAN_API_KEY" --constructor-args "$args" --watch \
+    || echo "Etherscan still pending or failed: forge verify-check <GUID> --chain sepolia"
 fi
