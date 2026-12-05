@@ -11,7 +11,7 @@ import {
   type RukkaClient,
 } from '@sdk/index';
 import { ROOT_NAME } from '../config';
-import { DEPLOY_BLOCK } from '../repoData';
+import { DEPLOY_BLOCK, DEPLOYED_AT } from '../repoData';
 import { publicClient } from './clients';
 
 const tenderAbi = parseAbi(['function tender() view returns (address[])']);
@@ -20,7 +20,7 @@ export function useRukka() {
   return useQuery({
     queryKey: ['chequebook', ROOT_NAME],
     queryFn: async (): Promise<RukkaClient> => {
-      const address = await chequebookOf(publicClient, ROOT_NAME);
+      const address = (await chequebookOf(publicClient, ROOT_NAME)) ?? (import.meta.env.DEV ? DEPLOYED_AT : null);
       if (!address) throw new Error(`${ROOT_NAME} has no rukka.chequebook record on Sepolia yet.`);
       return createRukka({ address, publicClient });
     },

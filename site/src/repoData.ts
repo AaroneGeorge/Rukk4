@@ -12,6 +12,8 @@ const manifest: Json = Object.values(manifests)[0] ?? {};
 
 const asAddress = (v: unknown): Address | null => (typeof v === 'string' && isAddress(v) ? getAddress(v) : null);
 
+export const DEPLOYED_AT: Address | null = asAddress(deployment.Rukka);
+
 export const DEPLOY_BLOCK: bigint | null = (() => {
   const b = deployment.blockNumber ?? deployment.block ?? deployment.deployBlock;
   return typeof b === 'number' || typeof b === 'string' ? BigInt(b) : null;
@@ -30,7 +32,7 @@ export const AGENTS: AgentEntry[] = (() => {
       name,
       role: typeof entry.role === 'string' ? entry.role : name.split('.')[0]!.replace(/-\d+$/, ''),
       resolver: asAddress(entry.resolver),
-      key: asAddress(entry.key ?? entry.account ?? entry.address),
+      key: asAddress(entry.key) ?? asAddress(entry.address) ?? asAddress(entry.account),
       agentId: typeof id === 'string' || typeof id === 'number' ? String(id) : null,
     });
   };

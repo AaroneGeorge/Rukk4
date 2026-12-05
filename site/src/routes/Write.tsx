@@ -159,6 +159,22 @@ export function Write() {
         cashed.
       </p>
 
+      <section aria-label="Preview of the cheque" style={{ marginTop: 22 }}>
+        <Cheque
+          face={{
+            payeeName: name ?? '',
+            amount,
+            symbol: token?.symbol ?? 'USDC',
+            decimals,
+            payableFrom,
+            staleAfter,
+            memoHash,
+            drawer: wallet.address ? short(wallet.address) : 'you',
+            chequebook: rukka.data?.address,
+          }}
+        />
+      </section>
+
       {rukka.isError && <ErrorNote title="The chequebook could not be found, so nothing can be written yet." error={rukka.error} />}
 
       <div className="grid-2 section" style={{ marginTop: 24 }}>
@@ -280,7 +296,7 @@ export function Write() {
         </form>
 
         <div>
-          {name ? (
+          {name && rukka.data ? (
             <ContractRead name={name} chequeToken={token?.address} amount={amount} />
           ) : (
             <div className="panel">
@@ -291,22 +307,6 @@ export function Write() {
         </div>
       </div>
 
-      <section className="section" aria-label="Preview">
-        <p className="kicker">Preview</p>
-        <Cheque
-          face={{
-            payeeName: name ?? '',
-            amount,
-            symbol: token?.symbol ?? 'USDC',
-            decimals,
-            payableFrom,
-            staleAfter,
-            memoHash,
-            drawer: wallet.address ? short(wallet.address) : 'you',
-            chequebook: rukka.data?.address,
-          }}
-        />
-      </section>
     </>
   );
 }
