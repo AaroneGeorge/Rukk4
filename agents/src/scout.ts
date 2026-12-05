@@ -14,8 +14,9 @@ import { appendLine, readJson, writeJson } from './store.ts';
 
 type Visit = { scout: string; at: string; result: string; chequeId?: string };
 const VISITS = 'visited.json';
-/** A host whose agents gave no answer this many times, and never answered, is not called again. */
-const SILENT_HOST_LIMIT = 2;
+/** A site whose agents gave this many more non-answers than answers is not called again. */
+const SILENT_SITE_LIMIT = 2;
+const PLATFORMS = /\.(vercel\.app|pages\.dev|workers\.dev|run\.app|railway\.app|sslip\.io|cloudfront\.net|netlify\.app|onrender\.com|fly\.dev|herokuapp\.com|ngrok-free\.app|ngrok\.app|trycloudflare\.com)$/;
 const RISKY = /\b(send|pay|transfer|withdraw|swap|buy|sell|mint|burn|deploy|delete|remove|create|post|execute|approve|sign|bet|order|trade)\b/i;
 
 /** Counts only: the names of agents that did not answer are never published. */
@@ -128,7 +129,11 @@ export function endpointOf(c: Pick<Candidate, 'a2a' | 'mcp'>): { kind: 'a2a' | '
   return undefined;
 }
 
-const hostOf = (c: Candidate) => new URL(endpointOf(c)?.url ?? 'http://none').hostname;
+/** The site an agent runs on: its registrable domain, or its own subdomain on a shared hosting platform. */
+export function siteOf(c: Pick<Candidate, 'a2a' | 'mcp'>): string {
+  const host = new URL(endpointOf(c)?.url ?? 'http://none').hostname;
+  return host.split('.').slice(PLATFORMS.test(host) ? -3 : -2).join('.');
+}
 
 export function noticeText(o: { id: bigint; name: string; scout: string; at: string; payableFrom: bigint; staleAfter: bigint; cast: string; stopped?: Verdict }) {
   const date = (s: bigint) => new Date(Number(s) * 1000).toISOString();
@@ -147,19 +152,20 @@ export class Scout {
   private next(): Candidate | undefined {
     const visited = readJson<Record<string, Visit>>(VISITS, {});
     const census = loadCensus();
-    const perHost = new Map<string, number>();
+    const calls = new Map<string, number>();
     const silent = new Map<string, number>();
+    const add = (m: Map<string, number>, k: string, n: number) => m.set(k, (m.get(k) ?? 0) + n);
     for (const c of census) {
       const v = visited[c.name];
-      if (!v) continue;
-      perHost.set(hostOf(c), (perHost.get(hostOf(c)) ?? 0) + 1);
-      if (v.result.startsWith('no answer')) silent.set(hostOf(c), (silent.get(hostOf(c)) ?? 0) + 1);
-      else if (/^(paid|stopped)/.test(v.result)) silent.set(hostOf(c), -Infinity);
+      if (!v || !endpointOf(c)) continue;
+      add(calls, siteOf(c), 1);
+      if (v.result.startsWith('no answer')) add(silent, siteOf(c), 1);
+      else if (/^(paid|stopped)/.test(v.result)) add(silent, siteOf(c), -1);
     }
     return census
       .filter((c) => endpointOf(c) && c.payTo && c.accounts.length && !c.name.endsWith(`.${names.root}`) && !visited[c.name])
-      .filter((c) => (silent.get(hostOf(c)) ?? 0) < SILENT_HOST_LIMIT)
-      .sort((a, b) => (perHost.get(hostOf(a)) ?? 0) - (perHost.get(hostOf(b)) ?? 0))[0];
+      .filter((c) => (silent.get(siteOf(c)) ?? 0) < SILENT_SITE_LIMIT)
+      .sort((a, b) => (calls.get(siteOf(a)) ?? 0) - (calls.get(siteOf(b)) ?? 0))[0];
   }
 
   private mark(name: string, v: Visit) {

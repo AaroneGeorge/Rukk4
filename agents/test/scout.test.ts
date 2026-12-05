@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { config } from './helpers.ts';
 
-const { isPublicUrl, questionFor, noticeText } = await import('../src/scout.ts');
+const { isPublicUrl, questionFor, noticeText, siteOf } = await import('../src/scout.ts');
 
 describe('isPublicUrl', () => {
   test.each([
@@ -70,5 +70,17 @@ describe('noticeText', () => {
     expect(t).toContain('empty reply');
     expect(t).toContain(`${config.siteUrl}/cheque/12`);
     expect(t).not.toContain(base.cast);
+  });
+});
+
+describe('siteOf', () => {
+  test('groups subdomains of one domain', () => {
+    expect(siteOf({ a2a: '', mcp: 'https://research--agentflare.leofranklin.me/mcp' })).toBe('leofranklin.me');
+    expect(siteOf({ a2a: '', mcp: 'https://shop.leofranklin.me/mcp' })).toBe('leofranklin.me');
+  });
+
+  test('keeps teams apart on shared hosting platforms', () => {
+    expect(siteOf({ a2a: 'https://spear-blush.vercel.app/a', mcp: '' })).toBe('spear-blush.vercel.app');
+    expect(siteOf({ a2a: 'https://odds-network.mathew.workers.dev/x', mcp: '' })).toBe('mathew.workers.dev');
   });
 });
