@@ -105,6 +105,15 @@ async function cashableAccount(name: string): Promise<Address | undefined> {
   return undefined;
 }
 
+/** The agent's public endpoint to call: A2A first, else MCP. */
+export function endpointOf(c: Pick<Candidate, 'a2a' | 'mcp'>): { kind: 'a2a' | 'mcp'; url: string } | undefined {
+  if (c.a2a && isPublicUrl(c.a2a)) return { kind: 'a2a', url: c.a2a };
+  if (c.mcp && isPublicUrl(c.mcp)) return { kind: 'mcp', url: c.mcp };
+  return undefined;
+}
+
+const hostOf = (c: Candidate) => new URL(endpointOf(c)?.url ?? 'http://none').hostname;
+
 export function noticeText(o: { id: bigint; name: string; scout: string; at: string; payableFrom: bigint; staleAfter: bigint; cast: string; stopped?: Verdict }) {
   const date = (s: bigint) => new Date(Number(s) * 1000).toISOString();
   if (o.stopped) {
@@ -118,9 +127,15 @@ export function noticeText(o: { id: bigint; name: string; scout: string; at: str
 export class Scout {
   constructor(public name: string, private w: Wallet) {}
 
+  /** The next unvisited name, from the host we have called least, so many teams hear from us early. */
   private next(): Candidate | undefined {
     const visited = readJson<Record<string, Visit>>(VISITS, {});
-    return loadCensus().find((c) => (c.a2a || c.mcp) && c.payTo && c.accounts.length && !c.name.endsWith(`.${names.root}`) && !visited[c.name]);
+    const census = loadCensus();
+    const perHost = new Map<string, number>();
+    for (const c of census) if (visited[c.name]) perHost.set(hostOf(c), (perHost.get(hostOf(c)) ?? 0) + 1);
+    return census
+      .filter((c) => endpointOf(c) && c.payTo && c.accounts.length && !c.name.endsWith(`.${names.root}`) && !visited[c.name])
+      .sort((a, b) => (perHost.get(hostOf(a)) ?? 0) - (perHost.get(hostOf(b)) ?? 0))[0];
   }
 
   private mark(name: string, v: Visit) {
@@ -134,16 +149,15 @@ export class Scout {
     let c: Candidate | undefined;
     let account: Address | undefined;
     while ((c = this.next())) {
-      const endpoint = c.a2a || c.mcp;
-      if (!isPublicUrl(endpoint)) { this.mark(c.name, { scout: this.name, at: new Date().toISOString(), result: 'skipped: endpoint not public' }); continue; }
-      account = await cashableAccount(c.name).catch(() => undefined);
+      account = await cashableAccount(c.name);
       if (account) break;
       this.mark(c.name, { scout: this.name, at: new Date().toISOString(), result: 'skipped: contract filter' });
     }
     if (!c || !account) return 'no candidate left';
     const at = new Date().toISOString();
     this.mark(c.name, { scout: this.name, at, result: 'calling' });
-    const call = c.a2a && isPublicUrl(c.a2a) ? await callA2a(c.a2a, this.name) : await callMcp(c.mcp);
+    const endpoint = endpointOf(c)!;
+    const call = endpoint.kind === 'a2a' ? await callA2a(endpoint.url, this.name) : await callMcp(endpoint.url);
     if (!call.ok || !call.response.trim()) {
       this.mark(c.name, { scout: this.name, at, result: 'no answer' });
       log({ agent: this.name, event: 'call', call: `${call.kind} no answer` });
