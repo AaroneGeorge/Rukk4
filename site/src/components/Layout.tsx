@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { NavLink, Outlet, Link } from 'react-router';
 import { ROOT_NAME } from '../config';
 import { useRukka } from '../chain/hooks';
-import { Addr } from './ui';
+import { Addr, Loading } from './ui';
 
 const HeaderWallet = lazy(() => import('./HeaderWallet'));
 
@@ -46,7 +46,9 @@ export function Layout() {
       </header>
       <main>
         <div className="wrap">
-          <Outlet />
+          <Suspense fallback={<Loading>Opening the page</Loading>}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
       <footer className="footer">
