@@ -288,6 +288,29 @@ export function createChecks(ctx) {
       return { ok: true, detail: `${receipt.status} in block ${receipt.blockNumber}; ${(c.expect?.events ?? []).map((e) => e.name).join(', ') || 'no events checked'}` };
     },
 
+    async 'outside-cheques'(c) {
+      const count = await client.readContract({ address: ctx.rukka, abi, functionName: 'chequeCount' });
+      const ids = Array.from({ length: Number(count) }, (_, i) => BigInt(i + 1));
+      const cheques = [];
+      for (let i = 0; i < ids.length; i += 200) {
+        const batch = await client.multicall({
+          allowFailure: false,
+          contracts: ids.slice(i, i + 200).map((id) => ({ address: ctx.rukka, abi, functionName: 'getCheque', args: [id] })),
+        });
+        cheques.push(...batch);
+      }
+      const drawers = new Set(c.drawers.map((n) => namehash(n)));
+      const ours = (name) => name === c.root || name.endsWith(`.${c.root}`) || c.ownNames.includes(name);
+      const outside = cheques
+        .filter((q) => drawers.has(q.drawerNode))
+        .map((q) => ({ name: dnsDecode(q.payee), status: q.status }))
+        .filter((q) => !ours(q.name));
+      const cashed = outside.filter((q) => q.status === 2);
+      const names = new Set(cashed.map((q) => q.name));
+      const ok = outside.length >= c.expect.minWritten && cashed.length >= c.expect.minCashed && names.size >= c.expect.minNames;
+      return { ok, detail: `${outside.length} agent cheques to outside names, ${cashed.length} cashed by ${names.size} distinct names` };
+    },
+
     async cash(c) {
       const receipt = await client.getTransactionReceipt({ hash: c.tx });
       if (receipt.status !== 'success') return { ok: false, detail: `status ${receipt.status}` };
