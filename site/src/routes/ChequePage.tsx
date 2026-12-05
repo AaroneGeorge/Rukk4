@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { decodeFunctionData, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
 import { useWriteContract } from 'wagmi';
-import { castCashLine, dnsDecode, namehash, NO_PREFERENCE, rukkaAbi, type Cheque as ChequeData } from '@sdk/index';
+import { castCashLine, dnsDecode, NO_PREFERENCE, rukkaAbi, type Cheque as ChequeData } from '@sdk/index';
 import { CAST_RPC } from '../config';
 import { publicClient } from '../chain/clients';
 import { useCheque, useChequeTxs, useInspect, useQuote, useRukka, useTender } from '../chain/hooks';
@@ -13,14 +13,7 @@ import { useWallet, WalletButton } from '../components/Wallet';
 import { dayTime, money, short, shownStatus } from '../lib/format';
 import { plainReason } from '../lib/reasons';
 import { useTxRunner } from '../lib/tx';
-import { AGENTS } from '../repoData';
-
-const agentByNode = new Map(AGENTS.map((a) => [namehash(a.name), a.name]));
-
-export function drawerLabel(c: ChequeData): string {
-  if (c.drawerNode === zeroHash) return short(c.writer);
-  return agentByNode.get(c.drawerNode) ?? `agent ${short(c.drawerNode, 8, 4)}`;
-}
+import { drawerLabel } from '../lib/drawer';
 
 function quoteSentence(refusal: string, c: ChequeData, account: Address | undefined): string {
   const args: Record<string, readonly unknown[]> = {

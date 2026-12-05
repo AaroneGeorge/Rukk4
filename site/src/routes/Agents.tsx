@@ -7,6 +7,7 @@ import {
   permissionedResolverAbi,
   pickPreference,
   readText,
+  ResolverRole,
   RukkaKey,
 } from '@sdk/index';
 import { ROOT_NAME } from '../config';
@@ -38,7 +39,11 @@ function useGrants(resolver: Address | undefined, key: Address | undefined) {
           ? publicClient.readContract({ address: resolver!, abi: permissionedResolverAbi, functionName: 'roles', args: [keyResource(k), key!] })
           : publicClient.readContract({ address: resolver!, abi: permissionedResolverAbi, functionName: 'roleCount', args: [keyResource(k)] });
       const [statusRoles, statusCount, policyRoles] = await Promise.all([read('roles', RukkaKey.status), read('roleCount', RukkaKey.status), read('roles', RukkaKey.policy)]);
-      return { statusRoles, statusCount, policyRoles };
+      return {
+        statusEdit: (statusRoles & ResolverRole.SET_TEXT) !== 0n,
+        statusHolders: (statusCount / ResolverRole.SET_TEXT) & 0xfn,
+        policyEdit: (policyRoles & ResolverRole.SET_DATA) !== 0n,
+      };
     },
     retry: 0,
   });
@@ -59,6 +64,7 @@ function AgentCard({ agent }: { agent: AgentEntry }) {
   });
 
   const t = texts.data ?? {};
+  const context = t[RukkaKey.context];
   const decoded = view.data && view.data.policy !== '0x' ? decodePolicy(view.data.policy) : null;
   const valid = view.data?.consents.filter((c) => c.statusName === 'VALID') ?? [];
   const pick =
@@ -80,7 +86,16 @@ function AgentCard({ agent }: { agent: AgentEntry }) {
           <dt>Status record</dt>
           <dd>{t[RukkaKey.status] || <span className="muted">empty</span>}</dd>
           <dt>Says of itself</dt>
-          <dd>{t[RukkaKey.context] || <span className="muted">no agent-context</span>}</dd>
+          <dd>
+            {context ? (
+              <details className="context">
+                <summary>{context.replace(/^#.*\n/, '').split('\n')[0]}</summary>
+                <pre className="cmd">{context}</pre>
+              </details>
+            ) : (
+              <span className="muted">no agent-context</span>
+            )}
+          </dd>
           <dt>Pays to</dt>
           <dd>{view.data.payTo !== zeroAddress ? <Addr a={view.data.payTo} /> : <span className="muted">no address record</span>}</dd>
           <dt>Policy on its name</dt>
@@ -102,11 +117,14 @@ function AgentCard({ agent }: { agent: AgentEntry }) {
             {grants.data && (
               <>
                 <div>
-                  <span className="num">rukka.status</span>: key <Addr a={key!} /> {grants.data.statusRoles > 0n ? 'may edit' : 'may not edit'}
-                  <span className="muted"> ({grants.data.statusCount.toString()} holder{grants.data.statusCount === 1n ? '' : 's'})</span>
+                  <span className="num">rukka.status</span>: key <Addr a={key!} /> {grants.data.statusEdit ? 'may edit' : 'may not edit'}
+                  <span className="muted">
+                    {' '}
+                    ({grants.data.statusHolders.toString()} holder{grants.data.statusHolders === 1n ? '' : 's'} of this edit right)
+                  </span>
                 </div>
                 <div>
-                  <span className="num">rukka.policy</span>: key {grants.data.policyRoles > 0n ? 'may edit (unexpected)' : 'refused by ENS'}
+                  <span className="num">rukka.policy</span>: key {grants.data.policyEdit ? 'may edit (unexpected)' : 'refused by ENS'}
                 </div>
               </>
             )}
@@ -167,7 +185,7 @@ export function Agents() {
       {rukka.isPending && <Loading>Finding the chequebook</Loading>}
       {rukka.isError && <ErrorNote title="The chequebook could not be found." error={rukka.error} />}
       {rukka.data && (
-        <div className="grid-2 section" style={{ marginTop: 24 }}>
+        <div className="agents-list section" style={{ marginTop: 24 }}>
           {AGENTS.map((a) => (
             <AgentCard key={a.name} agent={a} />
           ))}

@@ -284,11 +284,11 @@
 
 .face-stamp {
   position: absolute;
-  right: 18%;
-  top: 22%;
-  width: 230px;
+  left: 46%;
+  top: 36%;
+  width: 220px;
   height: auto;
-  opacity: 0.86;
+  opacity: 0.9;
   mix-blend-mode: multiply;
   pointer-events: none;
 }

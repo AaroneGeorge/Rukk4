@@ -1,6 +1,9 @@
 import { Link } from 'react-router';
 import { ROOT_NAME } from '../config';
-import { useCheques, useRukka } from '../chain/hooks';
+import { useCheques, useRukka, useTender } from '../chain/hooks';
+import { Cheque } from '../components/Cheque';
+import { shownStatus } from '../lib/format';
+import { drawerLabel } from '../lib/drawer';
 import { ChequeLedger } from '../components/ChequeLedger';
 import { ErrorNote, Loading } from '../components/ui';
 import { AGENTS, ATTACKS, FIXTURE_NAMES, isOwnName } from '../repoData';
@@ -38,6 +41,34 @@ function Latest() {
   if (cheques.isError) return null;
   const latest = [...cheques.data].reverse().slice(0, 12);
   return <ChequeLedger cheques={latest} caption="Latest cheques" empty="No cheque has been written yet. The first one could be yours." />;
+}
+
+function LatestCheque() {
+  const cheques = useCheques();
+  const rukka = useRukka();
+  const tender = useTender().data;
+  const c = cheques.data?.at(-1);
+  if (!c || !rukka.data) return null;
+  const token = tender?.find((t) => t.address.toLowerCase() === c.token.toLowerCase());
+  return (
+    <Link to={`/cheque/${c.id}`} className="hero-cheque" aria-label={`Latest cheque, No. ${c.id}`}>
+      <Cheque
+        face={{
+          id: c.id,
+          payeeName: c.payeeName,
+          amount: c.amount,
+          symbol: token?.symbol ?? 'USDC',
+          decimals: token?.decimals ?? 6,
+          payableFrom: c.payableFrom,
+          staleAfter: c.staleAfter,
+          memoHash: c.memoHash,
+          drawer: drawerLabel(c),
+          chequebook: rukka.data.address,
+          shown: shownStatus(c.status, c.staleAfter),
+        }}
+      />
+    </Link>
+  );
 }
 
 function Fleet() {
@@ -79,6 +110,7 @@ export function Board() {
           See what it refuses
         </Link>
       </div>
+      <LatestCheque />
 
       <section className="section" aria-labelledby="ledger-h">
         <h2 id="ledger-h">The ledger, read from the chain</h2>

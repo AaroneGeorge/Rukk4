@@ -19,7 +19,7 @@ export function Stamp({ kind, line, tilt = -8, className = '' }: { kind: StampKi
       <defs>
         <filter id={`ink${id}`} x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={word.length * 7} result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 1.55" result="mask" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.2" result="mask" />
           <feComposite in="SourceGraphic" in2="mask" operator="in" result="speckled" />
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="3" result="warp" />
           <feDisplacementMap in="speckled" in2="warp" scale="2.2" />
