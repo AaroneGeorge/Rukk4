@@ -380,8 +380,20 @@
   }
 
   .face-stamp {
-    right: 8%;
-    top: 30%;
-    width: 170px;
+    left: 30%;
+    top: 60%;
+    width: 150px;
+  }
+
+  .bank {
+    font-size: 18px;
+  }
+
+  .face-head {
+    flex-wrap: wrap;
+  }
+
+  .face-meta {
+    text-align: left;
   }
 }

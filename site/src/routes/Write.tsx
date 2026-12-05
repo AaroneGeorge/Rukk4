@@ -177,14 +177,27 @@ export function Write() {
 
       {rukka.isError && <ErrorNote title="The chequebook could not be found, so nothing can be written yet." error={rukka.error} />}
 
-      <div className="grid-2 section" style={{ marginTop: 24 }}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (canWrite && wallet.ready && !needMint && !needApprove) void write();
-          }}
-        >
+      <form
+        className="write-grid section"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (canWrite && wallet.ready && !needMint && !needApprove) void write();
+        }}
+      >
+        <div className="w-name">
           <NameField value={typed} onChange={setTyped} check={checkName(typed)} />
+        </div>
+        <div className="w-read">
+          {name && rukka.data ? (
+            <ContractRead name={name} chequeToken={token?.address} amount={amount} />
+          ) : (
+            <div className="panel">
+              <h3>What the contract reads</h3>
+              <p className="muted">Type a name to see its resolver, where it pays today, which accounts may cash, and the coin the contract will pick.</p>
+            </div>
+          )}
+        </div>
+        <div className="w-rest">
           <div className="grid-2" style={{ gap: 18 }}>
             <div className="field">
               <label htmlFor="amount">Amount ({token?.symbol ?? 'test USDC'})</label>
@@ -293,19 +306,8 @@ export function Write() {
               </div>
             )}
           </div>
-        </form>
-
-        <div>
-          {name && rukka.data ? (
-            <ContractRead name={name} chequeToken={token?.address} amount={amount} />
-          ) : (
-            <div className="panel">
-              <h3>What the contract reads</h3>
-              <p className="muted">Type a name to see its resolver, where it pays today, which accounts may cash, and the coin the contract will pick.</p>
-            </div>
-          )}
         </div>
-      </div>
+      </form>
 
     </>
   );

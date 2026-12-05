@@ -31,6 +31,7 @@ html {
 
 body {
   margin: 0;
+  overflow-wrap: anywhere;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--serif);
@@ -340,6 +341,7 @@ select.input {
 
 .ledger table {
   width: 100%;
+  overflow-wrap: normal;
   border-collapse: collapse;
   font-size: 15px;
 }
@@ -374,6 +376,12 @@ select.input {
 
 .ledger .r {
   text-align: right;
+}
+
+.ledger td.num,
+.ledger td.hand,
+.ledger td:has(> .st) {
+  white-space: nowrap;
 }
 
 .ledger .hand {
@@ -709,4 +717,74 @@ pre.cmd {
 
 .hero-cheque:hover .cheque {
   border-color: var(--rule-strong);
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 16px;
+  }
+
+  .brand {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .brand-name {
+    font-size: 28px;
+  }
+
+  .masthead-row {
+    align-items: center;
+  }
+
+  .nav {
+    gap: 2px 14px;
+    font-size: 15px;
+  }
+
+  .ledger {
+    padding-left: 30px;
+  }
+
+  .ledger::before {
+    left: 18px;
+  }
+
+  .counter .n {
+    font-size: 24px;
+  }
+}
+
+.write-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'name read'
+    'rest read';
+  gap: 0 var(--gap);
+  align-items: start;
+  margin-top: 24px;
+}
+
+.w-name {
+  grid-area: name;
+}
+
+.w-read {
+  grid-area: read;
+}
+
+.w-rest {
+  grid-area: rest;
+}
+
+@media (max-width: 760px) {
+  .write-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'name' 'read' 'rest';
+  }
+
+  .w-read {
+    margin-bottom: 22px;
+  }
 }

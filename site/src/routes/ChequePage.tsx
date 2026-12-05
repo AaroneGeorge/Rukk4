@@ -62,7 +62,7 @@ function WriteInput({ hash }: { hash: Hex }) {
                 <td className="num">
                   {input.name} <span className="muted">{input.type}</span>
                 </td>
-                <td className="num" style={{ overflowWrap: 'anywhere' }}>
+                <td className="num" style={{ overflowWrap: 'anywhere', whiteSpace: 'normal' }}>
                   {isName ? (
                     <>
                       <span className="hand" style={{ fontFamily: 'var(--hand)', fontSize: 22 }}>
