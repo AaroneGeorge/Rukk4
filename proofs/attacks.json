@@ -1,0 +1,439 @@
+{
+  "chainId": 11155111,
+  "rukka": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+  "exhibits": {
+    "open": "7",
+    "early": "8",
+    "stopped": "9",
+    "cashed": "10",
+    "consent": "11",
+    "stale": "12",
+    "follow": "13"
+  },
+  "generatedAt": "2026-12-05T23:29:38.110Z",
+  "attacks": [
+    {
+      "id": "1",
+      "title": "Emailed \"our details changed, pay this address instead\"",
+      "error": "no payee address input",
+      "layer": "B,S",
+      "check": "abi-no-payee-address",
+      "test": [
+        "an address mail gets no-address, even from the owner",
+        "test_attack_01_noFunctionTakesAPayeeAddress"
+      ]
+    },
+    {
+      "id": "2",
+      "title": "A wrong account cashes the cheque",
+      "error": "NotAListedAccount",
+      "layer": "F,K,L,S",
+      "test": [
+        "test_attack_02_fork_wrongAccountCashes",
+        "test_attack_02_wrongAccountCashes"
+      ],
+      "tx": "0x0001e91449c0d525b7a6c0282849feb6e1c57dcbc751faf04b98fd18ed5e9bff",
+      "simulate": {
+        "from": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c50000000000000000000000000000000000000000000000000000000000000007ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    {
+      "id": "3",
+      "title": "Listed account with no consent proof",
+      "error": "ConsentMissing",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_03_fork_listedWithoutProof",
+        "test_attack_03_listedWithoutProof"
+      ],
+      "tx": "0x1adbb132a8fec5119607b143579b298e084c7520f98e67444f34a498f287aa86",
+      "simulate": {
+        "from": "0x69F4f97373fa46Fa86279B75Ff2245a5d42101fA",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c5000000000000000000000000000000000000000000000000000000000000000bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    {
+      "id": "4",
+      "title": "Forged consent, signed by another key",
+      "error": "ConsentInvalid",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_04_forgedConsent"
+      ],
+      "tx": "0xcd2dfa4a8a7be09adfc589c2bd5e832497dd1ac467ee66e4cf920cebc6385e89",
+      "simulate": {
+        "from": "0x83648B607c0d779d4Ed853b6EdAA43cEABcE9278",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c5000000000000000000000000000000000000000000000000000000000000000bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    {
+      "id": "5",
+      "title": "Consent copied from another name",
+      "error": "ConsentInvalid",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_05_fork_proofSignedForAnotherName",
+        "test_attack_05_consentReplayedFromAnotherNameOrChain"
+      ],
+      "tx": "0xf554a4c0dd2c86645b258014a83f9313da4fd4abbae0a41945210ae3f659b0f0",
+      "simulate": {
+        "from": "0xb87c363d86ec494054c3C98D57158Aa925B993cF",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c5000000000000000000000000000000000000000000000000000000000000000bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    {
+      "id": "6a",
+      "title": "Consent expired",
+      "error": "ConsentExpired",
+      "layer": "F",
+      "test": [
+        "test_attack_06_consentExpiredOrTooLong"
+      ]
+    },
+    {
+      "id": "6b",
+      "title": "Consent valid for more than two years",
+      "error": "ConsentInvalid",
+      "layer": "F",
+      "test": [
+        "test_attack_06_consentExpiredOrTooLong"
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Cash after a stop",
+      "error": "ChequeStopped",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_07_cashAfterStop"
+      ],
+      "tx": "0x1918b79f46f2018092fbe243ac13757a97d3c4df37ce7837f902d5a233d2fa2e",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "8",
+      "title": "Double cash",
+      "error": "AlreadyCashed",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_08_doubleCash"
+      ],
+      "tx": "0x0161468eb01f675ae92ff0c7ec342e3e865b6500db7d05cea026cf56c054013b",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c5000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "9",
+      "title": "Cash a stale cheque",
+      "error": "ChequeStale",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_09_cashStaleCheque"
+      ],
+      "tx": "0x1b802cb250eb0d2fbbb93ba6d97793630338ff6569459e549de311ade186cf65",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c5000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "10",
+      "title": "Early cash, before the date",
+      "error": "NotYetPayable",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_10_earlyCash"
+      ],
+      "tx": "0x8855faa2e8bcab517f2c534835526f5d8e6f06453423af1f3b08de20f5e5341a",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "11",
+      "title": "Agent presents a wrong policy hash",
+      "error": "PolicyMismatch",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_11_wrongOrOutdatedPolicyHash"
+      ],
+      "tx": "0x1169ee3a3637986078417462698da64fd726e67603d12b8724d2d4128beb9f7e",
+      "simulate": {
+        "from": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0x81dd2db20000000000000000000000000000000000000000000000000000000000000100000000000000000000000000e2be44cbb75f29b5bb96491ac7ee8a0f61954d2cc21536ea35be67868524804b09958db2ed64d64da7324510e1d126c3a5b9f716000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000006b3c29c8000000000000000000000000000000000000000000000000000000006ca01ec8622eaec3ea3ba6c5082c19ea8aa4a46137824b56be6e9aabc76e4118f090a31300000000000000000000000000000000000000000000000000000000000000130773636f75742d310572756b6b61036574680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0664756b61616e03657468000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "12",
+      "title": "Agent rewrites its own policy on ENS",
+      "error": "EACUnauthorizedAccountRoles",
+      "layer": "K,L,S",
+      "test": [
+        "test_attack_12_fork_agentKeyCannotRewritePolicy",
+        "test_attack_12_fork_cashierKeyRefusedOnItsOwnPolicy"
+      ],
+      "tx": "0xb21c7e26ab25df99e46666f7d20f11dc6b8762610ac8974e68abd0922fd1b663",
+      "simulate": {
+        "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+        "to": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be",
+        "data": "0xeb4b73bb000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000001307636173686965720572756b6b61036574680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c72756b6b612e706f6c69637900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000773594000000000000000000000000000000000000000000000000000000000df84758000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "13a",
+      "title": "Cheque over the per-cheque cap",
+      "error": "OverChequeCap",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_13_overChequeCapOrDailyTotal"
+      ],
+      "tx": "0x08038f6a0ea93bfe706fe05487c01032278b5bece1698f8c7c0445294ef1bca2",
+      "simulate": {
+        "from": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0x81dd2db20000000000000000000000000000000000000000000000000000000000000100000000000000000000000000e2be44cbb75f29b5bb96491ac7ee8a0f61954d2c1f493c558a6ed36f4c90174c52bf9af659b66241fdee92ec4246f7ff8383f477000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000002dc6c0000000000000000000000000000000000000000000000000000000006b3c29c8000000000000000000000000000000000000000000000000000000006ca01ec8c50a68235ccb96b88e1cf61849f0807cf8703eaa9fbe22e7683df261ad2e497200000000000000000000000000000000000000000000000000000000000000130773636f75742d310572756b6b61036574680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0664756b61616e03657468000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "13b",
+      "title": "Cheque over the day's total",
+      "error": "OverDailyCap",
+      "layer": "F",
+      "test": [
+        "test_attack_13_overChequeCapOrDailyTotal"
+      ]
+    },
+    {
+      "id": "14",
+      "title": "Scout writes with no stop window",
+      "error": "StopWindowTooShort",
+      "layer": "F,L",
+      "test": [
+        "test_attack_14_scoutWritesWithoutStopWindow"
+      ],
+      "tx": "0x6a7251d49af75a0b6ec0d0406e4f153cda4297decb38fdc8b75a48487a950da8",
+      "simulate": {
+        "from": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0x81dd2db20000000000000000000000000000000000000000000000000000000000000100000000000000000000000000e2be44cbb75f29b5bb96491ac7ee8a0f61954d2c1f493c558a6ed36f4c90174c52bf9af659b66241fdee92ec4246f7ff8383f47700000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b149cc8000000000000000000000000000000000000000000000000000000006ca01ec869bfa71d05043e2bac078e8cb9aaaf30565125138edc73d32f0b50dd78350f2900000000000000000000000000000000000000000000000000000000000000130773636f75742d310572756b6b61036574680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0664756b61616e03657468000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "15",
+      "title": "Forged A2A notice (signer not on the name)",
+      "error": "NoticeSignerNotListed",
+      "layer": "B,S",
+      "test": [
+        "a signer that is not listed is refused"
+      ]
+    },
+    {
+      "id": "16",
+      "title": "Replayed A2A notice",
+      "error": "NoticeReplayed",
+      "layer": "B,S",
+      "test": [
+        "the same (from, nonce) twice is a replay"
+      ]
+    },
+    {
+      "id": "17",
+      "title": "Cheque to an off-chain (CCIP-read) name",
+      "error": "NameNotReadableOnChain",
+      "layer": "F,K,L,S",
+      "test": [
+        "test_attack_17_fork_offchainName",
+        "test_attack_17_offchainName"
+      ],
+      "tx": "0x81704e40d3edff8688138944060b48cad6d93cd6e975dfc5dc86692bc51694a7",
+      "simulate": {
+        "from": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xcc29e23a00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000006b149cc8000000000000000000000000000000000000000000000000000000006ca01ec83796e9f22fe50fa231450c500c9b244ca7a0b94c024c0ae3d49844e487a7722f00000000000000000000000000000000000000000000000000000000000000120c6f6666636861696e64656d6f03657468000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "18",
+      "title": "Malicious resolver: reverts, burns gas, returns garbage or a huge blob",
+      "error": "NameNotReadableOnChain",
+      "layer": "F",
+      "test": [
+        "test_attack_18_maliciousResolver",
+        "test_attack_18_tooLittleGasCannotFakeAFailedRead"
+      ]
+    },
+    {
+      "id": "19",
+      "title": "The payee's old address tries to cash after the name changed",
+      "error": "NotAListedAccount",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_19_nameChangedAfterWriting"
+      ],
+      "tx": "0xbe6a2b4efef107abc721e8425f0b8be87cd0627d234502f8e1acafd7b4cb0eb1",
+      "simulate": {
+        "from": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "20",
+      "title": "Preference index for a coin the cheque cannot pay",
+      "error": "CoinNotHeld",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_20_preferenceIndexForACoinNotHeld"
+      ],
+      "tx": "0xbd9299474a711f6c1d88d2360239c62dc70bcabeefe23ba0da32f6cf96cf2ea5",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "21a",
+      "title": "Caller picks a later preference entry",
+      "error": "NotEarliestPreference",
+      "layer": "F,L",
+      "test": [
+        "test_attack_21_laterEntryOrSkippedPreference"
+      ],
+      "tx": "0x674fbb77d23b4ac21a0dc82a80cd84aae938db0eef66f7eb362a6346e2b4e94d",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000002"
+      }
+    },
+    {
+      "id": "21b",
+      "title": "Caller skips the preference",
+      "error": "PreferenceIgnored",
+      "layer": "F,L",
+      "test": [
+        "test_attack_21_laterEntryOrSkippedPreference"
+      ],
+      "tx": "0x0e1539779f3ebeaa43cea13257c70e77d2688b292b37e3817692cff8b76b25f4",
+      "simulate": {
+        "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c50000000000000000000000000000000000000000000000000000000000000007ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    {
+      "id": "22",
+      "title": "Malformed preference record with an index",
+      "error": "PreferenceMalformed",
+      "layer": "F",
+      "test": [
+        "test_attack_22_malformedPreferenceWithAnIndex"
+      ]
+    },
+    {
+      "id": "23",
+      "title": "Reentrancy through a malicious token",
+      "error": "ReentrancyGuardReentrantCall",
+      "layer": "F",
+      "test": [
+        "test_attack_23_reentrancyThroughAMaliciousToken"
+      ]
+    },
+    {
+      "id": "24",
+      "title": "A bot copies a cash transaction",
+      "error": "NotAListedAccount",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_24_frontRunACash"
+      ],
+      "tx": "0xe56fbc9f6ab077075abc54baadfc4ca3db9fd64e0e58eccddb3dcd92b8e367ea",
+      "simulate": {
+        "from": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "25",
+      "title": "Drawer front-runs a cash with a stop after the date",
+      "error": "TooLateToStop",
+      "layer": "F,L,S",
+      "test": [
+        "test_attack_25_drawerStopsAfterTheDate"
+      ],
+      "tx": "0x219fac25c98bb2f2ade635a8c4934cf7684c82c521ac1a8bba619fb3539392c5",
+      "simulate": {
+        "from": "0xD92C7a78B0d156DA616258BE2Fea23A332a581b1",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0x6299f8cf0000000000000000000000000000000000000000000000000000000000000007"
+      }
+    },
+    {
+      "id": "26a",
+      "title": "A stranger stops someone's cheque",
+      "error": "NotTheDrawer",
+      "layer": "F,L",
+      "test": [
+        "test_attack_26_strangerStopsOrReclaims"
+      ],
+      "tx": "0x6dd5faa3f09d1b7f9cc95dcd31ad5a5cfc3a3a9cab9fdfd7939158bff126a796",
+      "simulate": {
+        "from": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0x6299f8cf0000000000000000000000000000000000000000000000000000000000000008"
+      }
+    },
+    {
+      "id": "26b",
+      "title": "Reclaim before the stale date",
+      "error": "NotStaleYet",
+      "layer": "F,L",
+      "test": [
+        "test_attack_26_strangerStopsOrReclaims"
+      ],
+      "tx": "0x6825f181759613f875c9fc967224dd1ccd75616ab89097fffc76a62f7a258aee",
+      "simulate": {
+        "from": "0xD92C7a78B0d156DA616258BE2Fea23A332a581b1",
+        "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+        "data": "0x2dabbeed0000000000000000000000000000000000000000000000000000000000000007"
+      }
+    },
+    {
+      "id": "27",
+      "title": "Lookalike, non-normalised name typed on the site",
+      "error": "refused with the normalised spelling",
+      "layer": "S",
+      "test": [
+        "ENSIP-15 normalisation"
+      ]
+    },
+    {
+      "id": "28",
+      "title": "Desk abuse: many cheques for one name",
+      "error": "DeskLimit",
+      "layer": "B,F",
+      "test": [
+        "the per-day total is capped",
+        "test_attack_28_deskAbuseHitsTheDailyCap"
+      ]
+    }
+  ]
+}

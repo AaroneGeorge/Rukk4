@@ -31,6 +31,8 @@ function header() {
 
 function proofCell(cs: Claim[]) {
   const parts = cs.map((c) => {
+    if (c.kind === 'sourcify') return `[Sourcify](https://repo.sourcify.dev/11155111/${rukka}) exact match, [Etherscan](${ES}/address/${rukka}#code); source files compared with \`contracts/src/\``;
+    if (c.kind === 'abi-no-payee-address') return `the verified ABI ([Etherscan](${ES}/address/${rukka}#code)): no state-changing function takes an address other than \`token\` or \`funder\``;
     if (c.tx) return `${c.claim}: ${txLink(c.tx)}`;
     if (c.kind === 'record') return `${c.claim} (record read through the Universal Resolver)`;
     if (c.kind === 'call') return `${c.claim} (\`eth_call\`)`;
@@ -42,12 +44,14 @@ function proofCell(cs: Claim[]) {
 function claimsTable() {
   const byGroup = new Map<string, Claim[]>();
   for (const c of claims) byGroup.set(c.group, [...(byGroup.get(c.group) ?? []), c]);
-  const rows = [...byGroup.entries()].map(([g, cs]) => {
+  const order = (g: string) => Number(g.slice(1));
+  const rows = [...byGroup.entries()].sort(([a], [b]) => order(a) - order(b)).map(([g, cs]) => {
     const related = attacks.filter((a) => attackGroups[a.id.replace(/[a-z]$/, '')]?.includes(g)).map((a) => a.id);
     const recheck = [`\`make verify\` (${cs.map((c) => c.id).join(', ')})`, ...(related.length ? [`attacks ${related.join(', ')}`] : [])].join('; ');
     return `| ${g} | ${groups[g] ?? cs[0]!.claim} | ${proofCell(cs)} | ${recheck} |`;
   });
-  rows.push(`| A | ${attacks.length} attacks, each refused | [docs/ATTACKS.md](docs/ATTACKS.md), [proofs/attacks.json](proofs/attacks.json) | \`make attack\` |`);
+  const distinct = new Set(attacks.map((a) => a.id.replace(/[a-z]$/, ''))).size;
+  rows.push(`| A | ${distinct} attacks (${attacks.length} refusals), each refused | [docs/ATTACKS.md](docs/ATTACKS.md), [proofs/attacks.json](proofs/attacks.json) | \`make attack\` |`);
   return ['| # | Claim | Proof | Re-check |', '|---|---|---|---|', ...rows].join('\n');
 }
 

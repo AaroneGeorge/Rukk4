@@ -17,7 +17,7 @@ export const GROUPS: Record<string, string> = {
   C9: 'Agents share one record on the parent name (EAC)',
   C10: 'The fleet is a subtree; agents are spawned and pruned',
   C11: 'Agents publish ENSIP-25/26/28/31 records, and the site finds the contract through ENS',
-  C12: 'Outside teams\' agents were paid by name',
+  C12: "Our scouts wrote cheques to other teams' agents, payable to their names",
 };
 
 const statusOf = { Cashed: '2', Stopped: '3' };
@@ -128,7 +128,8 @@ async function main() {
   add({ id: 'C11.chequebook', group: 'C11', claim: `${NAMES.root} publishes the contract address in rukka.chequebook`, kind: 'record', name: NAMES.root, record: { type: 'text', key: RukkaKey.chequebook }, expect: { equals: '$rukka' } });
   add({ id: 'C11.28', group: 'C11', claim: `${NAMES.cashier} lists its accounts (ENSIP-28)`, kind: 'record', name: NAMES.cashier, record: { type: 'data', key: accountsKey() } });
   add({ id: 'C11.31', group: 'C11', claim: `${NAMES.cashier} publishes a payment preference (ENSIP-31)`, kind: 'record', name: NAMES.cashier, record: { type: 'data', key: RukkaKey.preference } });
-  add({ id: 'C11.26', group: 'C11', claim: `${NAMES.cashier} publishes agent-context and an A2A endpoint (ENSIP-26)`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: RukkaKey.endpoint('a2a') } });
+  add({ id: 'C11.26a', group: 'C11', claim: `${NAMES.cashier} publishes what it does in agent-context (ENSIP-26)`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: RukkaKey.context } });
+  add({ id: 'C11.26b', group: 'C11', claim: `${NAMES.cashier} publishes its A2A endpoint (ENSIP-26)`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: RukkaKey.endpoint('a2a') } });
   const reg = Object.keys((manifest.names[NAMES.cashier] as { records?: { text?: Record<string, string> } })?.records?.text ?? {}).find((k) => k.startsWith('agent-registration['));
   if (need(reg, 'C11: no ENSIP-25 agent-registration record on the cashier')) {
     add({ id: 'C11.25', group: 'C11', claim: `${NAMES.cashier} links its ERC-8004 entry (ENSIP-25, registry ${ERC8004_REGISTRY})`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: reg }, expect: { equals: '1' } });

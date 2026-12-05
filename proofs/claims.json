@@ -1,7 +1,7 @@
 {
   "chainId": 11155111,
-  "rukka": "0x9f22b82dcfdeefe5417137222a3ccf3679b8d8c9",
-  "generatedAt": "2026-12-05T22:58:35.703Z",
+  "rukka": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
+  "generatedAt": "2026-12-05T23:30:26.858Z",
   "groups": {
     "C0": "The contract is verified, and its verified source is the source in this repo",
     "C1": "No function takes a payee address",
@@ -15,7 +15,7 @@
     "C9": "Agents share one record on the parent name (EAC)",
     "C10": "The fleet is a subtree; agents are spawned and pruned",
     "C11": "Agents publish ENSIP-25/26/28/31 records, and the site finds the contract through ENS",
-    "C12": "Outside teams' agents were paid by name"
+    "C12": "Our scouts wrote cheques to other teams' agents, payable to their names"
   },
   "claims": [
     {
@@ -30,6 +30,32 @@
       "group": "C1",
       "claim": "No function takes a payee address",
       "kind": "abi-no-payee-address"
+    },
+    {
+      "id": "C2",
+      "group": "C2",
+      "claim": "The cash transaction names the resolver of dukaan.eth that the contract read",
+      "kind": "tx",
+      "tx": "0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535",
+      "expect": {
+        "events": [
+          {
+            "name": "ChequeCashed",
+            "address": "$rukka",
+            "args": {
+              "id": "10",
+              "resolver": "0xcbFa4dE13B092899FC11CeD264E0feE49c184CDc"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C4.1",
+      "group": "C4",
+      "claim": "The cashed exhibit paid the payee name's address record at that block",
+      "kind": "cash",
+      "tx": "0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535"
     },
     {
       "id": "C3.1",
@@ -66,6 +92,91 @@
       }
     },
     {
+      "id": "C4.2",
+      "group": "C4",
+      "claim": "The \"follows the name\" cheque was written before the record changed",
+      "kind": "tx",
+      "tx": "0x0b7c6241f1da5c596bfab2f1dcaf307f25907da1018c95eec57f5af38870939b",
+      "expect": {
+        "events": [
+          {
+            "name": "ChequeWritten",
+            "address": "$rukka",
+            "args": {
+              "id": "13"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C4.3",
+      "group": "C4",
+      "claim": "The payee changed its address and coin on its own name",
+      "kind": "tx",
+      "tx": "0x0cf25643acf8ae166c0c3c7151cecde09f37b28ddabfe945a6eaece52b907271"
+    },
+    {
+      "id": "C4.4",
+      "group": "C4",
+      "claim": "The same cheque then paid the new address",
+      "kind": "cash",
+      "tx": "0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0"
+    },
+    {
+      "id": "C5",
+      "group": "C5",
+      "claim": "Paid in the earliest payable entry of the name's payment-preference (index 1)",
+      "kind": "tx",
+      "tx": "0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0",
+      "expect": {
+        "events": [
+          {
+            "name": "ChequeCashed",
+            "address": "$rukka",
+            "args": {
+              "prefIndex": "1",
+              "tokenPaid": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C6.1",
+      "group": "C6",
+      "claim": "The drawer stopped a cheque before its date",
+      "kind": "tx",
+      "tx": "0x48dec2c0336f37a4d40e88cbfdc1aad320d4a11d90228a362c5e5f814a9db962",
+      "expect": {
+        "events": [
+          {
+            "name": "ChequeStopped",
+            "address": "$rukka",
+            "args": {
+              "id": "9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "C6.2",
+      "group": "C6",
+      "claim": "The stopped cheque stays stopped",
+      "kind": "call",
+      "address": "$rukka",
+      "function": "function getCheque(uint256 id) view returns ((address writer, address funder, uint64 payableFrom, uint64 staleAfter, uint8 status, address token, uint256 amount, bytes32 drawerNode, bytes32 policyHash, bytes32 memoHash, bytes payee))",
+      "args": [
+        "9"
+      ],
+      "expect": {
+        "equals": {
+          "status": "3"
+        }
+      }
+    },
+    {
       "id": "C7.cashier",
       "group": "C7",
       "claim": "The policy on cashier.rukka.eth is the record the contract hashes",
@@ -94,6 +205,23 @@
       }
     },
     {
+      "id": "C8.1",
+      "group": "C8",
+      "claim": "The cashier's key was refused when it wrote rukka.policy",
+      "kind": "tx",
+      "tx": "0x3b21d4a7d044d67dbe7bbe1dda29540d5463b4199ce8cf2d76cdc7e7251ab72c",
+      "expect": {
+        "status": "reverted"
+      }
+    },
+    {
+      "id": "C8.2",
+      "group": "C8",
+      "claim": "The cashier key wrote its one delegated record, rukka.status",
+      "kind": "tx",
+      "tx": "0x142d4f6c21a7a5511b00fd264dc7c0abab760d83af06f5845ba7772e885ebd79"
+    },
+    {
       "id": "C8.3",
       "group": "C8",
       "claim": "The cashier key holds the text role for rukka.status",
@@ -106,9 +234,7 @@
         "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
       ],
       "expect": {
-        "equals": [
-          true
-        ]
+        "equals": true
       }
     },
     {
@@ -124,9 +250,7 @@
         "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
       ],
       "expect": {
-        "equals": [
-          false
-        ]
+        "equals": false
       }
     },
     {
@@ -145,6 +269,73 @@
       "expect": {
         "reverts": "EACUnauthorizedAccountRoles"
       }
+    },
+    {
+      "id": "C9.1",
+      "group": "C9",
+      "claim": "rukka.eth's resolver grants the cashier key the shared rukka.board record",
+      "kind": "tx",
+      "tx": "0xf8d25ba1ac10bd4835699e0354111e53fa99806e4db68b0a2e31bc970cd8d878"
+    },
+    {
+      "id": "C9.2",
+      "group": "C9",
+      "claim": "rukka.eth's resolver grants scout-1's key the same record",
+      "kind": "tx",
+      "tx": "0xecfb51c52363e3582843adb0d32518ef247fc07aceab3662acd56a371a4fae64"
+    },
+    {
+      "id": "C9.cashier",
+      "group": "C9",
+      "claim": "cashier can write rukka.board on rukka.eth today",
+      "kind": "call",
+      "address": "0x532037eCBF0152ee05b96A94cC53563aca22A42c",
+      "function": "function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)",
+      "args": [
+        "7963307698333504496888864171013676864795018273827729793343344365237191936772",
+        "16",
+        "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
+      ],
+      "expect": {
+        "equals": true
+      }
+    },
+    {
+      "id": "C9.scout_1",
+      "group": "C9",
+      "claim": "scout-1 can write rukka.board on rukka.eth today",
+      "kind": "call",
+      "address": "0x532037eCBF0152ee05b96A94cC53563aca22A42c",
+      "function": "function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)",
+      "args": [
+        "7963307698333504496888864171013676864795018273827729793343344365237191936772",
+        "16",
+        "0x01E25C89AC2D69c726b63C6815A8346FE87E610F"
+      ],
+      "expect": {
+        "equals": true
+      }
+    },
+    {
+      "id": "C10.1",
+      "group": "C10",
+      "claim": "scout-4 was pruned: its subname unregistered from the UserRegistry",
+      "kind": "tx",
+      "tx": "0x58d83fdd2c9b6fa38c1fba2b1bc04b6891f05ed35d842b50dd6815e9ccc78ab8"
+    },
+    {
+      "id": "C10.2",
+      "group": "C10",
+      "claim": "scout-4's grant revoked on prune",
+      "kind": "tx",
+      "tx": "0x3527973a58440968dfce0cbe3f3a311bb7e103c62cf59776678f259cbb2eadc0"
+    },
+    {
+      "id": "C10.3",
+      "group": "C10",
+      "claim": "scout-4 spawned again under the root name",
+      "kind": "tx",
+      "tx": "0xbb033568c803c9ed438f0c30460c830bad1728eb40f3657317b54d6d692f0520"
     },
     {
       "id": "C11.chequebook",
@@ -183,9 +374,20 @@
       }
     },
     {
-      "id": "C11.26",
+      "id": "C11.26a",
       "group": "C11",
-      "claim": "cashier.rukka.eth publishes agent-context and an A2A endpoint (ENSIP-26)",
+      "claim": "cashier.rukka.eth publishes what it does in agent-context (ENSIP-26)",
+      "kind": "record",
+      "name": "cashier.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-context"
+      }
+    },
+    {
+      "id": "C11.26b",
+      "group": "C11",
+      "claim": "cashier.rukka.eth publishes its A2A endpoint (ENSIP-26)",
       "kind": "record",
       "name": "cashier.rukka.eth",
       "record": {
@@ -205,6 +407,28 @@
       },
       "expect": {
         "equals": "1"
+      }
+    },
+    {
+      "id": "C12",
+      "group": "C12",
+      "claim": "Our agents wrote 4 cheques to outside names; 0 were cashed by 0 distinct names",
+      "kind": "outside-cheques",
+      "root": "rukka.eth",
+      "ownNames": [
+        "dukaan.eth"
+      ],
+      "drawers": [
+        "cashier.rukka.eth",
+        "scout-1.rukka.eth",
+        "scout-2.rukka.eth",
+        "scout-3.rukka.eth",
+        "scout-4.rukka.eth"
+      ],
+      "expect": {
+        "minWritten": 4,
+        "minCashed": 0,
+        "minNames": 0
       }
     }
   ]
