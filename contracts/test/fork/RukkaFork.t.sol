@@ -116,7 +116,7 @@ contract RukkaForkTest is Test {
         assertEq(IERC20(MOCK_USDC).balanceOf(0x9AB9f294a344d4900D9283110C32dA0D3a060ED0), 1e6);
     }
 
-    function test_fork_attack_02_wrongAccountCashes() public {
+    function test_attack_02_fork_wrongAccountCashes() public {
         uint256 id = write("alpha.spear.eth", 1e6);
         address thief = makeAddr("thief");
         vm.prank(thief);
@@ -124,7 +124,7 @@ contract RukkaForkTest is Test {
         rukka.cash(id, 0);
     }
 
-    function test_fork_attack_03_listedWithoutProof() public {
+    function test_attack_03_fork_listedWithoutProof() public {
         uint256 id = write("alpha.spear.eth", 1e6);
         address listedNoProof = 0x78BeBAAE52D226De07b3c911f5CB1fb4cFD59a53;
         vm.prank(listedNoProof);
@@ -132,7 +132,7 @@ contract RukkaForkTest is Test {
         rukka.cash(id, 0);
     }
 
-    function test_fork_attack_05_proofSignedForAnotherName() public {
+    function test_attack_05_fork_proofSignedForAnotherName() public {
         // the proof was signed for beta.degenbots-test.eth before the name moved
         uint256 id = write("beta.graveyard.degenbots-test.eth", 1e6);
         address account = 0x437e192830807BEC62Be8321F08A8C13Dc9b19a6;
@@ -149,7 +149,7 @@ contract RukkaForkTest is Test {
         assertEq(status, 4);
     }
 
-    function test_fork_attack_12_agentKeyCannotRewritePolicy() public {
+    function test_attack_12_fork_agentKeyCannotRewritePolicy() public {
         // rukka.eth's PermissionedResolver at the pinned block: the delegate key holds no data role
         IPermissionedResolver resolver = IPermissionedResolver(0xA98aE017A6B76056e780d9Acb823ea5a4D0Df27e);
         bytes memory looser = abi.encode(MOCK_USDC, uint256(1000e6), uint256(1000e6), uint256(0));
@@ -163,7 +163,7 @@ contract RukkaForkTest is Test {
         resolver.setData(dns("cashier.rukka.eth"), "rukka.policy", looser);
     }
 
-    function test_fork_attack_17_offchainName() public {
+    function test_attack_17_fork_offchainName() public {
         bytes memory name = dns("offchaindemo.eth");
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(IRukkaErrors.NameNotReadableOnChain.selector, name));
