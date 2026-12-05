@@ -1,0 +1,590 @@
+{
+  "chainId": 11155111,
+  "root": "rukka.eth",
+  "generation": 0,
+  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  "chequebook": "0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe",
+  "accounts": {
+    "OWNER": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+    "CASHIER": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+    "SCOUT_1": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+    "SCOUT_2": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53",
+    "SCOUT_3": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
+    "PAYEE_OWNER": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+    "PAYEE_AGENT": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
+    "ATTACKER": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719"
+  },
+  "registries": {
+    "eth": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+    "user": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF"
+  },
+  "names": {
+    "cashier.rukka.eth": {
+      "role": "cashier",
+      "key": "CASHIER",
+      "address": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+      "resolver": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be",
+      "registry": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
+      "node": "0xe47973c94669ff0c7eb8aaa3516cc92b85ead0ed07c5d0b534cbe2e99b1e601f",
+      "agentId": "11889",
+      "records": {
+        "text": {
+          "agent-context": "# cashier.rukka.eth\nRukka cashier. Writes cheques payable to ENS names (never to addresses) on Sepolia, from a float the owner funds.\nAsk it over A2A for the open cheques of a name and the calldata to cash them. Its public desk writes one 1 USDC test cheque per name per day.\n\nPolicy (data record rukka.policy, enforced by the Rukka contract): 2 USDC per cheque, 60 USDC per day, stop window 0 s, token MockUSDC 0x240b0316Df57887DBBE58b586508b19e633a14aa.\nThis agent may edit only its rukka.status record; ENS refuses its key on every other record of its name.\nCash a Rukka cheque from an account your name lists with ENSIP-28 consent. More: https://rukka.pages.dev",
+          "agent-endpoint[a2a]": "https://rukka-agents.tailcdec7a.ts.net/a2a/cashier",
+          "agent-endpoint[web]": "https://rukka.pages.dev/agents",
+          "rukka.role": "cashier",
+          "rukka.status": "ready",
+          "url": "https://rukka.pages.dev",
+          "description": "Rukka cashier agent (Sepolia test)",
+          "agent-endpoint[mcp]": "https://rukka-agents.tailcdec7a.ts.net/mcp",
+          "email": "cashier-rukka@agentmail.to",
+          "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11889]": "1"
+        },
+        "data": {
+          "accounts[11155111]": "0x0000000000000000000000001ff0c6d39ae03245d66611ba28234244ab89ab83",
+          "accounts[11155111][0x1ff0c6d39ae03245d66611ba28234244ab89ab83]": "0x000000000000000000000000000000000000000000000000000000006cf5c9c400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041add5eca468e2d678facd0ccdbccdb8cb5b128dc2bde6f83ed016b817b890280250b85565289d77dd7df76d6ff839f89cdea525f1ca9937f039fb40a1b3098b111b00000000000000000000000000000000000000000000000000000000000000",
+          "payment-preference": "0x0001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa",
+          "rukka.policy": "0x000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000001e848000000000000000000000000000000000000000000000000000000000039387000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "addr": {
+          "60": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
+        }
+      },
+      "grants": [
+        {
+          "key": "rukka.status",
+          "kind": "text",
+          "account": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+          "holder": "CASHIER"
+        }
+      ]
+    },
+    "scout-1.rukka.eth": {
+      "role": "scout",
+      "key": "SCOUT_1",
+      "address": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+      "registry": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
+      "node": "0x1124c9d697d93bbfe3245488ef227bb9b36d8f95785ccdbea438fc0fbda1d204",
+      "resolver": "0x6D854B5e140172455fA4D48e632B808F560511D1",
+      "records": {
+        "text": {
+          "agent-context": "# scout-1.rukka.eth\nRukka scout. Finds agents through their ENS records (ENSIP-26 endpoints, ENSIP-28 accounts), calls them once, and pays a good answer with a cheque made out to their ENS name.\n\nPolicy (data record rukka.policy, enforced by the Rukka contract): 2 USDC per cheque, 30 USDC per day, stop window 900 s, token MockUSDC 0x240b0316Df57887DBBE58b586508b19e633a14aa.\nThis agent may edit only its rukka.status record; ENS refuses its key on every other record of its name.\nCash a Rukka cheque from an account your name lists with ENSIP-28 consent. More: https://rukka.pages.dev",
+          "agent-endpoint[a2a]": "https://rukka-agents.tailcdec7a.ts.net/a2a/scout-1",
+          "agent-endpoint[web]": "https://rukka.pages.dev/agents",
+          "rukka.role": "scout",
+          "rukka.status": "ready",
+          "url": "https://rukka.pages.dev",
+          "description": "Rukka scout-1 agent (Sepolia test)",
+          "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11894]": "1"
+        },
+        "data": {
+          "accounts[11155111]": "0x00000000000000000000000001e25c89ac2d69c726b63c6815a8346fe87e610f",
+          "accounts[11155111][0x01e25c89ac2d69c726b63c6815a8346fe87e610f]": "0x000000000000000000000000000000000000000000000000000000006cf5ca2400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041c290f47903550c3689d4d4fca082c3a1bd14d27890912e81d358f3b655e6cf4b44600c21e2f3eb6947bf0574413ab4e5ff42ffefe8a3ee608549fc7c138c6fc91b00000000000000000000000000000000000000000000000000000000000000",
+          "payment-preference": "0x0001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa",
+          "rukka.policy": "0x000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000001e84800000000000000000000000000000000000000000000000000000000001c9c3800000000000000000000000000000000000000000000000000000000000000384"
+        },
+        "addr": {
+          "60": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F"
+        }
+      },
+      "grants": [
+        {
+          "key": "rukka.status",
+          "kind": "text",
+          "account": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+          "holder": "SCOUT_1"
+        }
+      ],
+      "agentId": "11894"
+    },
+    "scout-2.rukka.eth": {
+      "role": "scout",
+      "key": "SCOUT_2",
+      "address": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53",
+      "registry": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
+      "node": "0x3a58128d580691389efa582cc7ac91709dc9b82e09561a1787deed7f707b8000",
+      "resolver": "0x7644a21aD37d866EAdBafd232B36D4DE0e5911Dc",
+      "records": {
+        "text": {
+          "agent-context": "# scout-2.rukka.eth\nRukka scout. Finds agents through their ENS records (ENSIP-26 endpoints, ENSIP-28 accounts), calls them once, and pays a good answer with a cheque made out to their ENS name.\n\nPolicy (data record rukka.policy, enforced by the Rukka contract): 2 USDC per cheque, 30 USDC per day, stop window 900 s, token MockUSDC 0x240b0316Df57887DBBE58b586508b19e633a14aa.\nThis agent may edit only its rukka.status record; ENS refuses its key on every other record of its name.\nCash a Rukka cheque from an account your name lists with ENSIP-28 consent. More: https://rukka.pages.dev",
+          "agent-endpoint[a2a]": "https://rukka-agents.tailcdec7a.ts.net/a2a/scout-2",
+          "agent-endpoint[web]": "https://rukka.pages.dev/agents",
+          "rukka.role": "scout",
+          "rukka.status": "ready",
+          "url": "https://rukka.pages.dev",
+          "description": "Rukka scout-2 agent (Sepolia test)",
+          "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11895]": "1"
+        },
+        "data": {
+          "accounts[11155111]": "0x000000000000000000000000496e4c5018a545fcb12f5dcaed71ce7f0fcf6d53",
+          "accounts[11155111][0x496e4c5018a545fcb12f5dcaed71ce7f0fcf6d53]": "0x000000000000000000000000000000000000000000000000000000006cf5ca6c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000418cbc7e31987938733c0aecc05f1837eee6f931fa4c59d4a937cfac8e1ef9354b390200e53aff894eb0dd619e65277af0212da6e9f30eb5786eff1b69b3b8e2911b00000000000000000000000000000000000000000000000000000000000000",
+          "payment-preference": "0x0001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa",
+          "rukka.policy": "0x000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000001e84800000000000000000000000000000000000000000000000000000000001c9c3800000000000000000000000000000000000000000000000000000000000000384"
+        },
+        "addr": {
+          "60": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53"
+        }
+      },
+      "grants": [
+        {
+          "key": "rukka.status",
+          "kind": "text",
+          "account": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53",
+          "holder": "SCOUT_2"
+        }
+      ],
+      "agentId": "11895"
+    },
+    "scout-3.rukka.eth": {
+      "role": "scout",
+      "key": "SCOUT_3",
+      "address": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
+      "registry": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
+      "node": "0xc05160e66abe07ecacd5ac63cbb334825157f2939956d7c7bbd55dca5b9db150",
+      "resolver": "0xe8BF08DFb1B09A0D66636c7ac971D65c16123855",
+      "records": {
+        "text": {
+          "agent-context": "# scout-3.rukka.eth\nRukka scout. Finds agents through their ENS records (ENSIP-26 endpoints, ENSIP-28 accounts), calls them once, and pays a good answer with a cheque made out to their ENS name.\n\nPolicy (data record rukka.policy, enforced by the Rukka contract): 2 USDC per cheque, 30 USDC per day, stop window 900 s, token MockUSDC 0x240b0316Df57887DBBE58b586508b19e633a14aa.\nThis agent may edit only its rukka.status record; ENS refuses its key on every other record of its name.\nCash a Rukka cheque from an account your name lists with ENSIP-28 consent. More: https://rukka.pages.dev",
+          "agent-endpoint[a2a]": "https://rukka-agents.tailcdec7a.ts.net/a2a/scout-3",
+          "agent-endpoint[web]": "https://rukka.pages.dev/agents",
+          "rukka.role": "scout",
+          "rukka.status": "ready",
+          "url": "https://rukka.pages.dev",
+          "description": "Rukka scout-3 agent (Sepolia test)",
+          "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11896]": "1"
+        },
+        "data": {
+          "accounts[11155111]": "0x000000000000000000000000e04cf92488c24d274812634dae63e2ae271cf8b7",
+          "accounts[11155111][0xe04cf92488c24d274812634dae63e2ae271cf8b7]": "0x000000000000000000000000000000000000000000000000000000006cf5ca9c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041df757cfae0f0d018d7afbd8b735076828aabbd28bb7448bba4c9f194e05952dd13b0ba200a81f5e15d8867e81e7d7a98ed929180e52704d6a191b2236fd5a8b71b00000000000000000000000000000000000000000000000000000000000000",
+          "payment-preference": "0x0001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa",
+          "rukka.policy": "0x000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000001e84800000000000000000000000000000000000000000000000000000000001c9c3800000000000000000000000000000000000000000000000000000000000000384"
+        },
+        "addr": {
+          "60": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7"
+        }
+      },
+      "grants": [
+        {
+          "key": "rukka.status",
+          "kind": "text",
+          "account": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
+          "holder": "SCOUT_3"
+        }
+      ],
+      "agentId": "11896"
+    },
+    "rukka.eth": {
+      "role": "root",
+      "key": "OWNER",
+      "address": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "registry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+      "node": "0xd6c04883925622a3b92ba594bc389659d52227569dd4336e5f5b03f5b7904a5a",
+      "resolver": "0x532037eCBF0152ee05b96A94cC53563aca22A42c",
+      "records": {
+        "text": {
+          "agent-context": "# rukka.eth\nRukka: cheques for AI agents, payable to an ENS name and never to an address. A Sepolia contract reads ENS at cash time: who may cash (ENSIP-28 consent), where the money goes (the address record), which coin (ENSIP-31).\nThe fleet: cashier.rukka.eth and scout-N.rukka.eth. The contract address is in the rukka.chequebook text record. Site: https://rukka.pages.dev",
+          "rukka.board": "{\"written\":0,\"cashed\":0,\"stopped\":0,\"by\":{}}",
+          "url": "https://rukka.pages.dev",
+          "description": "Rukka: cheques payable to ENS names (Sepolia test)",
+          "rukka.chequebook": "0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe"
+        },
+        "data": {},
+        "addr": {
+          "60": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C"
+        }
+      },
+      "grants": [
+        {
+          "key": "rukka.board",
+          "kind": "text",
+          "account": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+          "holder": "CASHIER"
+        },
+        {
+          "key": "rukka.board",
+          "kind": "text",
+          "account": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+          "holder": "SCOUT_1"
+        },
+        {
+          "key": "rukka.board",
+          "kind": "text",
+          "account": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53",
+          "holder": "SCOUT_2"
+        },
+        {
+          "key": "rukka.board",
+          "kind": "text",
+          "account": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
+          "holder": "SCOUT_3"
+        }
+      ]
+    },
+    "dukaan.eth": {
+      "role": "payee",
+      "key": "PAYEE_OWNER",
+      "address": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+      "registry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+      "node": "0x6a937c45ea6a1092b7a39e47098149e9e640a32da29b8d8d793cebf178acc324",
+      "resolver": "0xcbFa4dE13B092899FC11CeD264E0feE49c184CDc",
+      "records": {
+        "text": {
+          "description": "Rukka fixture payee (our own test name, used to show that a cheque follows the name)",
+          "url": "https://rukka.pages.dev"
+        },
+        "data": {
+          "accounts[11155111]": "0x000000000000000000000000fc1db2d85ac9faa8318b7649c94f0498a6a41cc0",
+          "accounts[11155111][0xfc1db2d85ac9faa8318b7649c94f0498a6a41cc0]": "0x000000000000000000000000000000000000000000000000000000006cf5cb1400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041fc6cdf628447de5586502dd864676b2be41e8f0c422e5e0d5f568e7f50fab29229daedd17811a4718c6399f320839bf79df483f853bda378020f9864deeece3b1c00000000000000000000000000000000000000000000000000000000000000",
+          "payment-preference": "0x0001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa"
+        },
+        "addr": {
+          "60": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813"
+        }
+      },
+      "grants": []
+    }
+  },
+  "proofs": {
+    "statusWriteAllowed": {
+      "tx": "0x142d4f6c21a7a5511b00fd264dc7c0abab760d83af06f5845ba7772e885ebd79",
+      "status": "success",
+      "note": "cashier key setText(rukka.status) on its own name: allowed by its one EAC grant"
+    },
+    "policyWriteRefused": {
+      "tx": "0x3b21d4a7d044d67dbe7bbe1dda29540d5463b4199ce8cf2d76cdc7e7251ab72c",
+      "status": "reverted",
+      "error": "EACUnauthorizedAccountRoles(6705897274791176566804061770758119893974030069097967502488048971451146667363, 16777216, 0x1ff0c6D39AE03245D66611BA28234244ab89aB83)",
+      "note": "cashier key setData(rukka.policy) on its own name: ENS refuses it (no grant for that key)"
+    }
+  },
+  "txs": {
+    "fund-OWNER_KEY": {
+      "hash": "0xcf27547f9f271d0620491ce79b16672ce54394bd0083c4c5bf1547b4df0f823f",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278620",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C"
+    },
+    "fund-CASHIER_KEY": {
+      "hash": "0x30bde73b89215bff69d7ceacb38a512b356b5096f3586b714847c9f811cb7448",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278622",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
+    },
+    "fund-SCOUT_1_KEY": {
+      "hash": "0xfa3bd0400960dfa18100123a9a83f3ce81fffe3956c92ecd872a8b85b5b3e588",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278623",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F"
+    },
+    "fund-SCOUT_2_KEY": {
+      "hash": "0xb15b6e73ce1163d91a91ae13ff57c42fe90542bc08f33e2631d08c337a1ea83f",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278624",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53"
+    },
+    "fund-SCOUT_3_KEY": {
+      "hash": "0x5c9fbb7c28ced6a3395b23efdd720de12253f93c3122f3cd0aeed188786ee9ec",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278625",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7"
+    },
+    "fund-PAYEE_OWNER_KEY": {
+      "hash": "0x22d0d16980cfdfb3f600deb60aa838c81317f5c9a31bb6b08e5097b4630b4863",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278626",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813"
+    },
+    "fund-PAYEE_AGENT_KEY": {
+      "hash": "0x788e2186f621b5443e6fd2597d4528c2d088a75f08c367230493f7bd117f65af",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278627",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0"
+    },
+    "fund-ATTACKER_KEY": {
+      "hash": "0x6dabe9daec4eebe9e5ba2f06f7fa3a6e8713af7aff827207e1f52745419410ef",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278628",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719"
+    },
+    "circle-usdc-to-owner": {
+      "hash": "0x70cc84ca784ec4f81b5d5a05751db9f3f5c498889eba226669d87a282329dcb2",
+      "status": "success",
+      "gasUsed": "140163",
+      "block": "12278629",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238"
+    },
+    "root-transfer-to-owner": {
+      "hash": "0xa1c547a73ec0afeddc944a65b0b7c3d2a63afbb2bdebdcb4624c6368f04e75dd",
+      "status": "success",
+      "gasUsed": "170918",
+      "block": "12278630",
+      "from": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+      "to": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4"
+    },
+    "user-registry-g0": {
+      "hash": "0xc8f407e2c11c03ebfc93eb1602ca7cb7c80d54c6ae4c8b62cdeef8deb872dd6c",
+      "status": "success",
+      "gasUsed": "903322",
+      "block": "12278631",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "root-set-subregistry": {
+      "hash": "0xfa12d28e15400a4157f4cbce28ce211efdfee5e60cacf02df70d3e004a9a66de",
+      "status": "success",
+      "gasUsed": "139600",
+      "block": "12278632",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4"
+    },
+    "erc8004-cashier": {
+      "hash": "0xc638f7de6866739e345e47807469b599e62f9d86718d1c6c23d8920e555c257c",
+      "status": "success",
+      "gasUsed": "2593403",
+      "block": "12278633",
+      "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+      "to": "0x8004A818BFB912233c491871b3d84c89A494BD9e"
+    },
+    "resolver-cashier-g0": {
+      "hash": "0x6e6e6fbb89fe354a29386e7da738411bd4d9cda3f78d9381ce83c6089343c4d2",
+      "status": "success",
+      "gasUsed": "6948028",
+      "block": "12278669",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "subname-cashier": {
+      "hash": "0x49a31915d7312317512fdc6cf8c72936621f8c6433b761ee487492856f15709c",
+      "status": "success",
+      "gasUsed": "605831",
+      "block": "12278671",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xf012134626b5e2db69cdbc02c409820f7d1718cf"
+    },
+    "grant-cashier-status": {
+      "hash": "0xdb329996465337430b0dca2c709e55c32408081911ead1d5845389801456ce8d",
+      "status": "success",
+      "gasUsed": "258508",
+      "block": "12278672",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xe6c4c35087ed45f1c7efbfc6926d7cbd91daf3be"
+    },
+    "erc8004-scout-1": {
+      "hash": "0xcad03af888d8d282b58572449e1fa16425392a07779b169c72f03337c5d23391",
+      "status": "success",
+      "gasUsed": "2593739",
+      "block": "12278673",
+      "from": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F",
+      "to": "0x8004a818bfb912233c491871b3d84c89a494bd9e"
+    },
+    "resolver-scout-1-g0": {
+      "hash": "0x6f101fe8e570262ebe6be155d583f98328bddeec6d71dba0b5633278339c0330",
+      "status": "success",
+      "gasUsed": "6368307",
+      "block": "12278675",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "subname-scout-1": {
+      "hash": "0xced9dec307e20022a579e7b38e0f916096eec62567a75c574df125d57ead9059",
+      "status": "success",
+      "gasUsed": "495172",
+      "block": "12278677",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xf012134626b5e2db69cdbc02c409820f7d1718cf"
+    },
+    "grant-scout-1-status": {
+      "hash": "0x7c7a9180d55b149563078516f032b8bc4dc9de1cffecd91e42a34005ca679262",
+      "status": "success",
+      "gasUsed": "258508",
+      "block": "12278678",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x6d854b5e140172455fa4d48e632b808f560511d1"
+    },
+    "erc8004-scout-2": {
+      "hash": "0x59c2793caac2dcbb065687bfe147a1faf3f748308ebcd3986b0a2cf00ab2586c",
+      "status": "success",
+      "gasUsed": "2593739",
+      "block": "12278679",
+      "from": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53",
+      "to": "0x8004a818bfb912233c491871b3d84c89a494bd9e"
+    },
+    "resolver-scout-2-g0": {
+      "hash": "0x498255f9d203d5204acad4fb06520260a0b85289c32d9800c7de185aefed9d57",
+      "status": "success",
+      "gasUsed": "6368295",
+      "block": "12278680",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "subname-scout-2": {
+      "hash": "0x89b9867f2949776d76ad0022c778d97369a15403d0ae32f841a53e29035b85ea",
+      "status": "success",
+      "gasUsed": "605831",
+      "block": "12278681",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xf012134626b5e2db69cdbc02c409820f7d1718cf"
+    },
+    "grant-scout-2-status": {
+      "hash": "0xde652abd9230159560c62609d3685e9d66a25177525766ece2091deefd8a4322",
+      "status": "success",
+      "gasUsed": "258508",
+      "block": "12278682",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x7644a21ad37d866eadbafd232b36d4de0e5911dc"
+    },
+    "erc8004-scout-3": {
+      "hash": "0x137dcce61bd382856d30b231bf3774c2d76fde53b29c77d884c09cfd1a8fb155",
+      "status": "success",
+      "gasUsed": "2593739",
+      "block": "12278683",
+      "from": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
+      "to": "0x8004a818bfb912233c491871b3d84c89a494bd9e"
+    },
+    "resolver-scout-3-g0": {
+      "hash": "0xd51521d0edb37b8629bcdcc713288548404aea9ea26e4c5447600738de50df43",
+      "status": "success",
+      "gasUsed": "6368307",
+      "block": "12278684",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "subname-scout-3": {
+      "hash": "0xa7d47f3b7840903186d2627d14ff7a1bd4a3a3e99f7fc0b97cfd0489625c67f2",
+      "status": "success",
+      "gasUsed": "605831",
+      "block": "12278685",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xf012134626b5e2db69cdbc02c409820f7d1718cf"
+    },
+    "grant-scout-3-status": {
+      "hash": "0xf2732bffdc515e7f3bf8dc6ef875fa12440cc020208a18ce7b2a11ca43e9ce60",
+      "status": "success",
+      "gasUsed": "258508",
+      "block": "12278686",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xe8bf08dfb1b09a0d66636c7ac971d65c16123855"
+    },
+    "resolver-root-g0": {
+      "hash": "0xe3c8181c25d1a4bc82f414778b4a1e12632ff4fa9ee79ed71c4528f10f574ce0",
+      "status": "success",
+      "gasUsed": "3735321",
+      "block": "12278687",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "root-set-resolver": {
+      "hash": "0x3a41676e4a225345ef5bf1f257d19e04d0e7ed5b878500929745bb2bb3aa55d0",
+      "status": "success",
+      "gasUsed": "41668",
+      "block": "12278688",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4"
+    },
+    "grant-cashier-board": {
+      "hash": "0xf8d25ba1ac10bd4835699e0354111e53fa99806e4db68b0a2e31bc970cd8d878",
+      "status": "success",
+      "gasUsed": "258400",
+      "block": "12278689",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x532037ecbf0152ee05b96a94cc53563aca22a42c"
+    },
+    "grant-scout-1-board": {
+      "hash": "0xecfb51c52363e3582843adb0d32518ef247fc07aceab3662acd56a371a4fae64",
+      "status": "success",
+      "gasUsed": "158348",
+      "block": "12278690",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x532037ecbf0152ee05b96a94cc53563aca22a42c"
+    },
+    "grant-scout-2-board": {
+      "hash": "0xdbdecaa813e7b038aea55e2e939ea7513918a64fa0597ed9efcaeb50f3e942d7",
+      "status": "success",
+      "gasUsed": "158348",
+      "block": "12278691",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x532037ecbf0152ee05b96a94cc53563aca22a42c"
+    },
+    "grant-scout-3-board": {
+      "hash": "0xab7de310ef0804ebedf3867ee0fa54ff789db1ad79bd415df341ee55ab8fd63f",
+      "status": "success",
+      "gasUsed": "158348",
+      "block": "12278692",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x532037ecbf0152ee05b96a94cc53563aca22a42c"
+    },
+    "resolver-payee-g0": {
+      "hash": "0xfd3352d42e7cf469d79c5b556bad59a737d7a4968a4e8a02698b940b1a9617e6",
+      "status": "success",
+      "gasUsed": "2848964",
+      "block": "12278693",
+      "from": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "commit-dukaan": {
+      "hash": "0x75db9692678444e9eaea9d3b89488d24fb87ab8e65143d500935d44e0b736957",
+      "status": "success",
+      "gasUsed": "127458",
+      "block": "12278694",
+      "from": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+      "to": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3"
+    },
+    "mint-fee-dukaan": {
+      "hash": "0xb28c4e639e52b17bbde258839c6d6246ac1aa9a459e77cb17ff80c0bc4f0bb21",
+      "status": "success",
+      "gasUsed": "140589",
+      "block": "12278700",
+      "from": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+      "to": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+    },
+    "approve-fee-dukaan": {
+      "hash": "0x57f68996c96eec50594762610d03fabfe974e42eb976388453b93345e16151f7",
+      "status": "success",
+      "gasUsed": "128274",
+      "block": "12278701",
+      "from": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+      "to": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+    },
+    "register-dukaan": {
+      "hash": "0x96224f3ab8f8f7a4b6238599affc6ae6214da81891341911c9c8a2871f1d8cf5",
+      "status": "success",
+      "gasUsed": "654745",
+      "block": "12278702",
+      "from": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
+      "to": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3"
+    },
+    "proof-status-write": {
+      "hash": "0x142d4f6c21a7a5511b00fd264dc7c0abab760d83af06f5845ba7772e885ebd79",
+      "status": "success",
+      "gasUsed": "275214",
+      "block": "12278703",
+      "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+      "to": "0xe6c4c35087ed45f1c7efbfc6926d7cbd91daf3be"
+    },
+    "proof-policy-write-refused": {
+      "hash": "0x3b21d4a7d044d67dbe7bbe1dda29540d5463b4199ce8cf2d76cdc7e7251ab72c",
+      "status": "reverted",
+      "gasUsed": "39832",
+      "block": "12278708",
+      "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+      "to": "0xe6c4c35087ed45f1c7efbfc6926d7cbd91daf3be"
+    }
+  }
+}

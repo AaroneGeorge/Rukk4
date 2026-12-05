@@ -1,4 +1,4 @@
-import { BaseError, decodeErrorResult, toFunctionSelector, type Abi, type Hex } from 'viem';
+import { decodeErrorResult, toFunctionSelector, type Abi, type Hex } from 'viem';
 import { formatAbiItem } from 'viem/utils';
 import { libraryErrorsAbi, permissionedResolverAbi, rukkaAbi, universalResolverAbi } from './abi';
 
@@ -31,22 +31,16 @@ export function decodeRevertData(data: Hex): DecodedError | null {
   }
 }
 
+/** Walks the `cause` chain by shape, not `instanceof`, so errors from another copy of viem decode too. */
 function revertDataOf(err: unknown): Hex | undefined {
-  if (!(err instanceof BaseError)) {
-    const raw = (err as { data?: unknown })?.data;
-    return typeof raw === 'string' && raw.startsWith('0x') ? (raw as Hex) : undefined;
+  const isHex = (v: unknown): v is Hex => typeof v === 'string' && /^0x[0-9a-fA-F]{8,}$/.test(v);
+  for (let e = err as Record<string, unknown> | undefined, depth = 0; e && depth < 20; e = e.cause as never, depth++) {
+    if (isHex(e.raw)) return e.raw;
+    if (isHex(e.data)) return e.data;
+    const nested = e.data as Record<string, unknown> | undefined;
+    if (nested && typeof nested === 'object' && isHex(nested.data)) return nested.data;
   }
-  let found: Hex | undefined;
-  err.walk((e) => {
-    const d = (e as { data?: unknown }).data;
-    if (!found && typeof d === 'string' && d.startsWith('0x') && d.length >= 10) found = d as Hex;
-    if (!found && d && typeof d === 'object' && 'errorName' in d) {
-      const raw = (e as { raw?: Hex }).raw;
-      if (raw) found = raw;
-    }
-    return false;
-  });
-  return found;
+  return undefined;
 }
 
 /**

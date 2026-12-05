@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { BaseError, encodeErrorResult, toFunctionSelector } from 'viem';
+import { BaseError, ContractFunctionRevertedError, encodeErrorResult, toFunctionSelector } from 'viem';
 import { decodeRukkaError, errorNameOf, formatDecodedError, permissionedResolverAbi, rukkaAbi, universalResolverAbi } from '../src';
 
 const who = '0x000000000000000000000000000000000000bEEF';
@@ -27,6 +27,14 @@ describe('error decoder', () => {
     const data = encodeErrorResult({ abi: rukkaAbi, errorName: 'ChequeStopped', args: [3n] });
     const err = new BaseError('outer', { cause: Object.assign(new BaseError('rpc'), { data }) });
     expect(decodeRukkaError(err)!.name).toBe('ChequeStopped');
+  });
+
+  test('decodes a simulation error from viem, whatever copy of viem threw it', () => {
+    const data = encodeErrorResult({ abi: permissionedResolverAbi, errorName: 'EACUnauthorizedAccountRoles', args: [7n, 1n << 24n, who] });
+    const reverted = new ContractFunctionRevertedError({ abi: permissionedResolverAbi, data, functionName: 'setData' });
+    const plain = JSON.parse(JSON.stringify({ shortMessage: 'reverted', cause: { raw: data } }));
+    expect(decodeRukkaError(new BaseError('outer', { cause: reverted }))!.name).toBe('EACUnauthorizedAccountRoles');
+    expect(decodeRukkaError(plain)!.name).toBe('EACUnauthorizedAccountRoles');
   });
 
   test('quoteCash refusal selectors', () => {

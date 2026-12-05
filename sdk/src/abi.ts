@@ -65,6 +65,10 @@ export const rukkaAbi = parseAbi([
   'error TooLateToStop(uint64 payableFrom)',
   'error NotStaleYet(uint64 staleAfter)',
   'error NotTender(address token)',
+  'error ReentrancyGuardReentrantCall()',
+  'error SafeERC20FailedOperation(address token)',
+  'error SafeCastOverflowedUintToInt(uint256 value)',
+  'error StringsInsufficientHexLength(uint256 value, uint256 length)',
 ]);
 
 export const universalResolverAbi = parseAbi([
@@ -112,10 +116,8 @@ export const permissionedResolverAbi = parseAbi([
   'error EACInvalidAccount()',
 ]);
 
-/** Errors a Rukka transaction can surface from libraries it uses. */
+/** Errors a Rukka transaction can surface from the tokens it moves. */
 export const libraryErrorsAbi = parseAbi([
-  'error ReentrancyGuardReentrantCall()',
-  'error SafeERC20FailedOperation(address token)',
   'error ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)',
   'error ERC20InsufficientAllowance(address spender, uint256 allowance, uint256 needed)',
 ]);

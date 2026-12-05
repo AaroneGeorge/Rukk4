@@ -303,7 +303,7 @@ export function chequebookAddress(): Address | null {
   const p = new URL('../../contracts/deployments/11155111.json', import.meta.url).pathname;
   if (!existsSync(p)) return null;
   const d = JSON.parse(readFileSync(p, 'utf8'));
-  const a = d.Rukka?.address ?? d.rukka ?? d.address ?? d.Rukka;
+  const a = typeof d.Rukka === 'string' ? d.Rukka : d.Rukka?.address;
   return typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a) ? getAddress(a) : null;
 }
 
