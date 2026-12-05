@@ -9,7 +9,7 @@ const key = (k: string) => {
 
 export const config = {
   port: Number(env('PORT', '8080')),
-  rpcUrls: env('RPC_URLS', 'https://ethereum-sepolia-rpc.publicnode.com,https://sepolia.drpc.org,https://sepolia.gateway.tenderly.co').split(','),
+  rpcUrls: env('RPC_URLS', 'https://ethereum-sepolia.publicnode.com,https://1rpc.io/sepolia,https://ethereum-sepolia-rpc.publicnode.com').split(','),
   logsRpc: env('LOGS_RPC', 'https://sepolia.gateway.tenderly.co'),
   rootName: env('ROOT_NAME', 'rukka.eth'),
   rukka: (env('RUKKA_ADDRESS') || undefined) as Address | undefined,
