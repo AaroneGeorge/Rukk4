@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { erc20Abi, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
 import {
   chequebookOf,
+  NO_PREFERENCE,
+  pickPreference,
   createRukka,
   dnsEncode,
   readText,
@@ -166,4 +168,21 @@ export function useChequeTxs(id: bigint | null) {
     },
     staleTime: 20_000,
   });
+}
+
+/** The prefIndex `cash` needs for this cheque: the contract's own quote for a listed account, else the same rule applied in the browser. */
+export function usePrefIndex(c: Cheque): bigint {
+  const view = useInspect(c.payeeName).data;
+  const valid = view?.consents.find((x) => x.statusName === 'VALID')?.account;
+  const quote = useQuote(valid ? c.id : null, valid).data;
+  const tender = useTender().data;
+  const tills = useTills().data;
+  if (quote?.refusalName === null) return quote.prefIndex;
+  if (!view || !tender) return NO_PREFERENCE;
+  return pickPreference(view.preference, {
+    chequeToken: c.token,
+    amount: c.amount,
+    tender: tender.map((t) => t.address),
+    till: (t) => tills?.get(t.toLowerCase()) ?? 0n,
+  }).prefIndex;
 }

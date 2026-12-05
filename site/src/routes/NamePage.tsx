@@ -1,25 +1,25 @@
 import { Link, useParams } from 'react-router';
-import { cashCall, castCashLine, NO_PREFERENCE, type Cheque } from '@sdk/index';
+import { cashCall, castCashLine, type Cheque } from '@sdk/index';
 import { CAST_RPC } from '../config';
-import { useCheques, useInspect, useQuote, useRukka } from '../chain/hooks';
+import { useCheques, usePrefIndex, useRukka, useTokenSymbol } from '../chain/hooks';
 import { ChequeLedger } from '../components/ChequeLedger';
 import { ContractRead } from '../components/ContractRead';
 import { checkName, NameVerdict } from '../components/NameField';
 import { CopyButton, ErrorNote, Loading } from '../components/ui';
 import { money } from '../lib/format';
 
-function HowToCash({ c, name }: { c: Cheque; name: string }) {
+function HowToCash({ c }: { c: Cheque }) {
   const rukka = useRukka().data!;
-  const view = useInspect(name);
-  const valid = view.data?.consents.find((x) => x.statusName === 'VALID')?.account;
-  const quote = useQuote(valid ? c.id : null, valid);
-  const prefIndex = quote.data?.refusalName === null ? quote.data.prefIndex : NO_PREFERENCE;
+  const prefIndex = usePrefIndex(c);
+  const symbol = useTokenSymbol()(c.token);
   const line = castCashLine(rukka.address, c.id, prefIndex, CAST_RPC);
   const call = cashCall(rukka.address, c.id, prefIndex);
   return (
     <div className="panel">
       <h3>
-        <Link to={`/cheque/${c.id}`}>Cheque No. {c.id.toString()}</Link> <span className="muted num">{money(c.amount)}</span>
+        <Link to={`/cheque/${c.id}`}>Cheque No. {c.id.toString()}</Link> <span className="muted num">
+          {money(c.amount)} {symbol}
+        </span>
       </h3>
       <pre className="cmd">{line}</pre>
       <pre className="cmd">{JSON.stringify(call)}</pre>
@@ -82,7 +82,7 @@ export function NamePage() {
           </p>
           <div className="grid-2">
             {open.slice(0, 6).map((c) => (
-              <HowToCash key={c.id.toString()} c={c} name={name} />
+              <HowToCash key={c.id.toString()} c={c} />
             ))}
           </div>
         </section>

@@ -6,7 +6,7 @@ import { castCashLine, dnsDecode, NO_PREFERENCE, rukkaAbi, type Cheque as Cheque
 import { CAST_RPC } from '../config';
 import { publicClient } from '../chain/clients';
 import { WithWallet } from '../chain/wallet';
-import { useCheque, useChequeTxs, useInspect, useQuote, useRukka, useTender } from '../chain/hooks';
+import { useCheque, useChequeTxs, usePrefIndex, useQuote, useRukka, useTender } from '../chain/hooks';
 import { Cheque } from '../components/Cheque';
 import { Stamp } from '../components/Stamp';
 import { Addr, CopyButton, ErrorNote, Loading, Tx } from '../components/ui';
@@ -194,11 +194,8 @@ function Actions({ c }: { c: ChequeData }) {
 
 function CastLine({ c }: { c: ChequeData }) {
   const rukka = useRukka().data!;
-  const view = useInspect(c.payeeName);
-  const valid = view.data?.consents.find((x) => x.statusName === 'VALID')?.account;
-  const quote = useQuote(valid ? c.id : null, valid);
+  const prefIndex = usePrefIndex(c);
   if (c.status !== 'Open') return null;
-  const prefIndex = quote.data?.refusalName === null ? quote.data.prefIndex : NO_PREFERENCE;
   const line = castCashLine(rukka.address, c.id, prefIndex, CAST_RPC);
   return (
     <div className="panel">
