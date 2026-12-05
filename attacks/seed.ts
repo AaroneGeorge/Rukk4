@@ -39,7 +39,7 @@ async function floats() {
 
   const circle = await pub.readContract({ address: CIRCLE_USDC, abi: erc20Abi, functionName: 'balanceOf', args: [owner.address] });
   if (circle > 0n) {
-    await sendOk(owner, tokenCall(CIRCLE_USDC, 'approve', [rukka.address, circle]), 'approve Circle USDC', 80_000n);
+    await sendOk(owner, tokenCall(CIRCLE_USDC, 'approve', [rukka.address, circle]), 'approve Circle USDC');
     await sendOk(owner, rukkaCall('stockTill', [CIRCLE_USDC, circle]), `stock the till with ${circle} Circle USDC units`);
   }
 }
@@ -58,7 +58,6 @@ async function followTheName() {
     drawer,
     rukkaCall('write', [dnsEncode(NAMES.payee), MOCK_USDC, USDC, t, t + 360n * 86_400n, keccak256(stringToHex('rukka exhibit: follows the name'))]),
     `write the "follows the name" cheque to ${NAMES.payee}`,
-    900_000n,
   );
   const id = (await rukka.chequeIdFromTx(w.hash))!;
   ex.cheques.follow = id.toString();
@@ -75,7 +74,7 @@ async function followTheName() {
   ]);
   const calls = [setter.address(NAMES.payee, 60n, newTill), setter.data(NAMES.payee, RukkaKey.preference, preference)];
   const data = encodeFunctionData({ abi: permissionedResolverAbi, functionName: 'multicall', args: [calls] });
-  ex.txs.follow_records = (await sendOk(payeeOwner, { to: resolver, data }, `${NAMES.payee}: new address and coin preference`, 400_000n)).hash;
+  ex.txs.follow_records = (await sendOk(payeeOwner, { to: resolver, data }, `${NAMES.payee}: new address and coin preference`)).hash;
   writeJson(EXHIBITS_FILE, ex);
 
   const q = await rukka.quoteCash(id, payeeAgent.address);

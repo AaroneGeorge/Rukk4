@@ -62,6 +62,7 @@ The prize text, phrase by phrase, and where each part lives.
 - Sepolia only, test tokens. No mainnet.
 - A name behind an off-chain (CCIP-read) resolver cannot be read by a contract; such a cheque is refused at write.
 - Coins: ERC-20 on Sepolia only. Entries for other chains (most are Hedera testnet) are skipped and the payee is paid in the cheque's token. "Same asset" between the two test USDC tokens is our decision, at a fixed 1:1 from a small till; on mainnet that needs a real swap or price.
+- The till is a fixed 1:1 swap between the two tender tokens, so anyone with free MockUSDC can draw Circle test USDC out of it. We stock it with only a small amount.
 - The contract does not normalise names; the site does (ENSIP-15).
 - Consent proves the account agreed to be listed, not that name and account have one owner (ENSIP-28 says the same).
 - Mail checks prove a domain, not an agent. The mail door can at most write a capped, stoppable cheque to a name.

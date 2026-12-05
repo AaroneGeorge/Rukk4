@@ -362,13 +362,13 @@ async function checkAttack(ctx, a) {
       ctx.client.getTransactionReceipt({ hash: a.tx }),
       ctx.client.getTransaction({ hash: a.tx }),
     ]);
-    const mined = receipt.status === 'reverted';
+    const mined = receipt.status === 'reverted' && receipt.gasUsed < tx.gas;
     const same = !a.simulate || (
       tx.from.toLowerCase() === a.simulate.from.toLowerCase()
       && tx.to?.toLowerCase() === a.simulate.to.toLowerCase()
       && tx.input.toLowerCase() === a.simulate.data.toLowerCase());
     ok &&= mined && same;
-    parts.push(mined ? `tx reverted in block ${receipt.blockNumber}` : `tx status ${receipt.status}`);
+    parts.push(mined ? `tx reverted in block ${receipt.blockNumber}` : `tx ${receipt.status}, gas ${receipt.gasUsed}/${tx.gas}`);
     if (!same) parts.push('tx differs from the simulated call');
   }
   if (a.http) {

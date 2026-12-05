@@ -77,7 +77,7 @@ async function setUpConsentFixture(payeeOwner: LocalAccount): Promise<Hex | unde
     setter.data(CONSENT_FIXTURE, proofKey(a.replayed.address), encodeProof(expiresAt, copiedSig)),
   ];
   const data = encodeFunctionData({ abi: permissionedResolverAbi, functionName: 'multicall', args: [calls] });
-  return (await sendOk(payeeOwner, { to: resolver, data }, `records on ${CONSENT_FIXTURE}`, 1_500_000n)).hash;
+  return (await sendOk(payeeOwner, { to: resolver, data }, `records on ${CONSENT_FIXTURE}`)).hash;
 }
 
 async function writeCheque(drawer: LocalAccount, payee: string, payableFrom: bigint, staleAfter: bigint, memo: string) {
@@ -89,7 +89,7 @@ async function writeCheque(drawer: LocalAccount, payee: string, payableFrom: big
     staleAfter,
     keccak256(stringToHex(memo)),
   ]);
-  const m = await sendOk(drawer, call, `write "${memo}" to ${payee}`, 900_000n);
+  const m = await sendOk(drawer, call, `write "${memo}" to ${payee}`);
   const id = await rukka.chequeIdFromTx(m.hash);
   if (!id) throw new Error(`no ChequeWritten in ${m.hash}`);
   return { id, hash: m.hash };

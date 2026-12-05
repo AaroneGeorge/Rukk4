@@ -11,9 +11,10 @@ import {
 } from '../sdk/src';
 import { buildAttacks, type Attack } from './catalog';
 import { consentAttackers, ensureExhibits, exhibitDrawer } from './exhibits';
-import { account, DAY, MOCK_USDC, NAMES, now, pub, RUKKA, rukka, rukkaCall, send, simulate, USDC, writeJson, type Call } from './lib';
+import { resolve } from 'node:path';
+import { account, DAY, MOCK_USDC, NAMES, now, PROOFS, pub, REFUSAL_GAS, ROOT, RUKKA, rukka, rukkaCall, send, simulate, USDC, writeJson, type Call } from './lib';
 
-type Plan = { id: string; from: () => LocalAccount; call: () => Promise<Call>; gas?: bigint };
+type Plan = { id: string; from: () => LocalAccount; call: () => Promise<Call> };
 
 async function preferenceIndexes(record: Hex) {
   const entries = record && record !== '0x' ? parsePreference(record) : null;
@@ -77,7 +78,6 @@ async function main() {
         const looser = encodePolicy({ ...policy, maxPerCheque: policy.maxPerCheque * 1000n, maxPerDay: policy.maxPerDay * 1000n });
         return { to: resolver, data: setter.data(NAMES.cashier, RukkaKey.policy, looser) };
       },
-      gas: 300_000n,
     },
     { id: '13a', from: scout, call: async () => writeAs(scoutPolicyHash, scoutPolicy.maxPerCheque + USDC, t + 30n * DAY, 'over the cap') },
     { id: '14', from: scout, call: async () => writeAs(scoutPolicyHash, 1n, t, 'no stop window') },
@@ -119,8 +119,9 @@ async function main() {
         console.log(`FAIL ${p.id.padEnd(4)} ${failures.at(-1)}`);
         continue;
       }
-      const mined = await send(from, call, p.gas ?? 700_000n);
+      const mined = await send(from, call, REFUSAL_GAS);
       if (mined.status !== 'reverted') throw new Error(`mined as ${mined.status}: ${mined.hash}`);
+      if (mined.gasUsed >= mined.gasLimit) throw new Error(`ran out of gas, so the refusal is not proven: ${mined.hash}`);
       live.set(p.id, { tx: mined.hash, simulate: { from: from.address, to: call.to, data: call.data } });
       console.log(`ok   ${p.id.padEnd(4)} ${want.padEnd(28)} ${mined.hash}`);
     } catch (err) {
@@ -132,8 +133,8 @@ async function main() {
   const previous = only.length ? await previousLive() : new Map();
   for (const [k, v] of previous) if (!live.has(k)) live.set(k, v);
   const { attacks, unproven } = buildAttacks(live);
-  writeJson('proofs/attacks.json', { chainId: 11155111, rukka: RUKKA, exhibits: ex.cheques, generatedAt: new Date().toISOString(), attacks });
-  console.log(`\nproofs/attacks.json: ${attacks.length} attacks, ${attacks.filter((a) => a.tx).length} with a mined reverted tx`);
+  writeJson(`${PROOFS}/attacks.json`, { chainId: 11155111, rukka: RUKKA, exhibits: ex.cheques, generatedAt: new Date().toISOString(), attacks });
+  console.log(`\n${PROOFS}/attacks.json: ${attacks.length} attacks, ${attacks.filter((a) => a.tx).length} with a mined reverted tx`);
   if (unproven.length) console.log(`left out (no proof): ${unproven.join(', ')}`);
   if (failures.length) {
     console.log(`\n${failures.length} live attack(s) failed:\n  ${failures.join('\n  ')}`);
@@ -142,7 +143,7 @@ async function main() {
 }
 
 async function previousLive() {
-  const file = Bun.file(new URL('../proofs/attacks.json', import.meta.url));
+  const file = Bun.file(resolve(ROOT, PROOFS, 'attacks.json'));
   if (!(await file.exists())) return new Map();
   const j = await file.json();
   if (j.rukka?.toLowerCase() !== RUKKA.toLowerCase()) return new Map();

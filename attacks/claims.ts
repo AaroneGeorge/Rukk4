@@ -1,6 +1,6 @@
 import { decodeEventLog, type Hex } from 'viem';
 import { accountsKey, ERC8004_REGISTRY, findResolver, keyResource, namehash, ResolverRole, RukkaKey } from '../sdk/src';
-import { loadExhibits, manifest, NAMES, pub, RUKKA, rukka, writeJson } from './lib';
+import { loadExhibits, manifest, NAMES, PROOFS, pub, RUKKA, rukka, writeJson } from './lib';
 
 type Claim = { id: string; group: string; claim: string; kind: string; [k: string]: unknown };
 
@@ -130,7 +130,7 @@ async function main() {
     });
   } else skipped.push('C12: no agent cheque to an outside name yet');
 
-  writeJson('proofs/claims.json', { chainId: 11155111, rukka: RUKKA, generatedAt: new Date().toISOString(), groups: GROUPS, claims });
+  writeJson(`${PROOFS}/claims.json`, { chainId: 11155111, rukka: RUKKA, generatedAt: new Date().toISOString(), groups: GROUPS, claims });
   console.log(`proofs/claims.json: ${claims.length} checks`);
   if (skipped.length) console.log(`left out (no proof yet):\n  ${skipped.join('\n  ')}`);
 }

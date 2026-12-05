@@ -34,8 +34,7 @@ demo-seed:
 	bun attacks/seed.ts
 
 deploy:
-	@cd contracts && K=$(call key,OWNER_KEY) && forge script script/Deploy.s.sol \
-	 --rpc-url $(SEPOLIA_RPC_URL) --private-key "$$K" --broadcast --verify --verifier sourcify
+	@DEPLOYER_KEY=$(call key,DEPLOYER_KEY) ETHERSCAN_API_KEY=$(call key,ETHERSCAN_API_KEY) contracts/script/deploy.sh
 
 ens:
 	bun ens/setup.ts

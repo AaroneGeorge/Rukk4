@@ -64,18 +64,18 @@ test('decodeRevert names Rukka errors and outside errors, and falls back to the 
 const attackTx = '0x' + '11'.repeat(32);
 const simulateCall = { from: ATTACKER, to: RUKKA, data: '0x1234' };
 
-function attackHandlers({ status = '0x0', input = '0x1234', callResult } = {}) {
+function attackHandlers({ status = '0x0', input = '0x1234', callResult, gasUsed } = {}) {
   return {
     eth_chainId: () => '0xaa36a7',
     eth_call: () => (callResult ? callResult : revert(notListed)),
     eth_getTransactionReceipt: () => ({
       transactionHash: attackTx, status, blockNumber: '0x10', blockHash: '0x' + '22'.repeat(32), logs: [],
-      from: ATTACKER, to: RUKKA, gasUsed: '0x1', cumulativeGasUsed: '0x1', effectiveGasPrice: '0x1',
+      from: ATTACKER, to: RUKKA, gasUsed: gasUsed ?? '0x1', cumulativeGasUsed: '0x1', effectiveGasPrice: '0x1',
       transactionIndex: '0x0', type: '0x2', logsBloom: '0x' + '00'.repeat(256), contractAddress: null,
     }),
     eth_getTransactionByHash: () => ({
       hash: attackTx, from: ATTACKER, to: RUKKA, input, blockNumber: '0x10', blockHash: '0x' + '22'.repeat(32),
-      nonce: '0x0', gas: '0x1', value: '0x0', type: '0x2', maxFeePerGas: '0x1', maxPriorityFeePerGas: '0x1',
+      nonce: '0x0', gas: '0x2dc6c0', value: '0x0', type: '0x2', maxFeePerGas: '0x1', maxPriorityFeePerGas: '0x1',
       transactionIndex: '0x0', chainId: '0xaa36a7', v: '0x0', r: '0x1', s: '0x1', accessList: [],
     }),
   };
@@ -101,6 +101,11 @@ test('an attack fails when the mined tx succeeded or differs from the simulated 
   const differs = await runVerify({ abi, rukka: RUKKA, attacks: [attack], client: mockClient(attackHandlers({ input: '0x9999' })) });
   assert.equal(differs[0].ok, false);
   assert.match(differs[0].detail, /differs/);
+});
+
+test('an attack fails when its tx ran out of gas', async () => {
+  const [r] = await runVerify({ abi, rukka: RUKKA, attacks: [attack], client: mockClient(attackHandlers({ gasUsed: '0x2dc6c0' })) });
+  assert.equal(r.ok, false);
 });
 
 test('an attack whose test is missing from the repo fails', async () => {

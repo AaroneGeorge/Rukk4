@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   concat,
   createPublicClient,
@@ -20,9 +20,9 @@ import { sepolia } from 'viem/chains';
 import { createRukka, decodeRevertData, rukkaAbi } from '../sdk/src';
 
 export const ROOT = join(import.meta.dir, '..');
-const readJson = <T>(p: string): T => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+const readJson = <T>(p: string): T => JSON.parse(readFileSync(resolve(ROOT, p), 'utf8'));
 export const writeJson = (p: string, v: unknown) =>
-  writeFileSync(join(ROOT, p), `${JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? x.toString() : x), 2)}\n`);
+  writeFileSync(resolve(ROOT, p), `${JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? x.toString() : x), 2)}\n`);
 
 const ens = readJson<{ mockUSDC: Address }>('ens/addresses.sepolia.json');
 export const MOCK_USDC = ens.mockUSDC;
@@ -82,21 +82,24 @@ export const derived = (name: string, label: string): LocalAccount =>
   privateKeyToAccount(keccak256(concat([privateKey(name), stringToHex(label)])));
 
 export type Call = { to: Address; data: Hex };
-export type Mined = { hash: Hex; status: 'success' | 'reverted'; block: bigint };
+export type Mined = { hash: Hex; status: 'success' | 'reverted'; block: bigint; gasUsed: bigint; gasLimit: bigint };
 
-/** Sends with a fixed gas limit, so a call the contract refuses is still mined (as a reverted transaction). */
-export async function send(from: LocalAccount, call: Call & { value?: bigint }, gas = 600_000n): Promise<Mined> {
+/** A refused call needs its gas limit set by hand (estimation would fail); this one is generous, so a refusal never runs out of gas. */
+export const REFUSAL_GAS = 3_000_000n;
+
+export async function send(from: LocalAccount, call: Call & { value?: bigint }, gas: bigint): Promise<Mined> {
   const wallet = createWalletClient({ account: from, chain: sepolia, transport: http(rpcs[0]) });
   const nonce = await pub.getTransactionCount({ address: from.address, blockTag: 'pending' });
   const hash = await wallet.sendTransaction({ ...call, gas, nonce });
   const r = await pub.waitForTransactionReceipt({ hash, timeout: 180_000 });
-  return { hash, status: r.status, block: r.blockNumber };
+  return { hash, status: r.status, block: r.blockNumber, gasUsed: r.gasUsed, gasLimit: gas };
 }
 
-export async function sendOk(from: LocalAccount, call: Call & { value?: bigint }, what: string, gas?: bigint): Promise<Mined> {
+export async function sendOk(from: LocalAccount, call: Call & { value?: bigint }, what: string): Promise<Mined> {
   const sim = await simulate(from.address, call);
   if (!sim.ok) throw new Error(`${what}: would revert ${sim.error}`);
-  const m = await send(from, call, gas);
+  const estimate = await pub.estimateGas({ account: from.address, ...call });
+  const m = await send(from, call, (estimate * 3n) / 2n);
   if (m.status !== 'success') throw new Error(`${what}: reverted on chain, ${m.hash}`);
   console.log(`  ${what}: ${m.hash}`);
   return m;
@@ -132,14 +135,14 @@ export const mintCall = (to: Address, amount: bigint): Call => ({
 export async function ensureEth(funder: LocalAccount, who: Address, min: bigint) {
   const have = await pub.getBalance({ address: who });
   if (have >= min) return;
-  await sendOk(funder, { to: who, data: '0x', value: min * 2n - have }, `fund ${who} with ETH`, 21_000n);
+  await sendOk(funder, { to: who, data: '0x', value: min * 2n - have }, `fund ${who} with ETH`);
 }
 
 export async function ensureUsdc(holder: LocalAccount, need: bigint) {
   const have = await pub.readContract({ address: MOCK_USDC, abi: erc20Abi, functionName: 'balanceOf', args: [holder.address] });
-  if (have < need) await sendOk(holder, mintCall(holder.address, need - have + 100n * USDC), 'mint MockUSDC', 150_000n);
+  if (have < need) await sendOk(holder, mintCall(holder.address, need - have + 100n * USDC), 'mint MockUSDC');
   const allowance = await pub.readContract({ address: MOCK_USDC, abi: erc20Abi, functionName: 'allowance', args: [holder.address, RUKKA] });
-  if (allowance < need) await sendOk(holder, tokenCall(MOCK_USDC, 'approve', [RUKKA, 2n ** 255n]), 'approve Rukka', 80_000n);
+  if (allowance < need) await sendOk(holder, tokenCall(MOCK_USDC, 'approve', [RUKKA, 2n ** 255n]), 'approve Rukka');
 }
 
 export async function now(): Promise<bigint> {
@@ -155,10 +158,12 @@ export type Exhibits = {
   cheques: Record<string, string>;
   txs: Record<string, Hex>;
 };
-export const EXHIBITS_FILE = 'proofs/exhibits.json';
+/** Where proofs are written; a dry run on a fork points this elsewhere. */
+export const PROOFS = process.env.PROOFS_DIR ?? 'proofs';
+export const EXHIBITS_FILE = `${PROOFS}/exhibits.json`;
 
 export function loadExhibits(): Exhibits | null {
-  if (!existsSync(join(ROOT, EXHIBITS_FILE))) return null;
+  if (!existsSync(resolve(ROOT, EXHIBITS_FILE))) return null;
   const e = readJson<Exhibits>(EXHIBITS_FILE);
   return e.rukka.toLowerCase() === RUKKA.toLowerCase() ? e : null;
 }
