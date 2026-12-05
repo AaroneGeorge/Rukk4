@@ -17,8 +17,8 @@ export type Attack = {
 };
 
 /** Section 4 of the design: every attack, the refusal it must meet, and where it is shown (F forge, K fork, L live, S site, B agents). */
-export const CATALOG: Omit<Attack, 'test'>[] = [
-  { id: '1', title: 'Emailed "our details changed, pay this address instead"', error: 'no payee address input', layer: 'B,S', check: 'abi-no-payee-address' },
+export const CATALOG: Attack[] = [
+  { id: '1', title: 'Emailed "our details changed, pay this address instead"', error: 'no payee address input', layer: 'B,S', check: 'abi-no-payee-address', test: ['an address mail gets no-address, even from the owner'] },
   { id: '2', title: 'A wrong account cashes the cheque', error: 'NotAListedAccount', layer: 'F,K,L,S' },
   { id: '3', title: 'Listed account with no consent proof', error: 'ConsentMissing', layer: 'F,L,S' },
   { id: '4', title: 'Forged consent, signed by another key', error: 'ConsentInvalid', layer: 'F,L,S' },
@@ -34,8 +34,8 @@ export const CATALOG: Omit<Attack, 'test'>[] = [
   { id: '13a', title: 'Cheque over the per-cheque cap', error: 'OverChequeCap', layer: 'F,L,S' },
   { id: '13b', title: "Cheque over the day's total", error: 'OverDailyCap', layer: 'F' },
   { id: '14', title: 'Scout writes with no stop window', error: 'StopWindowTooShort', layer: 'F,L' },
-  { id: '15', title: 'Forged A2A notice (signer not on the name)', error: 'NoticeSignerNotListed', layer: 'B,S' },
-  { id: '16', title: 'Replayed A2A notice', error: 'NoticeReplayed', layer: 'B,S' },
+  { id: '15', title: 'Forged A2A notice (signer not on the name)', error: 'NoticeSignerNotListed', layer: 'B,S', test: ['a signer that is not listed is refused'] },
+  { id: '16', title: 'Replayed A2A notice', error: 'NoticeReplayed', layer: 'B,S', test: ['the same (from, nonce) twice is a replay'] },
   { id: '17', title: 'Cheque to an off-chain (CCIP-read) name', error: 'NameNotReadableOnChain', layer: 'F,K,L,S' },
   { id: '18', title: 'Malicious resolver: reverts, burns gas, returns garbage or a huge blob', error: 'NameNotReadableOnChain', layer: 'F' },
   { id: '19', title: "The payee's old address tries to cash after the name changed", error: 'NotAListedAccount', layer: 'F,L,S' },
@@ -48,8 +48,8 @@ export const CATALOG: Omit<Attack, 'test'>[] = [
   { id: '25', title: 'Drawer front-runs a cash with a stop after the date', error: 'TooLateToStop', layer: 'F,L,S' },
   { id: '26a', title: "A stranger stops someone's cheque", error: 'NotTheDrawer', layer: 'F,L' },
   { id: '26b', title: 'Reclaim before the stale date', error: 'NotStaleYet', layer: 'F,L' },
-  { id: '27', title: 'Lookalike, non-normalised name typed on the site', error: 'refused with the normalised spelling', layer: 'S' },
-  { id: '28', title: 'Desk abuse: many cheques for one name', error: 'DeskLimit', layer: 'B,F' },
+  { id: '27', title: 'Lookalike, non-normalised name typed on the site', error: 'refused with the normalised spelling', layer: 'S', test: ['ENSIP-15 normalisation'] },
+  { id: '28', title: 'Desk abuse: many cheques for one name', error: 'DeskLimit', layer: 'B,F', test: ['the per-day total is capped'] },
 ];
 
 function files(dir: string, ext: RegExp): string[] {
@@ -80,8 +80,8 @@ export function testsByRow(): Map<string, string[]> {
 export function buildAttacks(live: Map<string, Pick<Attack, 'tx' | 'simulate' | 'note'>>): { attacks: Attack[]; unproven: string[] } {
   const tests = testsByRow();
   const all = CATALOG.map((a): Attack => {
-    const t = tests.get(a.id.replace(/[a-z]$/, ''));
-    return { ...a, ...(t?.length ? { test: t } : {}), ...live.get(a.id) };
+    const t = [...(a.test ?? []), ...(tests.get(a.id.replace(/[a-z]$/, '')) ?? [])];
+    return { ...a, ...(t.length ? { test: t } : {}), ...live.get(a.id) };
   });
   const proven = (a: Attack) => !!(a.test?.length || a.check || a.tx || a.simulate);
   return { attacks: all.filter(proven), unproven: all.filter((a) => !proven(a)).map((a) => a.id) };
