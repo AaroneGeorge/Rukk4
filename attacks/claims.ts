@@ -106,11 +106,24 @@ async function main() {
     });
   }
 
-  for (const [key, p] of Object.entries(proofs)) {
-    if (!p?.tx) continue;
-    const group = /board/i.test(key) ? 'C9' : /spawn|prune|unregister|revoke/i.test(key) ? 'C10' : undefined;
-    if (group) add({ id: `${group}.${key}`, group, claim: (p as { note?: string }).note ?? key, kind: 'tx', tx: p.tx });
+  const txs = (manifest as unknown as { txs: Record<string, { hash: Hex; status: string }> }).txs ?? {};
+  const txClaim = (id: string, group: string, key: string, claim: string) => {
+    if (need(txs[key]?.status === 'success' ? txs[key] : undefined, `${group}: no ${key} tx in the manifest`)) {
+      add({ id, group, claim, kind: 'tx', tx: txs[key]!.hash });
+    }
+  };
+  txClaim('C9.1', 'C9', 'grant-cashier-board', `${NAMES.root}'s resolver grants the cashier key the shared rukka.board record`);
+  txClaim('C9.2', 'C9', 'grant-scout-1-board', `${NAMES.root}'s resolver grants scout-1's key the same record`);
+  const rootResolver = await findResolver(pub, NAMES.root);
+  if (need(rootResolver, 'C9: root has no resolver')) {
+    const hasRoles = 'function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)';
+    for (const k of ['CASHIER', 'SCOUT_1'] as const) {
+      add({ id: `C9.${k.toLowerCase()}`, group: 'C9', claim: `${k.toLowerCase().replace('_', '-')} can write rukka.board on ${NAMES.root} today`, kind: 'call', address: rootResolver, function: hasRoles, args: [keyResource(RukkaKey.board).toString(), ResolverRole.SET_TEXT.toString(), manifest.accounts[k]], expect: { equals: true } });
+    }
   }
+  txClaim('C10.1', 'C10', 'prune-scout-4-unregister', 'scout-4 was pruned: its subname unregistered from the UserRegistry');
+  txClaim('C10.2', 'C10', 'prune-scout-4-revoke-status', "scout-4's grant revoked on prune");
+  txClaim('C10.3', 'C10', 'subname-scout-4', 'scout-4 spawned again under the root name');
 
   add({ id: 'C11.chequebook', group: 'C11', claim: `${NAMES.root} publishes the contract address in rukka.chequebook`, kind: 'record', name: NAMES.root, record: { type: 'text', key: RukkaKey.chequebook }, expect: { equals: '$rukka' } });
   add({ id: 'C11.28', group: 'C11', claim: `${NAMES.cashier} lists its accounts (ENSIP-28)`, kind: 'record', name: NAMES.cashier, record: { type: 'data', key: accountsKey() } });
