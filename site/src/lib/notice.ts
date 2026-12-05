@@ -8,6 +8,7 @@ export type RpcOutcome = { ok: boolean; code?: number; message: string };
 async function sendToCashier(data: Record<string, unknown>): Promise<RpcOutcome> {
   const r = await fetch(`${DESK_URL}/a2a/cashier`, {
     method: 'POST',
+    signal: AbortSignal.timeout(30_000),
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       jsonrpc: '2.0',

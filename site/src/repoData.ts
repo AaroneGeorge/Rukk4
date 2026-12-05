@@ -58,7 +58,7 @@ export const FIXTURE_NAMES: string[] = (() => {
 })();
 
 export function isOwnName(name: string): boolean {
-  return name === ROOT_NAME || name.endsWith(`.${ROOT_NAME}`) || FIXTURE_NAMES.includes(name);
+  return [ROOT_NAME, ...FIXTURE_NAMES].some((own) => name === own || name.endsWith(`.${own}`));
 }
 
 export type Attack = {

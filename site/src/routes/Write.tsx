@@ -60,7 +60,12 @@ function useWalletToken(token: Token | undefined, owner: Address | undefined, sp
 type DeskReply = { ok: boolean; status: number; body: Record<string, unknown> | null; text: string };
 
 async function askDesk(name: string): Promise<DeskReply> {
-  const r = await fetch(`${DESK_URL}/desk`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
+  const r = await fetch(`${DESK_URL}/desk`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name }),
+    signal: AbortSignal.timeout(90_000),
+  });
   const text = await r.text();
   let body: Record<string, unknown> | null = null;
   try {
@@ -152,7 +157,7 @@ function WriteBody() {
       setDesk({ busy: false, reply });
       if (reply.ok) void queryClient.invalidateQueries({ queryKey: ['cheques'] });
     } catch (e) {
-      setDesk({ busy: false, error: (e as Error).message });
+      setDesk({ busy: false, error: (e as Error).name === 'TimeoutError' ? 'No answer within 90 seconds. Try again in a minute.' : (e as Error).message });
     }
   };
 
