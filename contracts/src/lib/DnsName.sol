@@ -3,11 +3,11 @@ pragma solidity ^0.8.28;
 
 import {IRukkaErrors} from "../interfaces/IRukka.sol";
 
-/// DNS-encoded ENS names: `len label ... 0x00`.
+// DNS-encoded ENS names: `len label ... 0x00`.
 library DnsName {
     uint256 internal constant MAX_LENGTH = 255;
 
-    /// ENS namehash of a DNS-encoded name with at least one label. Reverts NameMalformed otherwise.
+    // ENS namehash of a DNS-encoded name with at least one label. Reverts NameMalformed otherwise.
     function namehash(bytes memory name) internal pure returns (bytes32 node) {
         uint256 total = name.length;
         if (total < 3 || total > MAX_LENGTH) revert IRukkaErrors.NameMalformed();

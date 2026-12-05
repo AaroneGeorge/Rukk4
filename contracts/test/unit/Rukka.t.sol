@@ -46,7 +46,8 @@ contract RukkaUnitTest is RukkaBase {
     // ---- names
 
     function test_namehashMatchesEns() public {
-        string[5] memory names = ["eth", "dukaan.eth", "scout-1.rukka.eth", "research.acevikings.lookout.eth", "a.b.c.d.e"];
+        string[5] memory names =
+            ["eth", "dukaan.eth", "scout-1.rukka.eth", "research.acevikings.lookout.eth", "a.b.c.d.e"];
         for (uint256 i; i < names.length; i++) {
             register(dns(names[i]));
             resolver.setAddr(vm.ensNamehash(names[i]), payeeWallet);
@@ -58,20 +59,16 @@ contract RukkaUnitTest is RukkaBase {
 
     function test_malformedNamesRefused() public {
         bytes[7] memory bad = [
-            bytes(""),
-            hex"00",
-            hex"03657468",
-            hex"0565746800",
-            hex"0365746800ff",
-            hex"03657468000000",
-            hex"0003657468"
+            bytes(""), hex"00", hex"03657468", hex"0565746800", hex"0365746800ff", hex"03657468000000", hex"0003657468"
         ];
         for (uint256 i; i < bad.length; i++) {
             vm.expectRevert(IRukkaErrors.NameMalformed.selector);
             rukka.consentOf(bad[i], alice);
         }
         bytes memory long = new bytes(256);
-        for (uint256 i; i < 255; i += 64) long[i] = bytes1(uint8(63));
+        for (uint256 i; i < 255; i += 64) {
+            long[i] = bytes1(uint8(63));
+        }
         vm.expectRevert(IRukkaErrors.NameMalformed.selector);
         rukka.consentOf(long, alice);
     }
@@ -79,12 +76,14 @@ contract RukkaUnitTest is RukkaBase {
     function testFuzz_namehashOfOneLabel(uint8 len, bytes32 seed) public {
         len = uint8(bound(len, 1, 60));
         bytes memory label = new bytes(len);
-        for (uint256 i; i < len; i++) label[i] = bytes1(uint8(97 + uint8(seed[i % 32]) % 26));
+        for (uint256 i; i < len; i++) {
+            label[i] = bytes1(uint8(97 + uint8(seed[i % 32]) % 26));
+        }
         bytes memory name = bytes.concat(bytes1(len), label, hex"0365746800");
         register(name);
         bytes32 node = keccak256(abi.encodePacked(vm.ensNamehash("eth"), keccak256(label)));
         resolver.setAddr(node, alice);
-        (, , address payTo,,,) = rukka.inspect(name);
+        (,, address payTo,,,) = rukka.inspect(name);
         assertEq(payTo, alice);
     }
 
@@ -286,7 +285,14 @@ contract RukkaUnitTest is RukkaBase {
         vm.prank(scout);
         vm.expectRevert(IRukkaErrors.PolicyMissing.selector);
         rukka.writeAs(
-            drawer, owner, keccak256(odd), payee, USD, uint64(block.timestamp + 900), uint64(block.timestamp + 1 days), 0
+            drawer,
+            owner,
+            keccak256(odd),
+            payee,
+            USD,
+            uint64(block.timestamp + 900),
+            uint64(block.timestamp + 1 days),
+            0
         );
         (bytes32 h,) = rukka.policyOf(drawer);
         assertEq(h, bytes32(0));
@@ -436,7 +442,9 @@ contract RukkaUnitTest is RukkaBase {
 
     function test_listScanStopsAt64Accounts() public {
         address[] memory many = new address[](65);
-        for (uint256 i; i < 64; i++) many[i] = address(uint160(i + 1));
+        for (uint256 i; i < 64; i++) {
+            many[i] = address(uint160(i + 1));
+        }
         many[64] = payeeAgent;
         setList(payeeNode, many);
         (uint8 s,) = rukka.consentOf(payee, payeeAgent);
@@ -448,8 +456,10 @@ contract RukkaUnitTest is RukkaBase {
         uint256 id = writePersonal(USD, from, from + 1 days);
         (bytes4 refusal,,,) = rukka.quoteCash(id, payeeAgent);
         assertEq(refusal, IRukkaErrors.NotYetPayable.selector);
-        (refusal,,,) = rukka.quoteCash(99, payeeAgent);
+        uint256 idx;
+        (refusal,,, idx) = rukka.quoteCash(99, payeeAgent);
         assertEq(refusal, IRukkaErrors.NoSuchCheque.selector);
+        assertEq(idx, NONE);
         vm.warp(from);
         (refusal,,,) = rukka.quoteCash(id, attacker);
         assertEq(refusal, IRukkaErrors.NotAListedAccount.selector);

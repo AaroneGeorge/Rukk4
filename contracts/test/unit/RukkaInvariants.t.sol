@@ -148,7 +148,9 @@ contract RukkaHandler is Test {
     }
 
     function _balances() internal view returns (uint256[3] memory b) {
-        for (uint256 i; i < 3; i++) b[i] = usdc.balanceOf(wallets[i]) + cusd.balanceOf(wallets[i]);
+        for (uint256 i; i < 3; i++) {
+            b[i] = usdc.balanceOf(wallets[i]) + cusd.balanceOf(wallets[i]);
+        }
     }
 }
 
@@ -204,9 +206,7 @@ contract RukkaInvariantTest is RukkaBase {
     function invariant_onlyTheNamesAddressReceives() public view {
         assertEq(handler.misdirected(), 0);
         for (uint256 i; i < 3; i++) {
-            assertEq(
-                usdc.balanceOf(wallets[i]) + cusd.balanceOf(wallets[i]), handler.expectedReceived(wallets[i])
-            );
+            assertEq(usdc.balanceOf(wallets[i]) + cusd.balanceOf(wallets[i]), handler.expectedReceived(wallets[i]));
         }
         assertEq(usdc.balanceOf(payeeAgent) + cusd.balanceOf(payeeAgent), 0);
     }

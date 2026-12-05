@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-/// ENSIP-31 `payment-preference`: concatenated ERC-7930 v1 interoperable addresses.
-/// Entry: version(2) = 0x0001 | chainType(2) | chainRefLen(1) | chainRef | addrLen(1) | addr
+// ENSIP-31 `payment-preference`: concatenated ERC-7930 v1 interoperable addresses.
+// Entry: version(2) = 0x0001 | chainType(2) | chainRefLen(1) | chainRef | addrLen(1) | addr
 library PaymentPreference {
-    /// Parses the whole record. wellFormed = false if any entry is malformed (the record is then ignored).
-    /// tokens[i] is the ERC-20 of entry i when it is an eip155 entry on `chainId` with a 20-byte address,
-    /// else address(0) (native coin, another chain or another chain type).
+    // Parses the whole record. wellFormed = false if any entry is malformed (the record is then ignored).
+    // tokens[i] is the ERC-20 of entry i when it is an eip155 entry on `chainId` with a 20-byte address,
+    // else address(0) (native coin, another chain or another chain type).
     function parse(bytes memory record, uint256 chainId)
         internal
         pure

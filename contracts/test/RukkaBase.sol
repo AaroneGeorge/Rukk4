@@ -94,7 +94,9 @@ abstract contract RukkaBase is Test {
         for (uint256 i; i <= s.length; i++) {
             if (i == s.length || s[i] == ".") {
                 out[start] = bytes1(uint8(i - start));
-                for (uint256 j = start; j < i; j++) out[j + 1] = s[j];
+                for (uint256 j = start; j < i; j++) {
+                    out[j + 1] = s[j];
+                }
                 start = i + 1;
             }
         }
@@ -116,7 +118,9 @@ abstract contract RukkaBase is Test {
 
     function setList(bytes32 node, address[] memory accounts) internal {
         bytes memory list;
-        for (uint256 i; i < accounts.length; i++) list = bytes.concat(list, abi.encode(accounts[i]));
+        for (uint256 i; i < accounts.length; i++) {
+            list = bytes.concat(list, abi.encode(accounts[i]));
+        }
         resolver.setData(node, OwnedAccounts.listKey(SEPOLIA), list);
     }
 

@@ -27,7 +27,9 @@ contract RukkaForkTest is Test {
     address internal alice = makeAddr("alice");
 
     function setUp() public {
-        vm.createSelectFork(vm.envOr("SEPOLIA_RPC_URL", string("https://ethereum-sepolia-rpc.publicnode.com")), FORK_BLOCK);
+        vm.createSelectFork(
+            vm.envOr("SEPOLIA_RPC_URL", string("https://ethereum-sepolia-rpc.publicnode.com")), FORK_BLOCK
+        );
         address[] memory t = new address[](2);
         t[0] = MOCK_USDC;
         t[1] = CIRCLE_USDC;
@@ -44,7 +46,9 @@ contract RukkaForkTest is Test {
         for (uint256 i; i <= s.length; i++) {
             if (i == s.length || s[i] == ".") {
                 out[start] = bytes1(uint8(i - start));
-                for (uint256 j = start; j < i; j++) out[j + 1] = s[j];
+                for (uint256 j = start; j < i; j++) {
+                    out[j + 1] = s[j];
+                }
                 start = i + 1;
             }
         }
@@ -67,8 +71,7 @@ contract RukkaForkTest is Test {
         assertEq(payTo, 0x7F04131eB8646CB43baDf4098e682f0d2Bc282Ce);
         assertEq(accounts.length, 1);
         assertEq(
-            pref,
-            hex"00010000020128000001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa0001000003aa36a700"
+            pref, hex"00010000020128000001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa0001000003aa36a700"
         );
         (uint8 status, uint256 expiresAt) = rukka.consentOf(dns("macro.darwindesk.eth"), accounts[0]);
         assertEq(status, 0);

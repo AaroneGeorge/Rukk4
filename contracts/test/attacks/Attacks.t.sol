@@ -17,7 +17,8 @@ contract AttacksTest is RukkaBase {
         // The full signatures: the only address inputs are the token (write) and the float's funder (writeAs).
         assertEq(Rukka.write.selector, bytes4(keccak256("write(bytes,address,uint256,uint64,uint64,bytes32)")));
         assertEq(
-            Rukka.writeAs.selector, bytes4(keccak256("writeAs(bytes,address,bytes32,bytes,uint256,uint64,uint64,bytes32)"))
+            Rukka.writeAs.selector,
+            bytes4(keccak256("writeAs(bytes,address,bytes32,bytes,uint256,uint64,uint64,bytes32)"))
         );
         assertEq(Rukka.cash.selector, bytes4(keccak256("cash(uint256,uint256)")));
     }
@@ -163,7 +164,9 @@ contract AttacksTest is RukkaBase {
 
         vm.prank(owner);
         rukka.fund(drawer, address(usdc), 100 * USD);
-        for (uint256 i; i < 15; i++) writeAgent(2 * USD, from);
+        for (uint256 i; i < 15; i++) {
+            writeAgent(2 * USD, from);
+        }
         vm.prank(scout);
         vm.expectRevert(abi.encodeWithSelector(IRukkaErrors.OverDailyCap.selector, 31 * USD, 30 * USD));
         rukka.writeAs(drawer, owner, h, payee, USD, from, from + 1 days, 0);
@@ -298,7 +301,8 @@ contract AttacksTest is RukkaBase {
         cashAs(payeeAgent, id, NONE);
         assertEq(usdc.balanceOf(payeeWallet), USD);
 
-        bytes[4] memory bad = [bytes(hex"0002000003aa36a700"), hex"0001000000", hex"00010000", hex"0001000003aa36a7140102"];
+        bytes[4] memory bad =
+            [bytes(hex"0002000003aa36a700"), hex"0001000000", hex"00010000", hex"0001000003aa36a7140102"];
         for (uint256 i; i < bad.length; i++) {
             setPreference(payeeNode, bad[i]);
             id = writeNow(USD);

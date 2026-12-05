@@ -3,15 +3,15 @@ pragma solidity ^0.8.28;
 
 import {IUniversalResolver, IRecordProfiles} from "../interfaces/IUniversalResolver.sol";
 
-/// Bounded, non-reverting reads through the ENS Universal Resolver.
-/// Every failure (OffchainLookup, no resolver, a reverting, gas-burning or garbage-returning resolver,
-/// an oversized answer) comes back as ok = false. Nothing from a resolver is ever abi.decode'd unchecked.
+// Bounded, non-reverting reads through the ENS Universal Resolver.
+// Every failure (OffchainLookup, no resolver, a reverting, gas-burning or garbage-returning resolver,
+// an oversized answer) comes back as ok = false. Nothing from a resolver is ever abi.decode'd unchecked.
 library EnsRead {
     uint256 internal constant READ_GAS = 500_000;
     uint256 internal constant MAX_RESULT = 8192;
     uint256 private constant MAX_RETURN = MAX_RESULT + 160;
 
-    /// Raw read: the ABI-encoded answer of `call` for `name`, and the resolver that gave it.
+    // Raw read: the ABI-encoded answer of `call` for `name`, and the resolver that gave it.
     function read(address ur, bytes memory name, bytes memory call)
         internal
         view
@@ -43,7 +43,7 @@ library EnsRead {
         return (true, inner, address(uint160(resolverWord)));
     }
 
-    /// `data(node, key)` decoded to bytes. ok = false if the read failed or the answer is not one `bytes`.
+    // `data(node, key)` decoded to bytes. ok = false if the read failed or the answer is not one `bytes`.
     function data(address ur, bytes memory name, bytes32 node, string memory key)
         internal
         view
@@ -54,8 +54,8 @@ library EnsRead {
         if (ok) (ok, value) = decodeBytes(raw);
     }
 
-    /// The payout address: ENSIP-11 `addr(node, coinType)` first, then `addr(node)` (coin 60).
-    /// readable = at least one of the two reads answered with a well-formed value.
+    // The payout address: ENSIP-11 `addr(node, coinType)` first, then `addr(node)` (coin 60).
+    // readable = at least one of the two reads answered with a well-formed value.
     function payTo(address ur, bytes memory name, bytes32 node, uint256 coinType)
         internal
         view
@@ -82,13 +82,13 @@ library EnsRead {
         }
     }
 
-    /// Strict decoding of a single ABI `bytes` return value.
+    // Strict decoding of a single ABI `bytes` return value.
     function decodeBytes(bytes memory raw) internal pure returns (bool ok, bytes memory value) {
         if (raw.length < 64 || _word(raw, 0) != 32) return (false, "");
         return _bytesAt(raw, 32);
     }
 
-    /// The tail `bytes` at `offset` in `buf`, bounds-checked against `buf` and padded length.
+    // The tail `bytes` at `offset` in `buf`, bounds-checked against `buf` and padded length.
     function _bytesAt(bytes memory buf, uint256 offset) private pure returns (bool ok, bytes memory value) {
         if (offset > buf.length || buf.length - offset < 32) return (false, "");
         uint256 len = _word(buf, offset);

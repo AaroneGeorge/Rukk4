@@ -14,9 +14,9 @@ import {OwnedAccounts} from "./lib/OwnedAccounts.sol";
 import {PaymentPreference} from "./lib/PaymentPreference.sol";
 
 /// @title Rukka: cheques payable to an ENS name, never to an address
-/// @notice At cash time the contract reads the payee name through the ENS Universal Resolver: who may cash
-/// (ENSIP-28 consent), where the money goes (the address record that day) and which coin (ENSIP-31).
-/// No owner, no admin, no upgrade.
+// At cash time the contract reads the payee name through the ENS Universal Resolver: who may cash
+// (ENSIP-28 consent), where the money goes (the address record that day) and which coin (ENSIP-31).
+// No owner, no admin, no upgrade.
 contract Rukka is IRukka, ReentrancyGuardTransient {
     using SafeERC20 for IERC20;
 
@@ -211,10 +211,11 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         (readable, payTo, resolver) = EnsRead.payTo(UNIVERSAL_RESOLVER, name, node, COIN_TYPE);
         if (!readable) return (false, address(0), address(0), accounts, "", "");
 
-        (bool ok, bytes memory list,) = EnsRead.data(UNIVERSAL_RESOLVER, name, node, _listKey());
-        if (ok) accounts = OwnedAccounts.accounts(list);
-        (ok, preference,) = EnsRead.data(UNIVERSAL_RESOLVER, name, node, PREFERENCE_KEY);
-        (ok, policy,) = EnsRead.data(UNIVERSAL_RESOLVER, name, node, POLICY_KEY);
+        // A failed read leaves the value empty.
+        (, bytes memory list,) = EnsRead.data(UNIVERSAL_RESOLVER, name, node, _listKey());
+        accounts = OwnedAccounts.accounts(list);
+        (, preference,) = EnsRead.data(UNIVERSAL_RESOLVER, name, node, PREFERENCE_KEY);
+        (, policy,) = EnsRead.data(UNIVERSAL_RESOLVER, name, node, POLICY_KEY);
     }
 
     /// @notice ENSIP-28 consent of `account` for `name`: 0 VALID, 1 NOT_LISTED, 2 MISSING, 3 EXPIRED, 4 INVALID.
@@ -224,8 +225,7 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
 
     /// @notice The policy on a drawer's name and its hash; hash 0 when absent or malformed.
     function policyOf(bytes calldata drawer) external view returns (bytes32 hash, Policy memory p) {
-        (bool ok, bytes memory record,) =
-            EnsRead.data(UNIVERSAL_RESOLVER, drawer, DnsName.namehash(drawer), POLICY_KEY);
+        (bool ok, bytes memory record,) = EnsRead.data(UNIVERSAL_RESOLVER, drawer, DnsName.namehash(drawer), POLICY_KEY);
         if (!ok) return (hash, p);
         bool valid;
         (valid, p) = _decodePolicy(record);
@@ -247,13 +247,14 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         return _tender;
     }
 
-    /// Every rule of cash, in order. Returns the encoded refusal (empty = pays) instead of reverting,
-    /// so cash and quoteCash cannot disagree. pickEarliest = choose the earliest payable entry (quote).
+    // Every rule of cash, in order. Returns the encoded refusal (empty = pays) instead of reverting,
+    // so cash and quoteCash cannot disagree. pickEarliest = choose the earliest payable entry (quote).
     function _evaluate(uint256 id, Cheque storage c, address casher, uint256 prefIndex, bool pickEarliest)
         private
         view
         returns (bytes memory refusal, Payout memory out)
     {
+        out.prefIndex = NO_PREFERENCE;
         refusal = _statusRefusal(id, c.status);
         if (refusal.length != 0) return (refusal, out);
         if (block.timestamp < c.payableFrom) {
@@ -279,8 +280,8 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         (refusal, out.tokenOut, out.prefIndex) = _pickCoin(payee, out.payeeNode, c, prefIndex, pickEarliest);
     }
 
-    /// ENSIP-31: the caller's index must be the earliest entry this cheque can pay. A malformed record
-    /// is ignored as a whole; then, and when no entry is payable, the cheque's own token is paid.
+    // ENSIP-31: the caller's index must be the earliest entry this cheque can pay. A malformed record
+    // is ignored as a whole; then, and when no entry is payable, the cheque's own token is paid.
     function _pickCoin(bytes memory payee, bytes32 node, Cheque storage c, uint256 prefIndex, bool pickEarliest)
         private
         view
@@ -309,7 +310,8 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
 
         if (prefIndex == NO_PREFERENCE) {
             if (earliest != NO_PREFERENCE) {
-                return (abi.encodeWithSelector(IRukkaErrors.PreferenceIgnored.selector, earliest), address(0), prefIndex);
+                return
+                    (abi.encodeWithSelector(IRukkaErrors.PreferenceIgnored.selector, earliest), address(0), prefIndex);
             }
             return ("", chequeToken, NO_PREFERENCE);
         }
@@ -326,7 +328,7 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         return ("", tokens[prefIndex], prefIndex);
     }
 
-    /// The cheque's own token, or another tender token the till holds enough of (all tender is one asset).
+    // The cheque's own token, or another tender token the till holds enough of (all tender is one asset).
     function _canPayIn(address token, address chequeToken, uint256 amount) private view returns (bool) {
         if (token == address(0)) return false;
         if (token == chequeToken) return true;
@@ -355,12 +357,20 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         if (status == OwnedAccounts.NOT_LISTED) {
             return abi.encodeWithSelector(IRukkaErrors.NotAListedAccount.selector, account);
         }
-        if (status == OwnedAccounts.MISSING) return abi.encodeWithSelector(IRukkaErrors.ConsentMissing.selector, account);
-        if (status == OwnedAccounts.EXPIRED) return abi.encodeWithSelector(IRukkaErrors.ConsentExpired.selector, expiresAt);
+        if (status == OwnedAccounts.MISSING) {
+            return abi.encodeWithSelector(IRukkaErrors.ConsentMissing.selector, account);
+        }
+        if (status == OwnedAccounts.EXPIRED) {
+            return abi.encodeWithSelector(IRukkaErrors.ConsentExpired.selector, expiresAt);
+        }
         return abi.encodeWithSelector(IRukkaErrors.ConsentInvalid.selector, account);
     }
 
-    function _requirePolicy(bytes memory drawer, bytes32 node, bytes32 presented) private view returns (Policy memory p) {
+    function _requirePolicy(bytes memory drawer, bytes32 node, bytes32 presented)
+        private
+        view
+        returns (Policy memory p)
+    {
         (bool ok, bytes memory record,) = EnsRead.data(UNIVERSAL_RESOLVER, drawer, node, POLICY_KEY);
         if (!ok || record.length == 0) revert IRukkaErrors.PolicyMissing();
         bytes32 onName = keccak256(record);
@@ -370,7 +380,7 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         if (!valid) revert IRukkaErrors.PolicyMissing();
     }
 
-    /// `abi.encode(Policy)`: exactly four words, each within its type.
+    // `abi.encode(Policy)`: exactly four words, each within its type.
     function _decodePolicy(bytes memory record) private pure returns (bool valid, Policy memory p) {
         if (record.length != 128) return (false, p);
         uint256 token;
@@ -390,7 +400,7 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         return (true, p);
     }
 
-    /// Caps from the drawer's policy, then the funder's float. Debits the float and the day's total.
+    // Caps from the drawer's policy, then the funder's float. Debits the float and the day's total.
     function _spend(bytes32 drawerNode, address funder, Policy memory p, uint256 amount, uint64 payableFrom) private {
         if (amount > p.maxPerCheque) revert IRukkaErrors.OverChequeCap(amount, p.maxPerCheque);
         uint256 day = block.timestamp / 1 days;
@@ -420,7 +430,7 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         if (!readable) revert IRukkaErrors.NameNotReadableOnChain(name);
     }
 
-    /// Pulls `amount` and returns what actually arrived (fee-on-transfer safe).
+    // Pulls `amount` and returns what actually arrived (fee-on-transfer safe).
     function _pull(address token, uint256 amount) private returns (uint256 received) {
         if (amount == 0) revert IRukkaErrors.AmountZero();
         uint256 before = IERC20(token).balanceOf(address(this));
@@ -454,7 +464,7 @@ contract Rukka is IRukka, ReentrancyGuardTransient {
         if (msg.sender != c.writer && msg.sender != c.funder) revert IRukkaErrors.NotTheDrawer(msg.sender);
     }
 
-    /// Personal cheque: back to the writer. Agent cheque: back to the funder's float (the day's cap is not restored).
+    // Personal cheque: back to the writer. Agent cheque: back to the funder's float (the day's cap is not restored).
     function _refund(Cheque storage c) private {
         if (c.drawerNode == bytes32(0)) {
             IERC20(c.token).safeTransfer(c.writer, c.amount);

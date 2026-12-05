@@ -4,9 +4,9 @@ pragma solidity ^0.8.28;
 import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
-/// ENSIP-28: accounts a name owns, each with an EIP-712 consent signed by the account.
-/// List:  data(node, "accounts[<chainId>]")             = one 32-byte word per account
-/// Proof: data(node, "accounts[<chainId>][0x<lower>]")  = abi.encode(uint256 expiresAt, bytes signature)
+// ENSIP-28: accounts a name owns, each with an EIP-712 consent signed by the account.
+// List:  data(node, "accounts[<chainId>]")             = one 32-byte word per account
+// Proof: data(node, "accounts[<chainId>][0x<lower>]")  = abi.encode(uint256 expiresAt, bytes signature)
 library OwnedAccounts {
     uint8 internal constant VALID = 0;
     uint8 internal constant NOT_LISTED = 1;
@@ -42,7 +42,7 @@ library OwnedAccounts {
         return string.concat("accounts[", Strings.toString(chainId), "][", Strings.toHexString(account), "]");
     }
 
-    /// The accounts in a list record, first MAX_ACCOUNTS words only. A list that is not whole words is empty.
+    // The accounts in a list record, first MAX_ACCOUNTS words only. A list that is not whole words is empty.
     function accounts(bytes memory list) internal pure returns (address[] memory out) {
         if (list.length % 32 != 0) return out;
         uint256 words = list.length / 32;
@@ -69,7 +69,7 @@ library OwnedAccounts {
         return false;
     }
 
-    /// ENSIP-28 verification steps 3-4 for one proof record. Returns MISSING, EXPIRED, INVALID or VALID.
+    // ENSIP-28 verification steps 3-4 for one proof record. Returns MISSING, EXPIRED, INVALID or VALID.
     function verify(bytes memory proof, bytes32 separator, bytes32 node, uint256 chainId, address account)
         internal
         view
