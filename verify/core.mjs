@@ -317,12 +317,11 @@ export function createChecks(ctx) {
 async function checkAttack(ctx, a) {
   const parts = [];
   let ok = true;
-  if (a.test) {
-    if (ctx.testSources) {
-      const found = Object.values(ctx.testSources).some((src) => src.includes(`function ${a.test}(`));
-      ok &&= found;
-      parts.push(found ? `test ${a.test}` : `test ${a.test} not found`);
-    }
+  if (a.test && ctx.testSources) {
+    const sources = Object.values(ctx.testSources);
+    const missing = [a.test].flat().filter((t) => !sources.some((src) => src.includes(t)));
+    ok &&= missing.length === 0;
+    parts.push(missing.length ? `test not found: ${missing.join(', ')}` : `tests: ${[a.test].flat().join(', ')}`);
   }
   if (a.check) {
     const r = await ctx.checks[a.check](a);

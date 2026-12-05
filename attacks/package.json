@@ -1,0 +1,13 @@
+{
+  "name": "rukka-attacks",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "seed": "bun seed.ts",
+    "live": "bun run-live.ts"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  }
+}

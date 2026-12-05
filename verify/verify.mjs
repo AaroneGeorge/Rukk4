@@ -14,17 +14,18 @@ const option = (f) => {
 
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
-function solFiles(dir) {
+function files(dir, ext) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
-    if (statSync(p).isDirectory()) return solFiles(p);
-    return p.endsWith('.sol') ? [p] : [];
+    if (f === 'node_modules') return [];
+    if (statSync(p).isDirectory()) return files(p, ext);
+    return ext.test(p) ? [p] : [];
   });
 }
 
-const sourcesUnder = (dir) => Object.fromEntries(
-  solFiles(join(ROOT, 'contracts', dir)).map((p) => [relative(join(ROOT, 'contracts'), p), readFileSync(p, 'utf8')]),
+const sourcesUnder = (base, dirs, ext) => Object.fromEntries(
+  dirs.flatMap((d) => files(join(ROOT, base, d), ext)).map((p) => [relative(join(ROOT, base), p), readFileSync(p, 'utf8')]),
 );
 
 export function loadRepo() {
@@ -38,8 +39,11 @@ export function loadRepo() {
     rukka,
     claims: proofs('claims.json', 'claims'),
     attacks: proofs('attacks.json', 'attacks'),
-    repoSources: sourcesUnder('src'),
-    testSources: sourcesUnder('test'),
+    repoSources: sourcesUnder('contracts', ['src'], /\.sol$/),
+    testSources: {
+      ...sourcesUnder('contracts', ['test'], /\.sol$/),
+      ...sourcesUnder('', ['agents', 'sdk', 'site'], /\.test\.tsx?$/),
+    },
   };
 }
 
