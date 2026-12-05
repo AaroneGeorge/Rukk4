@@ -1,0 +1,322 @@
+[
+ {
+  "name": "aegisswarm-hq.eth",
+  "dns": "0x0d6165676973737761726d2d68710365746800",
+  "node": "0xe072c72ecbd45be2222dfdedebb4aa167828c3b89843cdd17fb13ebb9a7d428e",
+  "resolver": "0x07eefee3aac0ec24e0c1e43749656d6146fe399e",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "oracle.aegisswarm-hq.eth",
+  "dns": "0x066f7261636c650d6165676973737761726d2d68710365746800",
+  "node": "0xe787fd044af4c38c3b76cbb444ef7675e16267d419019d8961a02f4c8554725c",
+  "resolver": "0x07eefee3aac0ec24e0c1e43749656d6146fe399e",
+  "recordId": "2",
+  "hasA2A": true
+ },
+ {
+  "name": "alpha.aegisswarm-hq.eth",
+  "dns": "0x05616c7068610d6165676973737761726d2d68710365746800",
+  "node": "0xa2cb3d9bae897c0948373afc3ade5e83f3f9672e67cf10d821d0ef73ab15d048",
+  "resolver": "0x07eefee3aac0ec24e0c1e43749656d6146fe399e",
+  "recordId": "3",
+  "hasA2A": true
+ },
+ {
+  "name": "guardian.aegisswarm-hq.eth",
+  "dns": "0x08677561726469616e0d6165676973737761726d2d68710365746800",
+  "node": "0x1ba951eb6fc0703ed777257c1f73bf4f85de9e283493020a59a19c854676bc21",
+  "resolver": "0x07eefee3aac0ec24e0c1e43749656d6146fe399e",
+  "recordId": "4",
+  "hasA2A": true
+ },
+ {
+  "name": "alpha-gen2.aegisswarm-hq.eth",
+  "dns": "0x0a616c7068612d67656e320d6165676973737761726d2d68710365746800",
+  "node": "0x182cf676b7ef949a1fe548045a11850268a822ae7da8eaeb5228840a05a71edf",
+  "resolver": "0x07eefee3aac0ec24e0c1e43749656d6146fe399e",
+  "recordId": "5",
+  "hasA2A": true
+ },
+ {
+  "name": "mfleet-alpha.eth",
+  "dns": "0x0c6d666c6565742d616c7068610365746800",
+  "node": "0xaea2219fbf9e60286be9ac7dfcd91b7993384f8111d1f00a55fe05bde5339d57",
+  "resolver": "0x78b3a52d1256b47141320a2705490d2c32338def",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "mfleet-beta.eth",
+  "dns": "0x0b6d666c6565742d626574610365746800",
+  "node": "0xb8538bb5f58c1b483682639bab20aaec9270deec23e96a1ad215c5566fffefac",
+  "resolver": "0x78b3a52d1256b47141320a2705490d2c32338def",
+  "recordId": "2",
+  "hasA2A": false
+ },
+ {
+  "name": "mfleet-alpha.eth",
+  "dns": "0x0c6d666c6565742d616c7068610365746800",
+  "node": "0xaea2219fbf9e60286be9ac7dfcd91b7993384f8111d1f00a55fe05bde5339d57",
+  "resolver": "0xe6f50565f6631e4f1d11a4ab788e97f6187bc17e",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "mfleet-beta.eth",
+  "dns": "0x0b6d666c6565742d626574610365746800",
+  "node": "0xb8538bb5f58c1b483682639bab20aaec9270deec23e96a1ad215c5566fffefac",
+  "resolver": "0xae3b6a35f35cebb1a12932d416be5dee12767ad0",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "artemis.0x4agent.eth",
+  "dns": "0x07617274656d6973083078346167656e740365746800",
+  "node": "0xb2d0cb2561541c51c40e5f5196ee309f7399861bdcbbcf2ca61ec01d23120b5a",
+  "resolver": "0x7c8e421dcceff9112674569095fc5bcfbae1333f",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "macro.darwindesk.eth",
+  "dns": "0x056d6163726f0a64617277696e6465736b0365746800",
+  "node": "0xca081344e5426578ee0b4fa690e121693ce91e30a40d7e58d6e19cc3ce105d0e",
+  "resolver": "0x6f6ddab4bed76ab27a3c9a4c46a121271afeef31",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "momentum.darwindesk.eth",
+  "dns": "0x086d6f6d656e74756d0a64617277696e6465736b0365746800",
+  "node": "0x81c50470e0b65b9117d0571fad4b0568ac93791f272adeb2758a51225757ceaf",
+  "resolver": "0xe519438e80f9b6688ba84d4cec9d92393c6cdb51",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "contrarian.darwindesk.eth",
+  "dns": "0x0a636f6e7472617269616e0a64617277696e6465736b0365746800",
+  "node": "0x1f3ed16053d96dff658a050b8539538a9ef1a97b625aeca5842b406802006919",
+  "resolver": "0x8b22a6f82d34f7da5246114dac07445fb9c5e763",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "risk.darwindesk.eth",
+  "dns": "0x047269736b0a64617277696e6465736b0365746800",
+  "node": "0x540310f931e3a65b70dc0c26d4b6630b3e39856ae314e332278deb763af6a9da",
+  "resolver": "0x1f3dcf4aa82338cd8394b794e475de08b62a0e43",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "ai-bull.vouchmarket.eth",
+  "dns": "0x0761692d62756c6c0b766f7563686d61726b65740365746800",
+  "node": "0x40d7656a6777e92df3fcc404a7791685ba2985a5843be8a22998f5e53293ceff",
+  "resolver": "0xcadfcc25226b3d28610c2bf57213cbbb463fc4ca",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "fedwatch.vouchmarket.eth",
+  "dns": "0x0866656477617463680b766f7563686d61726b65740365746800",
+  "node": "0x46608af5e7255effbf1dcfbaa1b73b901163d70e44ba3e7add9f543a83b46163",
+  "resolver": "0x2b4a53348aa527c33898c400607e263b28d4c11a",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "trader.leashai.eth",
+  "dns": "0x06747261646572076c6561736861690365746800",
+  "node": "0x0c4c05b243c2c43d06b483f08fe7c642857099aba27368ae8917832c37789be8",
+  "resolver": "0x69bc33842dac7532c7c975d21037061995a9d4a1",
+  "recordId": "2",
+  "hasA2A": false
+ },
+ {
+  "name": "agent.verdict.eth",
+  "dns": "0x056167656e7407766572646963740365746800",
+  "node": "0x67cefb9112acd0359b787a640893663e3cb82e2f91127a3a6e00f65633bfa06a",
+  "resolver": "0x0a8053469532308f4d916b1b07d1b0058e836a5a",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "freelance.bindr.eth",
+  "dns": "0x09667265656c616e63650562696e64720365746800",
+  "node": "0x4a3ebebaa0ab166e969026c5833fa56e126e6eca3a564e7b8dafa95a0137d4f1",
+  "resolver": "0x56f0504bf1fca51b72824ca3cc12de2afb54e776",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "alpha.spear.eth",
+  "dns": "0x05616c7068610573706561720365746800",
+  "node": "0x58ba2407d21eb2bfc48113d81f75c36c29c96d1fde277cdcf2a64dae4a43d996",
+  "resolver": "0x7dbce6ae3f4b958d0098293e046fa1691f78c54a",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "beta.spear.eth",
+  "dns": "0x04626574610573706561720365746800",
+  "node": "0x33abfc5b6179db26f5ea21563ea6b14f2d58d3ef41fdc0644c4be33a1011a82c",
+  "resolver": "0xf0110542e4872d31910e05b409a0201ab749f5e3",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "rogue.spear.eth",
+  "dns": "0x05726f6775650573706561720365746800",
+  "node": "0x15a971af79297f2792efa330e3c3c6dc68f1d925201e90497144e5f8c8264c51",
+  "resolver": "0xa66d15d50f1022dbdb8f4e16a4a552345702ff9d",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "research.lookout.eth",
+  "dns": "0x087265736561726368076c6f6f6b6f75740365746800",
+  "node": "0x1ee999a5a79bfb20d3969f9dcab4213d3e721c1b1ba596875d8bff40a62a4f55",
+  "resolver": "0x8f0799e58ffef514bc1e8e83841704b9431116ad",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "research.acevikings.lookout.eth",
+  "dns": "0x0872657365617263680a61636576696b696e6773076c6f6f6b6f75740365746800",
+  "node": "0x6c92e8f5771367665ffd67f3b6bbad5738191340589d5d9371c25c1c3acd8af0",
+  "resolver": "0xf83231bc1f6ac5971e65ac618b12b0d40c012b94",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "alpha.degenbots-test.eth",
+  "dns": "0x05616c7068610e646567656e626f74732d746573740365746800",
+  "node": "0xdae56d917bddce62d9cbeb84126106e01fc67363208cb79ec796dad6526229a3",
+  "resolver": "0x7a790e32ce30658b97c0378ac81dc2760d52a7b1",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "beta.graveyard.degenbots-test.eth",
+  "dns": "0x0462657461096772617665796172640e646567656e626f74732d746573740365746800",
+  "node": "0x08c5ee4966d0e65b6591292b22a954e77ffbd824f8f0fcf59a03b00277c4c73d",
+  "resolver": "0xbd1f7b0e4e5090633dd8211bcac15d48d2747557",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "chad.degenbots.eth",
+  "dns": "0x046368616409646567656e626f74730365746800",
+  "node": "0x40e920096bb09883d16230661e3b06660e97365f45cefd1714eeb587f902ed93",
+  "resolver": "0x677d9a08c22b4e46471056dde2511e6937fc9cb8",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "kevin.degenbots.eth",
+  "dns": "0x056b6576696e09646567656e626f74730365746800",
+  "node": "0x466fcc20020bb3b7e139012543ec9426c67dfe9b48e29c2b52595c81dee7a675",
+  "resolver": "0x8bc5e02ccf5811cb8710456510aebb5f5df690fd",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "tina.degenbots.eth",
+  "dns": "0x0474696e6109646567656e626f74730365746800",
+  "node": "0xfd51152cd86c20142b19756432648bd5cf5a8c8373d6ca621d8e90f98f24f77e",
+  "resolver": "0xfe43f8e825b143793eeb27e19ef4095351bc6f51",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "moonmommy.graveyard.degenbots.eth",
+  "dns": "0x096d6f6f6e6d6f6d6d790967726176657961726409646567656e626f74730365746800",
+  "node": "0x3eb179dd2f5a3dc6389dbf117e4a878da6c5aca9feed67f581132c713cb4e28b",
+  "resolver": "0x3a9ec6e9038bb8fa6f35559b3e1966312bec00a8",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "dave.degenbots.eth",
+  "dns": "0x046461766509646567656e626f74730365746800",
+  "node": "0x77b32fdf4e09bb16dc34afc732364234b1b8a15135c4005bc3223f00b0484711",
+  "resolver": "0x20fc79a4266c19dce775fe15e7e2fb1a04375f62",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "momentum-v2.vouchmarket.eth",
+  "dns": "0x0b6d6f6d656e74756d2d76320b766f7563686d61726b65740365746800",
+  "node": "0xb55d313f911992ded5eea9409b55a9af9f7ff50666d75dc357f29cd39520edfa",
+  "resolver": "0x66e3dc23e7bd1b48535f99d6a04fdc83ace685ae",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "demo-degen.degenbots.eth",
+  "dns": "0x0a64656d6f2d646567656e09646567656e626f74730365746800",
+  "node": "0x930585da9b0d1fab1086d4a0b69145c92d5d8321ca9805c78b80d9280834c9a4",
+  "resolver": "0x38d7f28bf9f8353aad0dc0e4d88e3487a0593cee",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "san.moneta.eth",
+  "dns": "0x0373616e066d6f6e6574610365746800",
+  "node": "0xe077103071063e75d7615e5cbb82d14387bdfaf2b9f78bcf7fc3d28f296ea30a",
+  "resolver": "0xd195aa797deae7b19c4b92d64462c12d4e752af7",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "demo.moneta.eth",
+  "dns": "0x0464656d6f066d6f6e6574610365746800",
+  "node": "0x1b7ef13487925819304490c2a657a5dc1f2608b8e3402beb66b6f75c2d8c71ba",
+  "resolver": "0x01a19bf8f906421c4d94561573bcc384730d8b0d",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "maboy.degenbots.eth",
+  "dns": "0x056d61626f7909646567656e626f74730365746800",
+  "node": "0xe12197f70a46ce91603bd888e1537ed091f65f83d2360e4757c41cb18a4e53c3",
+  "resolver": "0xc33c833a8ffc7bf789bc111794a3eea5aa3e72ee",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "eth-team.moneta.eth",
+  "dns": "0x086574682d7465616d066d6f6e6574610365746800",
+  "node": "0x6cfec0127226aadf8dd81236563761ffa14c921149ecea2a7e98770d19e5f3f3",
+  "resolver": "0x39a0bd14926bd76969666d6279c4c0bc8fe31aa7",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "imbecile.degenbots.eth",
+  "dns": "0x08696d626563696c6509646567656e626f74730365746800",
+  "node": "0xb7797fb5625f9e91bd78a93a19152d2fb09af31e2454cbbc3946862c173490e4",
+  "resolver": "0x50ca357654d92ebc8d0723448c8632e6275134fd",
+  "recordId": "1",
+  "hasA2A": true
+ },
+ {
+  "name": "nova.bindr.eth",
+  "dns": "0x046e6f76610562696e64720365746800",
+  "node": "0xede0043d5d422afd9b66e7efe08643b315cdb6e01cb6ddd19f6a84ff234a8c2a",
+  "resolver": "0x19eb3129b45ab4005fbe3275df6956cb8438bdd4",
+  "recordId": "1",
+  "hasA2A": false
+ },
+ {
+  "name": "house.odds-zzcvgh.eth",
+  "dns": "0x05686f7573650b6f6464732d7a7a637667680365746800",
+  "node": "0x280b97b268ac22ee25ed6fba3bc0c840ef0ec6a561b650782a1315b432caee77",
+  "resolver": "0x3a1699768416456870499294554da8654c824789",
+  "recordId": "1",
+  "hasA2A": true
+ }
+]

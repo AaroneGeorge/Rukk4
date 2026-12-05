@@ -11,3 +11,5 @@ keys/
 graphify-out/
 threat-model/
 .DS_Store
+!spikes/out/
+spikes/fork/lib/

@@ -1,0 +1,72 @@
+{
+ "me": "0x50F3bd0F5B06db70a94FccC0c56e58ccD36D4F5b",
+ "delegate": "0xf0708f1E38e129F6783a5020B486ab89dE0678fC",
+ "name": "rukka.eth",
+ "txs": {
+  "mint-mockusdc": {
+   "hash": "0xd9d99ee117425b436eb79255494d8751c8b91801cecb3ae2615a1796874b2bfa",
+   "status": "success",
+   "gasUsed": "140589"
+  },
+  "deploy-resolver": {
+   "hash": "0x85508ac36100bb3f73d8aa4340985b546fb193eb548e646dcf6005e7305cb3e2",
+   "status": "success",
+   "gasUsed": "791370"
+  },
+  "commit": {
+   "hash": "0x1d9a2d5f3f4a91092429b032b0e5cf4887cb42533be3a87b03cbeeb7b4e8c664",
+   "status": "success",
+   "gasUsed": "127458"
+  },
+  "approve-mockusdc": {
+   "hash": "0xd7c576b95aae728ae97c8387845b451c9444e5c27d7226294ee22b1de04eed6c",
+   "status": "success",
+   "gasUsed": "128274"
+  },
+  "register": {
+   "hash": "0xbdb26d22d1e68494968739e9877be31f2d2a4991d697eb9816899b39d213a1d3",
+   "status": "success",
+   "gasUsed": "665943"
+  },
+  "records": {
+   "hash": "0x55e7bc808c92f34b277d3f40d6b52b4255d56d0c5fd597606bb647b18f90d09d",
+   "status": "success",
+   "gasUsed": "2038141"
+  },
+  "fund-delegate": {
+   "hash": "0xd9e94501d272669a771f44df76c7b923b77db5c1a582c2a8e421b0852e2e9259"
+  },
+  "grant-one-key": {
+   "hash": "0xce7bab562b9be733b9fc26b557365392f02ba5f55ee6b206fd64fc5366860de6",
+   "status": "success",
+   "gasUsed": "258484"
+  },
+  "delegate-writes-allowed-key": {
+   "hash": "0x2266d96b17b73f7c4de9bedf1246fa980f6f2bd034b9b0f1baee1da26818247e",
+   "status": "success",
+   "gasUsed": "152137"
+  },
+  "delegate-writes-other-key-reverts": {
+   "hash": "0xf503336d7b4d6b09db9fa0ccb2bf1e25d913baabe95870bb1835be83a7364f46",
+   "status": "reverted"
+  },
+  "delegate-writes-allowed-key-on-parent-name": {
+   "hash": "0x579a3c183c8449c3b2b234870526fe2df22a0b5d4d8a51d2090e69b890558b2c",
+   "status": "success",
+   "gasUsed": "151482"
+  },
+  "revoke": {
+   "hash": "0x739a5e4093ddf1bbed4328c837d8e995976946daa0a7ca6932abf7b8bc818e21",
+   "status": "success",
+   "gasUsed": "45860"
+  }
+ },
+ "resolver": "0xA98aE017A6B76056e780d9Acb823ea5a4D0Df27e",
+ "secret": "0xbd042192142f14a7d191e6ce089e30ba8ff2b428a617ba8fdce29bcb6b2e1f8b",
+ "paid": "8000021",
+ "otherKeyRefused": "EACUnauthorizedAccountRoles",
+ "grantScope": "resolver-wide (same key accepted on another name)",
+ "roleCountAfterRevoke": "0",
+ "hasRoleAfterRevoke": false,
+ "afterRevoke": "refused: EACUnauthorizedAccountRoles"
+}
