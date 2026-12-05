@@ -15,7 +15,7 @@ export const config = {
   rukka: (env('RUKKA_ADDRESS') || undefined) as Address | undefined,
   funder: (env('FUNDER_ADDRESS') || undefined) as Address | undefined,
   publicUrl: env('PUBLIC_URL', 'https://rukka-agents.tailcdec7a.ts.net'),
-  siteUrl: env('SITE_URL', 'https://rukka.tailcdec7a.ts.net'),
+  siteUrl: env('SITE_URL', 'https://rukka.pages.dev'),
   dataDir: env('DATA_DIR', './data'),
   keys: {
     cashier: key('CASHIER_KEY'),
