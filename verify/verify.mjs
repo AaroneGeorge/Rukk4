@@ -33,7 +33,8 @@ export function loadRepo() {
   const abi = Array.isArray(artifact) ? artifact : artifact.abi;
   const deployment = readJson('contracts/deployments/11155111.json');
   const rukka = deployment.Rukka?.address ?? deployment.Rukka ?? deployment.address;
-  const proofs = (f, key) => (existsSync(join(ROOT, 'proofs', f)) ? readJson(`proofs/${f}`)[key] : []);
+  const dir = resolve(ROOT, option('--proofs') ?? 'proofs');
+  const proofs = (f, key) => (existsSync(join(dir, f)) ? JSON.parse(readFileSync(join(dir, f), 'utf8'))[key] : []);
   return {
     abi,
     rukka,
