@@ -163,6 +163,28 @@ contract RukkaForkTest is Test {
         resolver.setData(dns("cashier.rukka.eth"), "rukka.policy", looser);
     }
 
+    function test_attack_12_fork_cashierKeyRefusedOnItsOwnPolicy() public {
+        // Our cashier.rukka.eth after setup: its own resolver, its key holds one grant (rukka.status) and no data role
+        vm.createSelectFork(
+            vm.envOr("SEPOLIA_RPC_URL", string("https://ethereum-sepolia-rpc.publicnode.com")), 12_278_713
+        );
+        bytes memory name = dns("cashier.rukka.eth");
+        address cashierResolver = 0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be;
+        address cashierKey = 0x1ff0c6D39AE03245D66611BA28234244ab89aB83;
+        Rukka live = Rukka(0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe);
+        (bytes32 before,) = live.policyOf(name);
+        assertTrue(before != bytes32(0));
+
+        bytes memory looser = abi.encode(MOCK_USDC, uint256(1000e6), uint256(1000e6), uint256(0));
+        vm.prank(cashierKey);
+        (bool ok, bytes memory ret) =
+            cashierResolver.call(abi.encodeCall(IPermissionedResolver.setData, (name, "rukka.policy", looser)));
+        assertFalse(ok);
+        assertEq(bytes4(ret), bytes4(keccak256("EACUnauthorizedAccountRoles(uint256,uint256,address)")));
+        (bytes32 afterwards,) = live.policyOf(name);
+        assertEq(afterwards, before);
+    }
+
     function test_attack_17_fork_offchainName() public {
         bytes memory name = dns("offchaindemo.eth");
         vm.prank(alice);
