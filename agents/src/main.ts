@@ -6,6 +6,7 @@ import { config, names } from './config.ts';
 import { deskToday } from './desk.ts';
 import { publicLog } from './log.ts';
 import { MailDoor } from './mail.ts';
+import { handleMcp } from './mcp.ts';
 import { Scout } from './scout.ts';
 import { writeJson } from './store.ts';
 
@@ -53,7 +54,7 @@ const server = Bun.serve({
       return json({
         service: 'Rukka agents', site: config.siteUrl,
         agents: { cashier: { name: names.cashier, card: `${config.publicUrl}${CASHIER_PATH}/.well-known/agent-card.json` }, scouts: names.scouts },
-        endpoints: { desk: 'POST /desk {"name":"yourname.eth"}', log: 'GET /log (JSON lines)' },
+        endpoints: { desk: 'POST /desk {"name":"yourname.eth"}', log: 'GET /log (JSON lines)', mcp: 'POST /mcp (tools: pay_name, cheques_for, about)' },
       });
     }
     if (path === '/health') return json({ ok: true, desk: deskToday(), scouts: scouts.length, mail: !!config.mail.key });
@@ -70,6 +71,7 @@ const server = Bun.serve({
       }
     }
 
+    if (path === '/mcp' && req.method === 'POST') return withCors(await handleMcp(req, cashier));
     if (path === `${CASHIER_PATH}/.well-known/agent-card.json` || path === `${CASHIER_PATH}/.well-known/agent.json`) return json(cashierCard());
     if (path === CASHIER_PATH && req.method === 'POST') return withCors(await handleRpc(req, (m, r) => cashier.onMessage(m, r)));
 

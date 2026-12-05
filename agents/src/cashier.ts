@@ -65,7 +65,7 @@ export async function chequesFor(name: string): Promise<OpenCheque[]> {
 export class Cashier {
   constructor(private w: Wallet | undefined) {}
 
-  async desk(raw: string, ip: string) {
+  async desk(raw: string, ip: string, memo = '') {
     const name = raw.trim().toLowerCase();
     if (!NAME.test(name) || !isNormalized(name)) throw new RpcError(RPC.invalidParams, 'NameMalformed', { reason: 'give a normalised ENS name such as yourname.eth' });
     if (!this.w) throw new RpcError(RPC.internal, 'the desk has no key configured');
@@ -81,7 +81,7 @@ export class Cashier {
       const { id, tx } = await writeAs(this.w, {
         drawer: names.cashier, payee: name, amount: USDC,
         payableFrom: now + 120n, staleAfter: now + 7n * 86400n,
-        memoHash: keccak256(stringToHex(`rukka desk cheque for ${name} on ${new Date().toISOString().slice(0, 10)}`)),
+        memoHash: keccak256(stringToHex(memo || `rukka desk cheque for ${name} on ${new Date().toISOString().slice(0, 10)}`)),
       });
       log({ agent: names.cashier, event: 'desk', payee: name, chequeId: id.toString(), tx });
       this.after(id);
