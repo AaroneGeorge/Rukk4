@@ -133,6 +133,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ATTACKS.md](docs/ATTAC
 | `make attack` | none | the forge attack tests, then a live re-simulation of each refusal |
 | `make attack-live` | ours | sends every live attack as a real transaction and rewrites `proofs/attacks.json` |
 | `make demo-seed` | ours | floats, till, exhibit cheques, the "follows the name" scene |
+| `make proofs` | none | regenerates `proofs/claims.json` from the chain and the ENS manifest, then the README and ATTACKS tables |
 | `make deploy`, `make ens`, `make site`, `make agents` | ours | deploy and verify the contract; ENS setup; build and publish the site; deploy the agents |
 
 Keys come from the environment (`OWNER_KEY`, `PAYEE_AGENT_KEY`, …). `SEPOLIA_RPC_URL` overrides the public RPC.

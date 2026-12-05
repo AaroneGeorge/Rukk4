@@ -8,7 +8,7 @@ export SEPOLIA_RPC_URL
 # A key comes from the environment, or else from the server's secret store. It is never echoed.
 key = $${$(1):-$$(sudo -n lechu-secret show rukka $(1) 2>/dev/null)}
 
-.PHONY: verify verify-deps test test-fork attack attack-live demo-seed deploy ens site agents
+.PHONY: verify verify-deps test test-fork attack attack-live demo-seed proofs deploy ens site agents
 
 verify: verify-deps
 	cd verify && node verify.mjs
@@ -32,6 +32,10 @@ attack-live:
 
 demo-seed:
 	bun attacks/seed.ts
+
+proofs:
+	bun attacks/claims.ts
+	bun attacks/readme.ts
 
 deploy:
 	@DEPLOYER_KEY=$(call key,DEPLOYER_KEY) ETHERSCAN_API_KEY=$(call key,ETHERSCAN_API_KEY) contracts/script/deploy.sh
