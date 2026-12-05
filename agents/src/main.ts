@@ -11,9 +11,10 @@ import { Scout, scoutTotals } from './scout.ts';
 
 const cashierWallet = config.keys.cashier ? wallet(config.keys.cashier) : undefined;
 const cashier = new Cashier(cashierWallet);
+/** Scouts that pay outside agents; scout-1's daily cap is left for the live attack exhibits. */
 const scouts = names.scouts.flatMap((name, i) => {
   const k = config.keys.scouts[i];
-  return k ? [new Scout(name, wallet(k))] : [];
+  return k && config.scouts.outreach.includes(i + 1) ? [new Scout(name, wallet(k))] : [];
 });
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };

@@ -19,10 +19,11 @@ export const config = {
   dataDir: env('DATA_DIR', './data'),
   keys: {
     cashier: key('CASHIER_KEY'),
-    scouts: [key('SCOUT_1_KEY'), key('SCOUT_2_KEY'), key('SCOUT_3_KEY')],
+    scouts: [1, 2, 3, 4].map((n) => key(`SCOUT_${n}_KEY`)),
   },
   scouts: {
     on: env('SCOUTS_ON') === '1',
+    outreach: env('OUTREACH_SCOUTS', '2,3,4').split(',').map(Number),
     intervalMs: Number(env('SCOUT_INTERVAL_S', '180')) * 1000,
     callTimeoutMs: 10_000,
   },
@@ -40,7 +41,7 @@ export const config = {
 export const names = {
   root: config.rootName,
   cashier: `cashier.${config.rootName}`,
-  scouts: [1, 2, 3].map((n) => `scout-${n}.${config.rootName}`),
+  scouts: [1, 2, 3, 4].map((n) => `scout-${n}.${config.rootName}`),
 };
 export const fleet = [names.cashier, ...names.scouts];
 

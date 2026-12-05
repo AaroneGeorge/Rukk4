@@ -60,8 +60,8 @@ export async function policyHash(drawer: string): Promise<Hex> {
   return keccak256(record);
 }
 
-/** A write makes several bounded ENS reads (about 1.1M gas); estimates can come in short of the inner read budgets. */
-const WRITE_GAS = 1_600_000n;
+/** A write makes several bounded ENS reads (1.1M to 1.5M gas seen); estimates can come in short of the inner read budgets. */
+const WRITE_GAS = 3_000_000n;
 
 export type WriteOrder = { drawer: string; payee: string; amount: bigint; payableFrom: bigint; staleAfter: bigint; memoHash: Hex };
 
