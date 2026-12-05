@@ -1,0 +1,106 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dir, '..');
+const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+
+type Claim = { id: string; group: string; claim: string; kind: string; tx?: string; address?: string; name?: string };
+type Attack = { id: string; title: string; error: string; layer: string; test?: string[]; tx?: string; check?: string };
+
+const links = read('proofs/links.json') as { site: string; agents: string; repo: string | null; video: string | null };
+const deployment = read('contracts/deployments/11155111.json');
+const rukka: string = deployment.Rukka?.address ?? deployment.Rukka ?? deployment.address;
+const claimsFile = existsSync(join(ROOT, 'proofs/claims.json')) ? read('proofs/claims.json') : { groups: {}, claims: [] };
+const claims: Claim[] = claimsFile.claims;
+const groups: Record<string, string> = claimsFile.groups;
+const attacks: Attack[] = existsSync(join(ROOT, 'proofs/attacks.json')) ? read('proofs/attacks.json').attacks : [];
+const root = read('ens/manifest.json').root as string;
+
+const ES = 'https://sepolia.etherscan.io';
+const txLink = (h: string, label = `${h.slice(0, 10)}…`) => `[${label}](${ES}/tx/${h})`;
+const addrLink = (a: string, label = `${a.slice(0, 8)}…${a.slice(-4)}`) => `[${label}](${ES}/address/${a})`;
+
+function header() {
+  const lines = [
+    `**Live:** ${links.site} · **Contract:** ${addrLink(rukka, rukka)} ([Etherscan](${ES}/address/${rukka}#code), [Sourcify](https://repo.sourcify.dev/11155111/${rukka})) · **Root name:** \`${root}\` (Sepolia)`,
+    `**Agents:** ${links.agents} (cashier A2A card at \`/a2a/cashier/.well-known/agent-card.json\`, public log at \`/log\`)`,
+  ];
+  if (links.video) lines.push(`**Demo video:** ${links.video}`);
+  return lines.join('  \n');
+}
+
+function proofCell(cs: Claim[]) {
+  const parts = cs.map((c) => {
+    if (c.tx) return `${c.claim}: ${txLink(c.tx)}`;
+    if (c.kind === 'record') return `${c.claim} (record read through the Universal Resolver)`;
+    if (c.kind === 'call') return `${c.claim} (\`eth_call\`)`;
+    return c.claim;
+  });
+  return parts.join('<br>');
+}
+
+function claimsTable() {
+  const byGroup = new Map<string, Claim[]>();
+  for (const c of claims) byGroup.set(c.group, [...(byGroup.get(c.group) ?? []), c]);
+  const rows = [...byGroup.entries()].map(([g, cs]) => {
+    const related = attacks.filter((a) => attackGroups[a.id.replace(/[a-z]$/, '')]?.includes(g)).map((a) => a.id);
+    const recheck = [`\`make verify\` (${cs.map((c) => c.id).join(', ')})`, ...(related.length ? [`attacks ${related.join(', ')}`] : [])].join('; ');
+    return `| ${g} | ${groups[g] ?? cs[0]!.claim} | ${proofCell(cs)} | ${recheck} |`;
+  });
+  rows.push(`| A | ${attacks.length} attacks, each refused | [docs/ATTACKS.md](docs/ATTACKS.md), [proofs/attacks.json](proofs/attacks.json) | \`make attack\` |`);
+  return ['| # | Claim | Proof | Re-check |', '|---|---|---|---|', ...rows].join('\n');
+}
+
+const attackGroups: Record<string, string[]> = {
+  '1': ['C1'], '2': ['C3'], '3': ['C3'], '4': ['C3'], '5': ['C3'], '6': ['C3'], '7': ['C6'], '11': ['C7'], '12': ['C8'],
+  '13': ['C7'], '19': ['C4'], '20': ['C5'], '21': ['C5'], '22': ['C5'], '25': ['C6'],
+};
+
+function attacksTable() {
+  const rows = attacks.map((a) => {
+    const live = a.tx ? txLink(a.tx, 'reverted tx') : '';
+    const tests = (a.test ?? []).map((t) => `\`${t}\``).join(', ');
+    return `| ${a.id} | ${a.title} | \`${a.error}\` | ${a.layer} | ${tests} | ${live} |`;
+  });
+  return ['| # | Attack | Refusal | Shown as | Test | Live on Sepolia |', '|---|---|---|---|---|---|', ...rows].join('\n');
+}
+
+const CHECKLIST: { phrase: string; where: string; groups: string[] }[] = [
+  { phrase: 'a name others can find', where: 'Scouts find other teams\' agents from their ENS records (`agent-endpoint[a2a]`, `agent-context`), then filter with the contract\'s own `inspect` and `consentOf`', groups: ['C12'] },
+  { phrase: 'verify', where: 'ENSIP-28 consent is verified on-chain at cash time', groups: ['C3'] },
+  { phrase: 'and pay', where: 'A cheque is payable to a name; the contract pays the name\'s address record when cashed', groups: ['C2', 'C4'] },
+  { phrase: 'fleet as a subtree … spawn … prune', where: '`cashier.` and `scout-N.` under the root name; `ens/spawn.ts`, `ens/prune.ts`', groups: ['C10'] },
+  { phrase: 'Enhanced Access Control: delegate the rights to edit specific records', where: 'Each agent key may write exactly `rukka.status` on its own name', groups: ['C8'] },
+  { phrase: 'let agents share them with each other', where: 'All agents write the shared `rukka.board` record on the root name', groups: ['C9'] },
+  { phrase: 'how to reach it over MCP or A2A (ENSIP-26)', where: '`agent-context`, `agent-endpoint[a2a]` on every agent name; live A2A server', groups: ['C11'] },
+  { phrase: 'link its name to its entry in an onchain agent registry (ENSIP-25)', where: '`agent-registration[<ERC-8004 registry>][<id>]` on the agent names', groups: ['C11'] },
+  { phrase: 'list the accounts it operates with each account\'s signed consent (ENSIP-28)', where: '`accounts[11155111]` + proof records; checked by the contract for every cash and every agent write', groups: ['C3', 'C11'] },
+  { phrase: 'which assets and chains it prefers to be paid in (ENSIP-31)', where: '`payment-preference` read and validated on-chain at cash time', groups: ['C5', 'C11'] },
+  { phrase: 'not just a cosmetic add-on', where: 'The cheque has no address field; without an on-chain ENS read nothing can be paid', groups: ['C1', 'C2'] },
+  { phrase: 'registered on Sepolia … and resolve', where: 'Every record above is read through the Universal Resolver by `make verify`', groups: ['C11'] },
+  { phrase: 'no hard-coded values', where: 'The site and `make verify` find the contract through `rukka.chequebook` on the root name; the payout address is read at cash time', groups: ['C11'] },
+];
+
+function checklist() {
+  const have = new Set(claims.map((c) => c.group));
+  const rows = CHECKLIST.filter((r) => r.groups.every((g) => have.has(g))).map((r) => `| ${r.phrase} | ${r.where} | ${r.groups.join(', ')} |`);
+  return [`| Prize text | Where it lives | Proof |`, '|---|---|---|', ...rows, `| live demo | ${links.site} | the site reads Sepolia directly |`].join('\n');
+}
+
+function replaceBlock(text: string, tag: string, body: string) {
+  const re = new RegExp(`(<!-- ${tag}:start -->)[\\s\\S]*?(<!-- ${tag}:end -->)`);
+  if (!re.test(text)) throw new Error(`README has no ${tag} block`);
+  return text.replace(re, `$1\n${body}\n$2`);
+}
+
+let readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+readme = replaceBlock(readme, 'links', header());
+readme = replaceBlock(readme, 'claims', claimsTable());
+readme = replaceBlock(readme, 'checklist', checklist());
+readme = replaceBlock(readme, 'clone', ['```sh', `git clone ${links.repo ?? '<this repository>'} rukka && cd rukka && make verify`, '```'].join('\n'));
+writeFileSync(join(ROOT, 'README.md'), readme);
+
+let doc = readFileSync(join(ROOT, 'docs/ATTACKS.md'), 'utf8');
+doc = replaceBlock(doc, 'attacks', attacksTable());
+writeFileSync(join(ROOT, 'docs/ATTACKS.md'), doc);
+console.log(`README: ${claims.length} checks in ${new Set(claims.map((c) => c.group)).size} claims; ATTACKS.md: ${attacks.length} attacks`);
