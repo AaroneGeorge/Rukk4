@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { decodeRukkaError } from '@sdk/index';
+import type { Address } from 'viem';
 import { publicClient } from '../chain/clients';
+import { useRukka } from '../chain/hooks';
+import { sendForgedNotice, sendRecordedNotice, type RpcOutcome } from '../lib/notice';
 import { Stamp } from '../components/Stamp';
 import { Empty, Tx } from '../components/ui';
 import { plainReason } from '../lib/reasons';
@@ -10,8 +13,27 @@ type Outcome = { state: 'running' } | { state: 'refused'; name: string; plain: s
 
 const expectedNames = (a: Attack) => a.error.split(/[\s/,]+/).filter(Boolean);
 
-async function rerun(a: Attack): Promise<Outcome> {
-  if (!a.simulate) return { state: 'error', message: 'no on-chain call to simulate' };
+const NOTICE_PLAIN: Record<string, string> = {
+  NoticeSignerNotListed: 'The cashier recovered the signer and asked the chequebook’s consentOf: the key is not an account the scout’s name lists.',
+  NoticeReplayed: 'The cashier has seen this notice’s nonce before, or it is older than ten minutes.',
+};
+
+const liveNotice = (a: Attack) => a.error === 'NoticeSignerNotListed' || !!a.notice;
+const canRerun = (a: Attack) => !!a.simulate || liveNotice(a);
+
+function fromRpc(a: Attack, r: RpcOutcome): Outcome {
+  if (r.ok) return { state: 'passed' };
+  return { state: 'refused', name: r.message, plain: NOTICE_PLAIN[r.message] ?? `JSON-RPC error ${r.code}`, expected: expectedNames(a).includes(r.message) };
+}
+
+async function rerun(a: Attack, rukka: Address | undefined): Promise<Outcome> {
+  try {
+    if (a.notice) return fromRpc(a, await sendRecordedNotice(a.notice));
+    if (a.error === 'NoticeSignerNotListed' && rukka) return fromRpc(a, await sendForgedNotice(rukka));
+  } catch (err) {
+    return { state: 'error', message: `the agents server did not answer (${(err as Error).message})` };
+  }
+  if (!a.simulate) return { state: 'error', message: 'nothing to re-run from the browser' };
   try {
     await publicClient.call({ account: a.simulate.from, to: a.simulate.to, data: a.simulate.data });
     return { state: 'passed' };
@@ -44,8 +66,9 @@ function Result({ o }: { o: Outcome | undefined }) {
 export function Attacks() {
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   const [running, setRunning] = useState(false);
+  const rukka = useRukka().data?.address;
   const list = ATTACKS ?? [];
-  const runnable = list.filter((a) => a.simulate);
+  const runnable = list.filter(canRerun);
   const done = Object.values(outcomes).filter((o) => o.state === 'refused' && o.expected).length;
 
   const runAll = async () => {
@@ -53,7 +76,7 @@ export function Attacks() {
     setOutcomes(Object.fromEntries(runnable.map((a) => [a.id, { state: 'running' } as Outcome])));
     await Promise.all(
       runnable.map(async (a) => {
-        const o = await rerun(a);
+        const o = await rerun(a, rukka);
         setOutcomes((prev) => ({ ...prev, [a.id]: o }));
       }),
     );
@@ -66,7 +89,8 @@ export function Attacks() {
       <h1>What the chequebook refuses</h1>
       <p className="lede">
         Each attack with a reverted transaction was sent to Sepolia for real. The button repeats every on-chain attack now, as a read-only call from
-        the attacker’s address, and prints the error the contract returns today. The rest are covered by tests in the repository.
+        the attacker’s address, and prints the error the contract returns today. Forged notices go to our live cashier agent, signed by a key made
+        in your browser. The rest are covered by tests in the repository.
       </p>
       <div className="btn-row" style={{ margin: '18px 0 26px' }}>
         <button type="button" className="btn" disabled={running || !runnable.length} onClick={() => void runAll()}>
@@ -105,7 +129,7 @@ export function Attacks() {
                     </div>
                   )}
                 </td>
-                <td>{a.simulate ? <Result o={outcomes[a.id]} /> : <span className="muted">test only</span>}</td>
+                <td>{canRerun(a) ? <Result o={outcomes[a.id]} /> : <span className="muted">test only</span>}</td>
               </tr>
             ))}
           </tbody>

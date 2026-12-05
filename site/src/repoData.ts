@@ -67,6 +67,7 @@ export type Attack = {
   test?: string;
   tx?: Hex;
   simulate?: { from: Address; to: Address; data: Hex };
+  notice?: Json;
 };
 
 export const ATTACKS: Attack[] | null = (() => {
@@ -90,5 +91,6 @@ export const ATTACKS: Attack[] | null = (() => {
               data: String((a.simulate as Json).data) as Hex,
             }
           : undefined,
+      notice: a.notice && typeof a.notice === 'object' ? (a.notice as Json) : undefined,
     }));
 })();
