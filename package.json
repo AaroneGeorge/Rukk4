@@ -1,0 +1,6 @@
+{
+  "name": "rukka",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["sdk", "agents", "site", "attacks"]
+}
