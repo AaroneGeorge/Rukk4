@@ -5,6 +5,10 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Toaster } from 'sonner';
 import { Layout } from './components/Layout';
 import { Board } from './routes/Board';
+import { NamePage } from './routes/NamePage';
+import { Attacks } from './routes/Attacks';
+import { Agents } from './routes/Agents';
+import { Judges } from './routes/Judges';
 import { NotFound } from './routes/NotFound';
 import './theme/fonts.css';
 import './theme/global.css';
@@ -16,10 +20,6 @@ const queryClient = new QueryClient({
 
 const Write = lazy(() => import('./routes/Write').then((m) => ({ default: m.Write })));
 const ChequePage = lazy(() => import('./routes/ChequePage').then((m) => ({ default: m.ChequePage })));
-const NamePage = lazy(() => import('./routes/NamePage').then((m) => ({ default: m.NamePage })));
-const Attacks = lazy(() => import('./routes/Attacks').then((m) => ({ default: m.Attacks })));
-const Agents = lazy(() => import('./routes/Agents').then((m) => ({ default: m.Agents })));
-const Judges = lazy(() => import('./routes/Judges').then((m) => ({ default: m.Judges })));
 
 const router = createBrowserRouter([
   {

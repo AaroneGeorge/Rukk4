@@ -18,7 +18,7 @@ export function ContractRead({ name, chequeToken, amount }: { name: string; cheq
   if (!v.readable)
     return (
       <div className="panel">
-        <h3>What the contract reads</h3>
+        <h2>What the contract reads</h2>
         <div className="note bad">
           <p>
             A contract cannot read <strong>{name}</strong> on-chain: it has no resolver, or its records live off-chain. A cheque to it is refused with{' '}
@@ -43,7 +43,7 @@ export function ContractRead({ name, chequeToken, amount }: { name: string; cheq
 
   return (
     <div className="panel">
-      <h3>What the contract reads, now</h3>
+      <h2>What the contract reads, now</h2>
       <p className="hint">
         From the chequebook’s own <code>inspect</code> and <code>consentOf</code> views, the same reads it makes when a cheque is cashed.
       </p>

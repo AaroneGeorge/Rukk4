@@ -201,7 +201,7 @@ function WriteBody() {
             <ContractRead name={name} chequeToken={token?.address} amount={amount} />
           ) : (
             <div className="panel">
-              <h3>What the contract reads</h3>
+              <h2>What the contract reads</h2>
               <p className="muted">Type a name to see its resolver, where it pays today, which accounts may cash, and the coin the contract will pick.</p>
             </div>
           )}
@@ -236,7 +236,7 @@ function WriteBody() {
           </div>
 
           <div className="panel">
-            <h3>Sign it</h3>
+            <h2>Sign it</h2>
             {!wallet.isConnected && (
               <>
                 <p>Write from your own wallet on Sepolia (you can mint test USDC here), or have our desk write one for you.</p>

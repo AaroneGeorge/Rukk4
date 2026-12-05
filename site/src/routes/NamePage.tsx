@@ -16,11 +16,11 @@ function HowToCash({ c }: { c: Cheque }) {
   const call = cashCall(rukka.address, c.id, prefIndex);
   return (
     <div className="panel">
-      <h3>
+      <h2>
         <Link to={`/cheque/${c.id}`}>Cheque No. {c.id.toString()}</Link> <span className="muted num">
           {money(c.amount)} {symbol}
         </span>
-      </h3>
+      </h2>
       <pre className="cmd">{line}</pre>
       <pre className="cmd">{JSON.stringify(call)}</pre>
       <div className="btn-row">

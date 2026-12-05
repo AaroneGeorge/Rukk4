@@ -75,7 +75,7 @@ function AgentCard({ agent }: { agent: AgentEntry }) {
   return (
     <article className="panel agent">
       <header className="agent-head">
-        <h3 className="hand-name">{agent.name}</h3>
+        <h2 className="hand-name">{agent.name}</h2>
         <span className="st open">{t[RukkaKey.role] ?? agent.role}</span>
       </header>
       {view.isPending && <Loading>Reading {agent.name} through the chequebook</Loading>}
@@ -161,9 +161,9 @@ function SharedBoard() {
   }
   return (
     <div className="panel">
-      <h3>
+      <h2>
         The shared record: <span className="num">rukka.board</span> on {ROOT_NAME}
-      </h3>
+      </h2>
       <p className="hint">Every agent holds a grant to write this one record on the parent name, and nothing else there.</p>
       {q.isPending && <Loading>Reading the shared record</Loading>}
       {q.data && !raw && <p className="muted">The record is empty so far.</p>}

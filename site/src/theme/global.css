@@ -117,6 +117,7 @@ code,
 
 main {
   padding: 28px 0 72px;
+  min-height: calc(100vh - 120px);
 }
 
 .section {
@@ -431,7 +432,8 @@ select.input {
   margin-top: 14px;
 }
 
-.panel h3 {
+.panel h2 {
+  font-size: 19px;
   margin-bottom: 10px;
 }
 
@@ -643,7 +645,7 @@ pre.cmd {
   margin-bottom: 12px;
 }
 
-.hand-name {
+.panel .hand-name {
   font-family: var(--hand);
   font-size: 28px;
   margin: 0;

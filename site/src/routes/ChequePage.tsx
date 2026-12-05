@@ -120,7 +120,7 @@ function Actions({ c }: { c: ChequeData }) {
 
   return (
     <div className="panel">
-      <h3>Cash, stop or take back</h3>
+      <h2>Cash, stop or take back</h2>
       {!wallet.ready && (
         <>
           <p>Connect the wallet of an account this name lists to cash it; the drawer’s wallet to stop or reclaim it.</p>
@@ -199,7 +199,7 @@ function CastLine({ c }: { c: ChequeData }) {
   const line = castCashLine(rukka.address, c.id, prefIndex, CAST_RPC);
   return (
     <div className="panel">
-      <h3>Cash it from an agent</h3>
+      <h2>Cash it from an agent</h2>
       <p className="hint">Send from an account the name lists. The money goes to the name’s address record, not to the sender.</p>
       <pre className="cmd">{line}</pre>
       <CopyButton text={line} label="Copy the cast command" />
@@ -270,7 +270,7 @@ function ChequePageBody() {
           <CastLine c={c} />
           {shown === 'paid' && (
             <div className="panel">
-              <h3>Paid</h3>
+              <h2>Paid</h2>
               <p>
                 Paid to {t?.paidTo ? <Addr a={t.paidTo} full /> : 'the name’s address record'}
                 {t?.casher && (
@@ -290,7 +290,7 @@ function ChequePageBody() {
           )}
           {shown === 'stopped' && (
             <div className="panel">
-              <h3>Stopped</h3>
+              <h2>Stopped</h2>
               <p>
                 The drawer stopped this cheque before its date{t?.stopped && <> in <Tx hash={t.stopped} /></>}. The money went back to the drawer
                 {c.drawerNode !== zeroHash ? '’s float' : ''}; nobody can cash it now.
@@ -299,7 +299,7 @@ function ChequePageBody() {
           )}
           {shown === 'reclaimed' && (
             <div className="panel">
-              <h3>Taken back</h3>
+              <h2>Taken back</h2>
               <p>
                 Nobody cashed it before {dayTime(c.staleAfter)}, so the drawer took the money back{t?.reclaimed && <> in <Tx hash={t.reclaimed} /></>}.
               </p>
@@ -307,7 +307,7 @@ function ChequePageBody() {
           )}
         </div>
         <div className="panel">
-          <h3>On the record</h3>
+          <h2>On the record</h2>
           <dl className="readout">
             <dt>Status</dt>
             <dd>
