@@ -52,7 +52,7 @@ export function isPublicUrl(raw: string): boolean {
   return true;
 }
 
-export type Call = { kind: 'a2a' | 'mcp'; request: string; response: string; ok: boolean; a2aUrl?: string };
+export type Call = { kind: 'a2a' | 'mcp'; request: string; response: string; ok: boolean; a2aUrl?: string; raw?: string };
 
 function cardUrl(endpoint: string) {
   return /\.json($|\?)/.test(endpoint) ? endpoint : `${endpoint.replace(/\/+$/, '')}/.well-known/agent-card.json`;
@@ -78,7 +78,7 @@ async function callA2a(endpoint: string, scout: string): Promise<Call> {
   const request = questionFor(card, scout);
   try {
     const r = await sendMessage(url, [{ kind: 'text', text: request }]);
-    return { kind: 'a2a', request, response: replyText(r.body), ok: r.status < 400, a2aUrl: url };
+    return { kind: 'a2a', request, response: replyText(r.body), ok: r.status < 400, a2aUrl: url, raw: `HTTP ${r.status} ${r.body.slice(0, 200)}` };
   } catch (e) {
     return { kind: 'a2a', request, response: e instanceof Error ? e.message : 'no answer', ok: false };
   }
@@ -195,7 +195,7 @@ export class Scout {
     const endpoint = endpointOf(c)!;
     const call = endpoint.kind === 'a2a' ? await callA2a(endpoint.url, this.name) : await callMcp(endpoint.url);
     if (!call.ok || !call.response.trim()) {
-      this.mark(c.name, { scout: this.name, at, result: `no answer: ${call.response.slice(0, 160)}` });
+      this.mark(c.name, { scout: this.name, at, result: `no answer: ${(call.raw ?? call.response).slice(0, 240)}` });
       log({ agent: this.name, event: 'call', call: `${call.kind} no answer` });
       return 'no answer';
     }

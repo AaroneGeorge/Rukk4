@@ -114,12 +114,17 @@ export function replyText(body: string): string {
   }
   if (j.error) return `error: ${j.error.message ?? JSON.stringify(j.error)}`;
   const r = j.result ?? {};
-  const parts: Part[] = [
-    ...((r.parts as Part[]) ?? []),
-    ...(((r.status as { message?: Message })?.message?.parts) ?? []),
-    ...(((r.artifacts as { parts: Part[] }[]) ?? []).flatMap((a) => a.parts ?? [])),
+  type AnyPart = { kind?: string; type?: string; text?: string; data?: unknown };
+  const parts: AnyPart[] = [
+    ...((r.parts as AnyPart[]) ?? []),
+    ...(((r.status as { message?: { parts?: AnyPart[] } })?.message?.parts) ?? []),
+    ...(((r.artifacts as { parts?: AnyPart[] }[]) ?? []).flatMap((a) => a.parts ?? [])),
   ];
-  return parts.map((p) => (p.kind === 'text' ? p.text : p.kind === 'data' ? JSON.stringify(p.data) : '')).join('\n').trim();
+  const text = parts
+    .map((p) => ((p.kind ?? p.type) === 'text' ? p.text ?? '' : (p.kind ?? p.type) === 'data' ? JSON.stringify(p.data) : ''))
+    .join('\n')
+    .trim();
+  return text || (j.result === undefined ? '' : JSON.stringify(j.result).slice(0, 8000));
 }
 
 /** A response that came back as server-sent events: the last `data:` payload. */
