@@ -1,0 +1,211 @@
+{
+  "chainId": 11155111,
+  "rukka": "0x9f22b82dcfdeefe5417137222a3ccf3679b8d8c9",
+  "generatedAt": "2026-12-05T22:58:35.703Z",
+  "groups": {
+    "C0": "The contract is verified, and its verified source is the source in this repo",
+    "C1": "No function takes a payee address",
+    "C2": "The contract reads ENS itself when a cheque is cashed",
+    "C3": "Only an account the name lists with signed consent can cash (ENSIP-28, verified on-chain)",
+    "C4": "Money goes to the name's address record on the day of cashing; an uncashed cheque follows the name",
+    "C5": "The coin is the name's ENSIP-31 preference; the caller's index is validated",
+    "C6": "The drawer can stop a cheque before its date, never after",
+    "C7": "Each agent's policy is on its name; the contract checks the hash and enforces the caps",
+    "C8": "An agent cannot rewrite its policy: ENS refuses its key; it can edit exactly one record",
+    "C9": "Agents share one record on the parent name (EAC)",
+    "C10": "The fleet is a subtree; agents are spawned and pruned",
+    "C11": "Agents publish ENSIP-25/26/28/31 records, and the site finds the contract through ENS",
+    "C12": "Outside teams' agents were paid by name"
+  },
+  "claims": [
+    {
+      "id": "C0",
+      "group": "C0",
+      "claim": "The contract is verified, and its verified source is the source in this repo",
+      "kind": "sourcify",
+      "address": "$rukka"
+    },
+    {
+      "id": "C1",
+      "group": "C1",
+      "claim": "No function takes a payee address",
+      "kind": "abi-no-payee-address"
+    },
+    {
+      "id": "C3.1",
+      "group": "C3",
+      "claim": "The payee's listed account has a valid consent on dukaan.eth",
+      "kind": "call",
+      "address": "$rukka",
+      "function": "function consentOf(bytes name, address account) view returns (uint8 status, uint256 expiresAt)",
+      "args": [
+        "dns:dukaan.eth",
+        "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0"
+      ],
+      "expect": {
+        "equals": [
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "C3.2",
+      "group": "C3",
+      "claim": "The attacker's account is not listed on dukaan.eth",
+      "kind": "call",
+      "address": "$rukka",
+      "function": "function consentOf(bytes name, address account) view returns (uint8 status, uint256 expiresAt)",
+      "args": [
+        "dns:dukaan.eth",
+        "0x4cCDdb26b04D9491a67D09A7370a701aa9898719"
+      ],
+      "expect": {
+        "equals": [
+          "1"
+        ]
+      }
+    },
+    {
+      "id": "C7.cashier",
+      "group": "C7",
+      "claim": "The policy on cashier.rukka.eth is the record the contract hashes",
+      "kind": "record",
+      "name": "cashier.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "rukka.policy"
+      },
+      "expect": {
+        "keccak": "0x73743497c4bdfc6c29acffd1c84b86c076d630c94424813e93f84df7fe8c81b6"
+      }
+    },
+    {
+      "id": "C7.scout-1",
+      "group": "C7",
+      "claim": "The policy on scout-1.rukka.eth is the record the contract hashes",
+      "kind": "record",
+      "name": "scout-1.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "rukka.policy"
+      },
+      "expect": {
+        "keccak": "0x1f493c558a6ed36f4c90174c52bf9af659b66241fdee92ec4246f7ff8383f477"
+      }
+    },
+    {
+      "id": "C8.3",
+      "group": "C8",
+      "claim": "The cashier key holds the text role for rukka.status",
+      "kind": "call",
+      "address": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be",
+      "function": "function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)",
+      "args": [
+        "37319434635261462503270214465336941508439397789192866593535283516756348559968",
+        "16",
+        "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
+      ],
+      "expect": {
+        "equals": [
+          true
+        ]
+      }
+    },
+    {
+      "id": "C8.4",
+      "group": "C8",
+      "claim": "The cashier key holds no data role for rukka.policy",
+      "kind": "call",
+      "address": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be",
+      "function": "function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)",
+      "args": [
+        "6705897274791176566804061770758119893974030069097967502488048971451146667363",
+        "16777216",
+        "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
+      ],
+      "expect": {
+        "equals": [
+          false
+        ]
+      }
+    },
+    {
+      "id": "C8.5",
+      "group": "C8",
+      "claim": "A policy write by the cashier key is refused today",
+      "kind": "call",
+      "address": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be",
+      "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
+      "function": "function setData(bytes name, string key, bytes value)",
+      "args": [
+        "dns:cashier.rukka.eth",
+        "rukka.policy",
+        "0x"
+      ],
+      "expect": {
+        "reverts": "EACUnauthorizedAccountRoles"
+      }
+    },
+    {
+      "id": "C11.chequebook",
+      "group": "C11",
+      "claim": "rukka.eth publishes the contract address in rukka.chequebook",
+      "kind": "record",
+      "name": "rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "rukka.chequebook"
+      },
+      "expect": {
+        "equals": "$rukka"
+      }
+    },
+    {
+      "id": "C11.28",
+      "group": "C11",
+      "claim": "cashier.rukka.eth lists its accounts (ENSIP-28)",
+      "kind": "record",
+      "name": "cashier.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "accounts[11155111]"
+      }
+    },
+    {
+      "id": "C11.31",
+      "group": "C11",
+      "claim": "cashier.rukka.eth publishes a payment preference (ENSIP-31)",
+      "kind": "record",
+      "name": "cashier.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "payment-preference"
+      }
+    },
+    {
+      "id": "C11.26",
+      "group": "C11",
+      "claim": "cashier.rukka.eth publishes agent-context and an A2A endpoint (ENSIP-26)",
+      "kind": "record",
+      "name": "cashier.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-endpoint[a2a]"
+      }
+    },
+    {
+      "id": "C11.25",
+      "group": "C11",
+      "claim": "cashier.rukka.eth links its ERC-8004 entry (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e)",
+      "kind": "record",
+      "name": "cashier.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11889]"
+      },
+      "expect": {
+        "equals": "1"
+      }
+    }
+  ]
+}

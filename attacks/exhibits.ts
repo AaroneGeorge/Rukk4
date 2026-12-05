@@ -35,11 +35,11 @@ import {
   type Exhibits,
 } from './lib';
 
-export const CONSENT_FIXTURE = `fixture-consent.${NAMES.root}`;
+export const CONSENT_FIXTURE = `consent-fixture.${NAMES.payee}`;
 const PAYABLE_2099 = 4_070_908_800n;
 const LIFE = 360n * DAY;
 
-/** The writer of every exhibit cheque: a key derived from OWNER_KEY, so exhibits never race the ENS setup for nonces. */
+/** The writer of every exhibit cheque: a key derived from OWNER_KEY, so exhibits never race the agents or the ENS setup for nonces. */
 export const exhibitDrawer = () => derived('OWNER_KEY', 'rukka-exhibit-drawer-v1');
 
 /** Three attacker accounts listed on the consent fixture: no proof, a forged proof, a proof copied from another name. */
@@ -58,26 +58,26 @@ async function consentSig(signer: LocalAccount, node: Hex, account: Address, exp
   });
 }
 
-async function setUpConsentFixture(owner: LocalAccount): Promise<Hex | undefined> {
+async function setUpConsentFixture(payeeOwner: LocalAccount): Promise<Hex | undefined> {
   const a = consentAttackers();
   const status = await Promise.all(Object.values(a).map((x) => rukka.consentOf(CONSENT_FIXTURE, x.address).catch(() => null)));
   if (status.map((s) => s?.statusName).join() === 'MISSING,INVALID,INVALID') return undefined;
 
-  const resolver = await findResolver(pub, NAMES.root);
-  if (!resolver) throw new Error(`${NAMES.root} has no resolver`);
+  const resolver = await findResolver(pub, NAMES.payee);
+  if (!resolver) throw new Error(`${NAMES.payee} has no resolver`);
   const node = namehash(CONSENT_FIXTURE);
   const expiresAt = (await now()) + 365n * DAY;
   const forgedSig = await consentSig(a.replayed, node, a.forged.address, expiresAt);
   const copiedSig = await consentSig(a.replayed, namehash(NAMES.payee), a.replayed.address, expiresAt);
   const calls = [
-    setter.address(CONSENT_FIXTURE, 60n, owner.address),
+    setter.address(CONSENT_FIXTURE, 60n, payeeOwner.address),
     setter.text(CONSENT_FIXTURE, 'description', 'Test fixture for the Rukka attack suite: listed accounts with a missing, a forged and a copied consent proof.'),
     setter.data(CONSENT_FIXTURE, accountsKey(), encodeAccounts([a.noProof.address, a.forged.address, a.replayed.address])),
     setter.data(CONSENT_FIXTURE, proofKey(a.forged.address), encodeProof(expiresAt, forgedSig)),
     setter.data(CONSENT_FIXTURE, proofKey(a.replayed.address), encodeProof(expiresAt, copiedSig)),
   ];
   const data = encodeFunctionData({ abi: permissionedResolverAbi, functionName: 'multicall', args: [calls] });
-  return (await sendOk(owner, { to: resolver, data }, `records on ${CONSENT_FIXTURE}`, 1_500_000n)).hash;
+  return (await sendOk(payeeOwner, { to: resolver, data }, `records on ${CONSENT_FIXTURE}`, 1_500_000n)).hash;
 }
 
 async function writeCheque(drawer: LocalAccount, payee: string, payableFrom: bigint, staleAfter: bigint, memo: string) {
@@ -107,11 +107,11 @@ export async function ensureExhibits(): Promise<Exhibits> {
   const save = () => writeJson(EXHIBITS_FILE, ex);
 
   console.log(`exhibits on ${RUKKA}, drawer ${drawer.address}`);
-  await ensureEth(owner, drawer.address, 10n ** 16n);
-  for (const a of Object.values(consentAttackers())) await ensureEth(owner, a.address, 2n * 10n ** 15n);
+  await ensureEth(owner, drawer.address, 10n ** 15n);
+  for (const a of Object.values(consentAttackers())) await ensureEth(account('ATTACKER_KEY'), a.address, 3n * 10n ** 14n);
   await ensureUsdc(drawer, 10n * USDC);
 
-  const fixtureTx = await setUpConsentFixture(owner);
+  const fixtureTx = await setUpConsentFixture(account('PAYEE_OWNER_KEY'));
   if (fixtureTx) ex.txs.consentFixture = fixtureTx;
 
   const t = await now();

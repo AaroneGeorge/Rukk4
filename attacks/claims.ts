@@ -98,8 +98,8 @@ async function main() {
   if (need(cashierResolver, 'C8: cashier has no resolver')) {
     const hasRoles = 'function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)';
     const cashier = manifest.accounts.CASHIER;
-    add({ id: 'C8.3', group: 'C8', claim: 'The cashier key holds the text role for rukka.status', kind: 'call', address: cashierResolver, function: hasRoles, args: [keyResource(RukkaKey.status).toString(), ResolverRole.SET_TEXT.toString(), cashier], expect: { equals: [true] } });
-    add({ id: 'C8.4', group: 'C8', claim: 'The cashier key holds no data role for rukka.policy', kind: 'call', address: cashierResolver, function: hasRoles, args: [keyResource(RukkaKey.policy).toString(), ResolverRole.SET_DATA.toString(), cashier], expect: { equals: [false] } });
+    add({ id: 'C8.3', group: 'C8', claim: 'The cashier key holds the text role for rukka.status', kind: 'call', address: cashierResolver, function: hasRoles, args: [keyResource(RukkaKey.status).toString(), ResolverRole.SET_TEXT.toString(), cashier], expect: { equals: true } });
+    add({ id: 'C8.4', group: 'C8', claim: 'The cashier key holds no data role for rukka.policy', kind: 'call', address: cashierResolver, function: hasRoles, args: [keyResource(RukkaKey.policy).toString(), ResolverRole.SET_DATA.toString(), cashier], expect: { equals: false } });
     add({
       id: 'C8.5', group: 'C8', claim: 'A policy write by the cashier key is refused today', kind: 'call', address: cashierResolver, from: cashier,
       function: 'function setData(bytes name, string key, bytes value)', args: [`dns:${NAMES.cashier}`, RukkaKey.policy, '0x'], expect: { reverts: 'EACUnauthorizedAccountRoles' },
