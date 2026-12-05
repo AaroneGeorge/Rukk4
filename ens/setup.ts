@@ -1,15 +1,16 @@
 import { loadManifest, log, saveManifest } from './lib/chain';
-import { AGENTS, checkRecords, eacProofs, erc8004, fund, initManifest, loadKeys, payee, root, rootName, userRegistry, agent, type Ctx } from './lib/converge';
+import { checkRecords, fleet, eacProofs, erc8004, fund, initManifest, loadKeys, payee, root, rootName, userRegistry, agent, type Ctx } from './lib/converge';
 
 export async function converge(ctx: Ctx) {
   await fund(ctx);
   await rootName(ctx);
   await userRegistry(ctx);
-  for (const a of AGENTS) {
+  const agents = fleet(ctx.m);
+  for (const a of agents) {
     await erc8004(ctx, a);
     await agent(ctx, a);
   }
-  await root(ctx, AGENTS);
+  await root(ctx, agents);
   await payee(ctx);
   await eacProofs(ctx);
 }

@@ -17,7 +17,7 @@ import {
   setter,
 } from '../../sdk/src';
 import { addresses, KEY_NAMES, loadKey, loadManifest, log, pub, saveManifest, send, sendValue, sleep, type Manifest, type NameEntry } from './chain';
-import { AGENTS, agentRecords, agentRegistrationFile, dataUri, PAYEE, payeeRecords, ROOT, rootRecords, type AgentSpec } from './fleet';
+import { AGENTS, agentRecords, agentRegistrationFile, dataUri, PAYEE, payeeRecords, ROOT, rootRecords, scoutSpec, type AgentSpec } from './fleet';
 import {
   deployResolver,
   deployUserRegistry,
@@ -67,8 +67,17 @@ export function initManifest(keys: Record<string, PrivateKeyAccount>, generation
   return m;
 }
 
-export function loadKeys(): Record<string, PrivateKeyAccount> {
-  return Object.fromEntries(KEY_NAMES.map((k) => [k, loadKey(k)]));
+/** The base fleet plus every live scout spawned later (from the manifest). */
+export function fleet(m: Manifest | null): AgentSpec[] {
+  const extra = Object.entries(m?.names ?? {})
+    .filter(([n, e]) => e.role === 'scout' && !e.pruned && !AGENTS.some((a) => `${a.label}.${ROOT}` === n))
+    .map(([n]) => scoutSpec(Number(n.match(/^scout-(\d+)\./)![1])));
+  return [...AGENTS, ...extra];
+}
+
+export function loadKeys(m: Manifest | null = loadManifest()): Record<string, PrivateKeyAccount> {
+  const names = new Set<string>([...KEY_NAMES, ...fleet(m).map((a) => a.key)]);
+  return Object.fromEntries([...names].map((k) => [k, loadKey(k)]));
 }
 
 async function step(ctx: Ctx, desc: string, needed: () => Promise<boolean>, run: () => Promise<void>) {
@@ -457,4 +466,3 @@ export async function checkRecords(m: Manifest): Promise<string[]> {
   return bad;
 }
 
-export { AGENTS };

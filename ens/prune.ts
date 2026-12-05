@@ -42,7 +42,8 @@ saveManifest(m);
 
 const roles = async (resolver: `0x${string}`, key: string) =>
   pub.readContract({ address: resolver, abi: permissionedResolverAbi, functionName: 'roles', args: [keyResource(key), agent] });
+/** roleCount packs one 4-bit holder count per role bit; ROLE_SET_TEXT is bit 4. */
 const count = async (resolver: `0x${string}`, key: string) =>
-  pub.readContract({ address: resolver, abi: permissionedResolverAbi, functionName: 'roleCount', args: [keyResource(key)] });
+  ((await pub.readContract({ address: resolver, abi: permissionedResolverAbi, functionName: 'roleCount', args: [keyResource(key)] })) >> 4n) & 15n;
 log(`${name} pruned. ${lbl} roles: status ${await roles(e.resolver!, RukkaKey.status)}, board ${await roles(root.resolver!, RukkaKey.board)}`);
-log(`role counts now: R-${lbl} rukka.status ${await count(e.resolver!, RukkaKey.status)}; R-root rukka.board ${await count(root.resolver!, RukkaKey.board)}`);
+log(`setText holders now: R-${lbl} rukka.status ${await count(e.resolver!, RukkaKey.status)}; R-root rukka.board ${await count(root.resolver!, RukkaKey.board)}`);

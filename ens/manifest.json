@@ -12,7 +12,8 @@
     "SCOUT_3": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
     "PAYEE_OWNER": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813",
     "PAYEE_AGENT": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
-    "ATTACKER": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719"
+    "ATTACKER": "0x4cCDdb26b04D9491a67D09A7370a701aa9898719",
+    "SCOUT_4": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD"
   },
   "registries": {
     "eth": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
@@ -217,6 +218,12 @@
           "kind": "text",
           "account": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7",
           "holder": "SCOUT_3"
+        },
+        {
+          "key": "rukka.board",
+          "kind": "text",
+          "account": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD",
+          "holder": "SCOUT_4"
         }
       ]
     },
@@ -242,6 +249,45 @@
         }
       },
       "grants": []
+    },
+    "scout-4.rukka.eth": {
+      "role": "scout",
+      "key": "SCOUT_4",
+      "address": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD",
+      "registry": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
+      "node": "0x4f11eda5aa8a3c94c868ee70a59f24bcb5a6b67632753484f881c5153d8e0800",
+      "resolver": "0x11196798a99650Af57E20e433fd5996Aadb916B2",
+      "records": {
+        "text": {
+          "agent-context": "# scout-4.rukka.eth\nRukka scout. Finds agents through their ENS records (ENSIP-26 endpoints, ENSIP-28 accounts), calls them once, and pays a good answer with a cheque made out to their ENS name.\n\nPolicy (data record rukka.policy, enforced by the Rukka contract): 2 USDC per cheque, 30 USDC per day, stop window 900 s, token MockUSDC 0x240b0316Df57887DBBE58b586508b19e633a14aa.\nThis agent may edit only its rukka.status record; ENS refuses its key on every other record of its name.\nCash a Rukka cheque from an account your name lists with ENSIP-28 consent. More: https://rukka.pages.dev",
+          "agent-endpoint[a2a]": "https://rukka-agents.tailcdec7a.ts.net/a2a/scout-4",
+          "agent-endpoint[web]": "https://rukka.pages.dev/agents",
+          "rukka.role": "scout",
+          "rukka.status": "ready",
+          "url": "https://rukka.pages.dev",
+          "description": "Rukka scout-4 agent (Sepolia test)",
+          "agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11897]": "1"
+        },
+        "data": {
+          "accounts[11155111]": "0x000000000000000000000000ebcb8907d5d17e10362eda85554cb6e448fa4ffd",
+          "accounts[11155111][0xebcb8907d5d17e10362eda85554cb6e448fa4ffd]": "0x000000000000000000000000000000000000000000000000000000006cf5cc2800000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041f79dc528473eeb02d1df0d2f12adcfa78d4d87f8da765e16c054702bed0ac0707b90657fb29edda2822444b8479838ec4cd0dc09929e846c9f833d23b8fd538d1b00000000000000000000000000000000000000000000000000000000000000",
+          "payment-preference": "0x0001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa",
+          "rukka.policy": "0x000000000000000000000000240b0316df57887dbbe58b586508b19e633a14aa00000000000000000000000000000000000000000000000000000000001e84800000000000000000000000000000000000000000000000000000000001c9c3800000000000000000000000000000000000000000000000000000000000000384"
+        },
+        "addr": {
+          "60": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD"
+        }
+      },
+      "grants": [
+        {
+          "key": "rukka.status",
+          "kind": "text",
+          "account": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD",
+          "holder": "SCOUT_4"
+        }
+      ],
+      "agentId": "11897",
+      "pruned": false
     }
   },
   "proofs": {
@@ -585,6 +631,110 @@
       "block": "12278708",
       "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
       "to": "0xe6c4c35087ed45f1c7efbfc6926d7cbd91daf3be"
+    },
+    "fund-SCOUT_4_KEY": {
+      "hash": "0x892cbbe46f21abca50385013f7c04954e7d92718fa71a9c18d89210f2dd4e057",
+      "status": "success",
+      "gasUsed": "204600",
+      "block": "12278712",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD"
+    },
+    "erc8004-scout-4": {
+      "hash": "0x924f33484827b2f2c3f9eb09ef70a2593579de9cb6821de9b21a95fe738cf3f4",
+      "status": "success",
+      "gasUsed": "2593739",
+      "block": "12278713",
+      "from": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD",
+      "to": "0x8004a818bfb912233c491871b3d84c89a494bd9e"
+    },
+    "resolver-scout-4-g0": {
+      "hash": "0xa68864b5faa3a5d0272d209d26af0cc350b8e6e42498acbae5435356a34cad6f",
+      "status": "success",
+      "gasUsed": "6368307",
+      "block": "12278714",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xda70306c98e97ece36f997a21368e53298572991"
+    },
+    "subname-scout-4": {
+      "hash": "0xbb033568c803c9ed438f0c30460c830bad1728eb40f3657317b54d6d692f0520",
+      "status": "success",
+      "gasUsed": "397252",
+      "block": "12278727",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xf012134626b5e2db69cdbc02c409820f7d1718cf"
+    },
+    "grant-scout-4-status": {
+      "hash": "0x0eba97656878722cb4d77c260752c97e3cbadd86c696f3cd5faa9c5bf0732087",
+      "status": "success",
+      "gasUsed": "258508",
+      "block": "12278728",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x11196798a99650af57e20e433fd5996aadb916b2"
+    },
+    "grant-scout-4-board": {
+      "hash": "0x577b25bae8204043a4a09ba46f11417bd5d431ef2769a5006e4fa20872d9964b",
+      "status": "success",
+      "gasUsed": "158348",
+      "block": "12278729",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x532037ecbf0152ee05b96a94cc53563aca22a42c"
+    },
+    "mint-float-scout-4": {
+      "hash": "0x61deca29c4f4a403e0f6997fd219806ec39cdfd5992b474d8bafc210b01dd269",
+      "status": "success",
+      "gasUsed": "42669",
+      "block": "12278730",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+    },
+    "approve-float-scout-4": {
+      "hash": "0x3479ea3c5586b75a7bdab1c3110f1ad81913668b6925aef2195f227b8fc62c74",
+      "status": "success",
+      "gasUsed": "30354",
+      "block": "12278731",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x240b0316df57887dbbe58b586508b19e633a14aa"
+    },
+    "fund-float-scout-4": {
+      "hash": "0x406039ee18222ce3a662fef0e9055d71cdc234e573f192ed75d66015de25b7e1",
+      "status": "success",
+      "gasUsed": "265869",
+      "block": "12278732",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe"
+    },
+    "prune-scout-4-unregister": {
+      "hash": "0x58d83fdd2c9b6fa38c1fba2b1bc04b6891f05ed35d842b50dd6815e9ccc78ab8",
+      "status": "success",
+      "gasUsed": "161137",
+      "block": "12278723",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0xf012134626b5e2db69cdbc02c409820f7d1718cf"
+    },
+    "prune-scout-4-revoke-status": {
+      "hash": "0x3527973a58440968dfce0cbe3f3a311bb7e103c62cf59776678f259cbb2eadc0",
+      "status": "success",
+      "gasUsed": "45860",
+      "block": "12278724",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x11196798a99650af57e20e433fd5996aadb916b2"
+    },
+    "prune-scout-4-revoke-board": {
+      "hash": "0xc95be513906662d05dd9f317a135b9529ac8937974329bd4cebaf22e087d21db",
+      "status": "success",
+      "gasUsed": "45850",
+      "block": "12278725",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x532037ecbf0152ee05b96a94cc53563aca22a42c"
+    },
+    "defund-scout-4-prune": {
+      "hash": "0xfad1f6a097ffde6836b2ba9dd7f9d2d6e8a5f61020ec2abdf0609f9ef15074e3",
+      "status": "success",
+      "gasUsed": "141811",
+      "block": "12278726",
+      "from": "0xe2be44cbb75f29B5bB96491Ac7eE8a0f61954d2C",
+      "to": "0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe"
     }
   }
 }
