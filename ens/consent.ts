@@ -10,12 +10,13 @@ import { CONSENT_DAYS } from './lib/fleet';
  */
 const [name, keyName] = process.argv.slice(2);
 if (!name || !keyName) throw new Error('usage: bun consent.ts <name> <ACCOUNT_KEY> [--days N] [--write]');
-const days = BigInt(process.argv[process.argv.indexOf('--days') + 1] ?? CONSENT_DAYS);
+const daysAt = process.argv.indexOf('--days');
+const days = daysAt > 0 ? BigInt(process.argv[daysAt + 1]!) : CONSENT_DAYS;
 const write = process.argv.includes('--write');
 
 const account = loadKey(keyName);
 const now = (await pub.getBlock()).timestamp;
-const signed = await signConsent({ account, node: namehash(name), expiresAt: now + (process.argv.includes('--days') ? days : CONSENT_DAYS) * 86400n });
+const signed = await signConsent({ account, node: namehash(name), expiresAt: now + days * 86400n });
 const listing = (await readData(pub, name, accountsKey())) ?? '0x';
 const listed: Address[] = decodeAccounts(listing);
 const nextListing = listed.some((a) => a.toLowerCase() === account.address.toLowerCase()) ? listing : encodeAccounts([...listed, getAddress(account.address)]);
