@@ -1,4 +1,4 @@
-import { concat, keccak256, stringToHex, type Address } from 'viem';
+import { concat, keccak256, stringToHex, zeroHash, type Address, type Hex } from 'viem';
 import { noticeToJson, signNotice } from '../../sdk/src/notice.ts';
 import { NO_PREFERENCE } from '../../sdk/src/preference.ts';
 import { politeFetch, replyText, sendMessage, sseData, type AgentCard } from './a2a.ts';
@@ -9,7 +9,7 @@ import { judge, type Verdict } from './judge.ts';
 import { log } from './log.ts';
 import { sendMail } from './mail.ts';
 import { scheduleBoard, setText } from './records.ts';
-import { consentOf, inspect, quoteCash, revertName, rukkaAddress, stopCheque, writeAs } from './rukka.ts';
+import { consentOf, inspect, quoteCash, revertName, rukkaAddress, stopCheque, writeAs, writeRefusal } from './rukka.ts';
 import { readJson, writeJson } from './store.ts';
 
 type Visit = { scout: string; at: string; result: string; chequeId?: string };
@@ -154,6 +154,12 @@ export class Scout {
       this.mark(c.name, { scout: this.name, at: new Date().toISOString(), result: 'skipped: contract filter' });
     }
     if (!c || !account) return 'no candidate left';
+    const order = (memoHash: Hex) => {
+      const now = BigInt(Math.floor(Date.now() / 1000));
+      return { drawer: this.name, payee: c.name, amount: USDC, payableFrom: now + 20n * 60n, staleAfter: now + 7n * 86400n, memoHash };
+    };
+    const refusal = await writeRefusal(this.w, order(zeroHash));
+    if (refusal) return `not calling: the contract would refuse the cheque (${refusal})`;
     const at = new Date().toISOString();
     this.mark(c.name, { scout: this.name, at, result: 'calling' });
     const endpoint = endpointOf(c)!;
@@ -163,15 +169,11 @@ export class Scout {
       log({ agent: this.name, event: 'call', call: `${call.kind} no answer` });
       return 'no answer';
     }
-    const now = BigInt(Math.floor(Date.now() / 1000));
-    const payableFrom = now + 20n * 60n;
-    const staleAfter = now + 7n * 86400n;
+    const o = order(keccak256(concat([stringToHex(call.request), stringToHex(call.response)])));
+    const { payableFrom, staleAfter } = o;
     let id: bigint, tx: string;
     try {
-      ({ id, tx } = await writeAs(this.w, {
-        drawer: this.name, payee: c.name, amount: USDC, payableFrom, staleAfter,
-        memoHash: keccak256(concat([stringToHex(call.request), stringToHex(call.response)])),
-      }));
+      ({ id, tx } = await writeAs(this.w, o));
     } catch (e) {
       const reason = revertName(e);
       this.mark(c.name, { scout: this.name, at, result: `write refused: ${reason}` });

@@ -1,4 +1,4 @@
-import { BaseError, ContractFunctionRevertedError, keccak256, type Address, type Hex } from 'viem';
+import { BaseError, ContractFunctionRevertedError, keccak256, parseEventLogs, type Address, type Hex } from 'viem';
 import { rukkaAbi } from '../../sdk/src/abi.ts';
 import { consentStatusName } from '../../sdk/src/consent.ts';
 import { dnsEncode } from '../../sdk/src/dns.ts';
@@ -64,18 +64,35 @@ export async function policyHash(drawer: string): Promise<Hex> {
   return keccak256(record);
 }
 
+/** A write makes several bounded ENS reads (about 1.1M gas); estimates can come in short of the inner read budgets. */
+const WRITE_GAS = 1_600_000n;
+
 export type WriteOrder = { drawer: string; payee: string; amount: bigint; payableFrom: bigint; staleAfter: bigint; memoHash: Hex };
 
+async function writeAsCall(w: Wallet, o: WriteOrder) {
+  const args = [dnsEncode(o.drawer), await funderAddress(), await policyHash(o.drawer), dnsEncode(o.payee), o.amount, o.payableFrom, o.staleAfter, o.memoHash] as const;
+  return { account: w.account, address: await rukkaAddress(), abi: rukkaAbi, functionName: 'writeAs', args } as const;
+}
+
+/** Why the contract would refuse this cheque now (error name), or null if it would write it. */
+export async function writeRefusal(w: Wallet, o: WriteOrder): Promise<string | null> {
+  try {
+    await pub.simulateContract(await writeAsCall(w, o));
+    return null;
+  } catch (e) {
+    return revertName(e);
+  }
+}
+
 export async function writeAs(w: Wallet, o: WriteOrder): Promise<{ id: bigint; tx: Hex }> {
-  const funder = await funderAddress();
-  const address = await rukkaAddress();
-  const args = [dnsEncode(o.drawer), funder, await policyHash(o.drawer), dnsEncode(o.payee), o.amount, o.payableFrom, o.staleAfter, o.memoHash] as const;
+  const call = await writeAsCall(w, o);
   return locked(w, async () => {
-    const { result, request } = await pub.simulateContract({ account: w.account, address, abi: rukkaAbi, functionName: 'writeAs', args });
-    const tx = await w.writeContract(request);
+    const { request } = await pub.simulateContract(call);
+    const tx = await w.writeContract({ ...request, gas: WRITE_GAS });
     const receipt = await pub.waitForTransactionReceipt({ hash: tx });
-    if (receipt.status !== 'success') throw new Error(`writeAs reverted in ${tx}`);
-    return { id: result, tx };
+    const [written] = parseEventLogs({ abi: rukkaAbi, eventName: 'ChequeWritten', logs: receipt.logs });
+    if (receipt.status !== 'success' || !written) throw new Error(`writeAs reverted in ${tx}`);
+    return { id: written.args.id, tx };
   });
 }
 
