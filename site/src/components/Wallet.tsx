@@ -27,7 +27,7 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
             toast.error('No browser wallet found', { description: 'Install MetaMask, or use “Ask the desk” on the write page.' });
             return;
           }
-          const c = connectors[0];
+          const c = connectors.find((x) => x.id === 'io.metamask') ?? connectors.find((x) => x.id !== 'injected') ?? connectors[0];
           if (c) connectAsync({ connector: c, chainId: sepolia.id }).catch((e: Error) => toast.error('Wallet did not connect', { description: e.message.split('\n')[0] }));
         }}
       >

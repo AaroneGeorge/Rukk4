@@ -163,13 +163,18 @@ function Actions({ c }: { c: ChequeData }) {
                 {tx.busy === 'Stop' ? 'Stopping…' : 'Stop'}
               </button>
             )}
-            {isDrawer && (
+            {isDrawer && now > c.staleAfter && (
               <button type="button" className="btn ghost" disabled={!!tx.busy} onClick={() => void send('Reclaim', 'reclaim', [c.id])}>
                 {tx.busy === 'Reclaim' ? 'Reclaiming…' : 'Reclaim'}
               </button>
             )}
           </div>
-          {isDrawer && now >= c.payableFrom && <p className="hint">It became payable on {dayTime(c.payableFrom)}, so it can no longer be stopped.</p>}
+          {isDrawer && now >= c.payableFrom && now <= c.staleAfter && (
+            <p className="hint">
+              It became payable on {dayTime(c.payableFrom)}, so it can no longer be stopped. If nobody cashes it by {dayTime(c.staleAfter)}, you can take
+              the money back.
+            </p>
+          )}
           {tx.busy && <Loading>{tx.busy}: confirm in your wallet</Loading>}
         </>
       )}
@@ -274,6 +279,23 @@ export function ChequePage() {
                   </>
                 )}
                 .
+              </p>
+            </div>
+          )}
+          {shown === 'stopped' && (
+            <div className="panel">
+              <h3>Stopped</h3>
+              <p>
+                The drawer stopped this cheque before its date{t?.stopped && <> in <Tx hash={t.stopped} /></>}. The money went back to the drawer
+                {c.drawerNode !== zeroHash ? '’s float' : ''}; nobody can cash it now.
+              </p>
+            </div>
+          )}
+          {shown === 'reclaimed' && (
+            <div className="panel">
+              <h3>Taken back</h3>
+              <p>
+                Nobody cashed it before {dayTime(c.staleAfter)}, so the drawer took the money back{t?.reclaimed && <> in <Tx hash={t.reclaimed} /></>}.
               </p>
             </div>
           )}
