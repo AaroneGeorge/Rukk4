@@ -10,7 +10,7 @@ import { log } from './log.ts';
 import { sendMail } from './mail.ts';
 import { scheduleBoard, setText } from './records.ts';
 import { consentOf, inspect, prefIndexFor, revertName, rukkaAddress, stopCheque, writeAs, writeRefusal } from './rukka.ts';
-import { readJson, writeJson } from './store.ts';
+import { appendLine, readJson, writeJson } from './store.ts';
 
 type Visit = { scout: string; at: string; result: string; chequeId?: string };
 const VISITS = 'visited.json';
@@ -170,6 +170,7 @@ export class Scout {
       return 'no answer';
     }
     const o = order(keccak256(concat([stringToHex(call.request), stringToHex(call.response)])));
+    appendLine('calls.jsonl', { at, scout: this.name, payee: c.name, kind: call.kind, request: call.request, response: call.response, memoHash: o.memoHash });
     const { payableFrom, staleAfter } = o;
     let id: bigint, tx: string;
     try {
