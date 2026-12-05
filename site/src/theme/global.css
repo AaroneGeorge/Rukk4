@@ -526,6 +526,7 @@ select.input {
 }
 
 .counters {
+  min-height: 92px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   border-top: 2px solid var(--ink);

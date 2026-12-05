@@ -3,13 +3,11 @@ import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router';
-import { WagmiProvider } from 'wagmi';
 import { Toaster } from 'sonner';
-import { wagmiConfig } from './chain/clients';
 import { Layout } from './components/Layout';
 import { Board } from './routes/Board';
 import { NotFound } from './routes/NotFound';
-import './theme/fonts';
+import './theme/fonts.css';
 import './theme/global.css';
 import './theme/cheque.css';
 
@@ -37,11 +35,9 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <Toaster position="bottom-right" toastOptions={{ unstyled: true, classNames: { toast: 'slip' } }} />
-      </QueryClientProvider>
-    </WagmiProvider>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+      <Toaster position="bottom-right" toastOptions={{ unstyled: true, classNames: { toast: 'slip' } }} />
+    </QueryClientProvider>
   </StrictMode>,
 );

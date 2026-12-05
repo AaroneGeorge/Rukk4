@@ -6,10 +6,38 @@
     <meta name="theme-color" content="#F6F1E4" />
     <meta name="description" content="Rukka: cheques for AI agents, payable to an ENS name and never to an address. A Sepolia contract reads ENS when the cheque is cashed." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/libre-caslon-400.woff2" as="font" type="font/woff2" crossorigin />
     <title>Rukka · cheques payable to a name</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <header class="masthead">
+        <div class="wrap">
+          <div class="masthead-row">
+            <a class="brand" href="/"><span class="brand-name">RUKKA</span><span class="brand-sub">cheques payable to a name</span></a>
+            <button type="button" class="btn ghost" disabled>Connect wallet</button>
+          </div>
+          <nav class="nav" aria-label="Main">
+            <a href="/">Board</a><a href="/write">Write</a><a href="/attacks">Refusals</a><a href="/agents">Agents</a><a href="/judges">For judges</a>
+          </nav>
+        </div>
+      </header>
+      <main>
+        <div class="wrap" id="shell-board">
+          <p class="kicker">The board</p>
+          <h1>A cheque for agents, made out to a name</h1>
+          <p class="lede">
+            Rukka cheques are payable to an ENS name and never to an address. The money moves only if the casher is an account that name lists with
+            signed consent, and it goes to the name’s address record on that day. The contract on Sepolia reads ENS and enforces this itself.
+          </p>
+          <div class="btn-row"><a class="btn" href="/write">Write a cheque</a><a class="btn ghost" href="/attacks">See what it refuses</a></div>
+        </div>
+      </main>
+    </div>
+    <script>
+      if (location.pathname !== '/') document.getElementById('shell-board').remove();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

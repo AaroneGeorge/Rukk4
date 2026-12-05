@@ -6,6 +6,7 @@ import { useWriteContract } from 'wagmi';
 import { dnsEncode, rukkaAbi } from '@sdk/index';
 import { DESK_URL, MINT_AMOUNT } from '../config';
 import { publicClient } from '../chain/clients';
+import { WithWallet } from '../chain/wallet';
 import { useRukka, useTender, type Token } from '../chain/hooks';
 import { Cheque } from '../components/Cheque';
 import { ContractRead } from '../components/ContractRead';
@@ -71,6 +72,14 @@ async function askDesk(name: string): Promise<DeskReply> {
 }
 
 export function Write() {
+  return (
+    <WithWallet>
+      <WriteBody />
+    </WithWallet>
+  );
+}
+
+function WriteBody() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const rukka = useRukka();

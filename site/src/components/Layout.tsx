@@ -1,8 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { NavLink, Outlet, Link } from 'react-router';
 import { ROOT_NAME } from '../config';
 import { useRukka } from '../chain/hooks';
 import { Addr } from './ui';
-import { WalletButton } from './Wallet';
+
+const HeaderWallet = lazy(() => import('./HeaderWallet'));
 
 const NAV = [
   ['/', 'Board'],
@@ -23,7 +25,15 @@ export function Layout() {
               <span className="brand-name">RUKKA</span>
               <span className="brand-sub">cheques payable to a name</span>
             </Link>
-            <WalletButton compact />
+            <Suspense
+              fallback={
+                <button type="button" className="btn ghost" disabled>
+                  Connect wallet
+                </button>
+              }
+            >
+              <HeaderWallet />
+            </Suspense>
           </div>
           <nav className="nav" aria-label="Main">
             {NAV.map(([to, label]) => (

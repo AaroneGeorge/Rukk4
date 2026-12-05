@@ -5,6 +5,7 @@ import { useWriteContract } from 'wagmi';
 import { castCashLine, dnsDecode, NO_PREFERENCE, rukkaAbi, type Cheque as ChequeData } from '@sdk/index';
 import { CAST_RPC } from '../config';
 import { publicClient } from '../chain/clients';
+import { WithWallet } from '../chain/wallet';
 import { useCheque, useChequeTxs, useInspect, useQuote, useRukka, useTender } from '../chain/hooks';
 import { Cheque } from '../components/Cheque';
 import { Stamp } from '../components/Stamp';
@@ -210,6 +211,14 @@ function CastLine({ c }: { c: ChequeData }) {
 }
 
 export function ChequePage() {
+  return (
+    <WithWallet>
+      <ChequePageBody />
+    </WithWallet>
+  );
+}
+
+function ChequePageBody() {
   const { id: raw } = useParams();
   const id = raw && /^\d{1,12}$/.test(raw) ? BigInt(raw) : null;
   const rukka = useRukka();

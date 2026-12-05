@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { zeroHash } from 'viem';
 import { ROOT_NAME } from '../config';
 import { useCheques, useRukka, useTender } from '../chain/hooks';
 import { Cheque } from '../components/Cheque';
@@ -10,21 +11,21 @@ import { AGENTS, ATTACKS, FIXTURE_NAMES, isOwnName } from '../repoData';
 
 function Counters() {
   const cheques = useCheques();
-  if (cheques.isPending) return <Loading>Counting the ledger</Loading>;
   if (cheques.isError) return <ErrorNote title="The ledger could not be read from Sepolia." error={cheques.error} />;
-  const list = cheques.data;
+  const list = cheques.data ?? [];
   const by = (s: string) => list.filter((c) => c.status === s).length;
   const outside = new Set(list.filter((c) => c.status === 'Cashed' && !isOwnName(c.payeeName)).map((c) => c.payeeName));
+  const counting = cheques.isPending;
   const rows: [string, number | string][] = [
-    ['written', list.length],
-    ['cashed', by('Cashed')],
-    ['stopped', by('Stopped')],
-    ['reclaimed', by('Reclaimed')],
-    ['outside names paid', outside.size],
+    ['written', counting ? '·' : list.length],
+    ['cashed', counting ? '·' : by('Cashed')],
+    ['stopped', counting ? '·' : by('Stopped')],
+    ['reclaimed', counting ? '·' : by('Reclaimed')],
+    ['outside names paid', counting ? '·' : outside.size],
     ['refusals on the wall', ATTACKS ? ATTACKS.length : '—'],
   ];
   return (
-    <div className="counters" role="list">
+    <div className="counters" role="list" aria-busy={counting} aria-label={counting ? 'Counting the ledger' : 'Ledger totals'}>
       {rows.map(([l, n]) => (
         <div className="counter" role="listitem" key={l}>
           <div className="n">{n}</div>
@@ -43,12 +44,28 @@ function Latest() {
   return <ChequeLedger cheques={latest} caption="Latest cheques" empty="No cheque has been written yet. The first one could be yours." />;
 }
 
+const BLANK = {
+  payeeName: '',
+  amount: 0n,
+  symbol: 'USDC',
+  decimals: 6,
+  payableFrom: BigInt(Math.floor(Date.now() / 1000)),
+  staleAfter: BigInt(Math.floor(Date.now() / 1000)),
+  memoHash: zeroHash,
+  drawer: '',
+};
+
 function LatestCheque() {
   const cheques = useCheques();
   const rukka = useRukka();
   const tender = useTender().data;
   const c = cheques.data?.at(-1);
-  if (!c || !rukka.data) return null;
+  if (!c || !rukka.data)
+    return (
+      <div className="hero-cheque" aria-hidden="true">
+        <Cheque face={BLANK} />
+      </div>
+    );
   const token = tender?.find((t) => t.address.toLowerCase() === c.token.toLowerCase());
   return (
     <Link to={`/cheque/${c.id}`} className="hero-cheque" aria-label={`Latest cheque, No. ${c.id}`}>
@@ -114,9 +131,8 @@ export function Board() {
 
       <section className="section" aria-labelledby="ledger-h">
         <h2 id="ledger-h">The ledger, read from the chain</h2>
-        {rukka.isPending && <Loading>Finding the chequebook through {ROOT_NAME}</Loading>}
         {rukka.isError && <ErrorNote title="The chequebook could not be found." error={rukka.error} />}
-        {rukka.data && (
+        {!rukka.isError && (
           <>
             <Counters />
             <div style={{ marginTop: 22 }}>
