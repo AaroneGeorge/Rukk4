@@ -1,0 +1,16 @@
+{
+  "name": "@rukka/ens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "bun setup.ts",
+    "rebuild:plan": "bun rebuild.ts --dry-run"
+  },
+  "dependencies": {
+    "viem": "^2.40.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "chainId": 11155111,
+  "source": "ensdomains/contracts-v2 branch post-audit-2, contracts/docs/addresses/sepolia.md (deployed 2026-10-01; UserRegistryImpl 2026-11-11)",
+  "universalResolver": "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  "rootRegistry": "0xb458d6a3a77919449d03e7a6903c26827c1ec43f",
+  "ethRegistry": "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
+  "ethRegistrar": "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+  "verifiableFactory": "0xda70306c98e97ece36f997a21368e53298572991",
+  "permissionedResolverImpl": "0x115eb53f0c60696633855f90b138178fb40b2b2c",
+  "userRegistryImpl": "0x0822d199699f0a9d378617817a1439663234a126",
+  "mockUSDC": "0x240b0316Df57887DBBE58b586508b19e633a14aa",
+  "circleUSDC": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+  "erc8004IdentityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e"
+}
