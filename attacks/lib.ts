@@ -35,13 +35,24 @@ function deployedRukka(): Address {
 }
 export const RUKKA = (process.env.RUKKA_ADDRESS as Address | undefined) ?? deployedRukka();
 
+export const manifest = readJson<{ root: string; accounts: Record<string, Address>; names: Record<string, { role?: string; pruned?: boolean }> }>(
+  'ens/manifest.json',
+);
+const root = process.env.RUKKA_ROOT ?? manifest.root;
 export const NAMES = {
-  root: process.env.ROOT_NAME ?? 'rukka.eth',
-  payee: process.env.PAYEE_NAME ?? 'dukaan.eth',
-  scout: process.env.SCOUT_NAME ?? 'scout-1.rukka.eth',
-  cashier: process.env.CASHIER_NAME ?? 'cashier.rukka.eth',
+  root,
+  payee: process.env.RUKKA_PAYEE ?? 'dukaan.eth',
+  scout: process.env.SCOUT_NAME ?? `scout-1.${root}`,
+  cashier: `cashier.${root}`,
   offchain: 'offchaindemo.eth',
 };
+
+/** Live agent names from the ENS manifest: the drawers that get a float. */
+export function agentNames(): { name: string; role: string }[] {
+  return Object.entries(manifest.names)
+    .filter(([, e]) => (e.role === 'cashier' || e.role === 'scout') && !e.pruned)
+    .map(([name, e]) => ({ name, role: e.role! }));
+}
 
 const rpcs = [
   process.env.SEPOLIA_RPC_URL,
@@ -53,18 +64,22 @@ const rpcs = [
 export const pub = createPublicClient({ chain: sepolia, transport: fallback(rpcs.map((u) => http(u, { timeout: 30_000 }))) });
 export const rukka = createRukka({ address: RUKKA, publicClient: pub as never });
 
-export function account(envName: string): LocalAccount {
-  const raw = process.env[envName];
-  if (!raw) throw new Error(`${envName} is not set (make loads it from the secret store)`);
-  return privateKeyToAccount((raw.startsWith('0x') ? raw : `0x${raw}`) as Hex);
+/** A private key from the environment, else from the server's secret store. Never printed. */
+function privateKey(name: string): Hex {
+  let raw = process.env[name];
+  if (!raw) {
+    const r = Bun.spawnSync(['sudo', '-n', 'lechu-secret', 'show', 'rukka', name]);
+    if (r.exitCode !== 0) throw new Error(`key ${name} is not available`);
+    raw = r.stdout.toString().trim();
+  }
+  return (raw.startsWith('0x') ? raw : `0x${raw}`) as Hex;
 }
 
+export const account = (name: string): LocalAccount => privateKeyToAccount(privateKey(name));
+
 /** A key derived from one of ours, so no new secret has to be stored: keccak256(key || label). */
-export function derived(envName: string, label: string): LocalAccount {
-  const raw = process.env[envName];
-  if (!raw) throw new Error(`${envName} is not set`);
-  return privateKeyToAccount(keccak256(concat([(raw.startsWith('0x') ? raw : `0x${raw}`) as Hex, stringToHex(label)])));
-}
+export const derived = (name: string, label: string): LocalAccount =>
+  privateKeyToAccount(keccak256(concat([privateKey(name), stringToHex(label)])));
 
 export type Call = { to: Address; data: Hex };
 export type Mined = { hash: Hex; status: 'success' | 'reverted'; block: bigint };

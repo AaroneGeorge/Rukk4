@@ -86,7 +86,7 @@ async function main() {
       from: attacker,
       call: async () => rukkaCall('write', [dnsEncode(NAMES.offchain), MOCK_USDC, USDC, t, t + 300n * DAY, memo('off-chain name')]),
     },
-    ...(ex.formerPayTo
+    ...(ex.formerPayTo?.toLowerCase() === account('PAYEE_OWNER_KEY').address.toLowerCase()
       ? [{ id: '19', from: () => account('PAYEE_OWNER_KEY'), call: async () => rukkaCall('cash', [id('open'), earliestOrNone]) }]
       : []),
     { id: '20', from: payeeAgent, call: async () => rukkaCall('cash', [id('open'), pref.notPayable]) },

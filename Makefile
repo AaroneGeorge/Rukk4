@@ -28,17 +28,14 @@ attack: verify-deps
 	cd verify && node verify.mjs --attacks
 
 attack-live:
-	@ATTACKER_KEY=$(call key,ATTACKER_KEY) PAYEE_AGENT_KEY=$(call key,PAYEE_AGENT_KEY) \
-	 PAYEE_OWNER_KEY=$(call key,PAYEE_OWNER_KEY) SCOUT_3_KEY=$(call key,SCOUT_3_KEY) \
-	 OWNER_KEY=$(call key,OWNER_KEY) bun attacks/run-live.ts
+	bun attacks/run-live.ts
 
 demo-seed:
-	@OWNER_KEY=$(call key,OWNER_KEY) PAYEE_AGENT_KEY=$(call key,PAYEE_AGENT_KEY) \
-	 PAYEE_OWNER_KEY=$(call key,PAYEE_OWNER_KEY) ATTACKER_KEY=$(call key,ATTACKER_KEY) bun attacks/seed.ts
+	bun attacks/seed.ts
 
 deploy:
-	@cd contracts && PRIVATE_KEY=$(call key,OWNER_KEY) \
-	 forge script script/Deploy.s.sol --rpc-url $(SEPOLIA_RPC_URL) --broadcast --verify --verifier sourcify
+	@cd contracts && K=$(call key,OWNER_KEY) && forge script script/Deploy.s.sol \
+	 --rpc-url $(SEPOLIA_RPC_URL) --private-key "$$K" --broadcast --verify --verifier sourcify
 
 ens:
 	bun ens/setup.ts
