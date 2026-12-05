@@ -24,3 +24,6 @@ runs = 256
 runs = 64
 depth = 64
 fail_on_revert = false
+
+[lint]
+lint_on_build = false
