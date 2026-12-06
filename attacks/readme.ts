@@ -31,16 +31,27 @@ function header() {
   return lines.join('  \n');
 }
 
+const ENSIP_LABEL: Record<string, string> = { '25': 'ENSIP-25 both ways', '26a': 'agent-context', '26b': 'A2A endpoint', '28': 'ENSIP-28 accounts', '31': 'ENSIP-31 preference' };
+
 function proofCell(cs: Claim[]) {
-  const parts = cs.map((c) => {
-    if (c.kind === 'sourcify') return `[Sourcify](https://repo.sourcify.dev/11155111/${rukka}) exact match, [Etherscan](${ES}/address/${rukka}#code); source files compared with \`contracts/src/\``;
-    if (c.kind === 'abi-no-payee-address') return `the verified ABI ([Etherscan](${ES}/address/${rukka}#code)): no state-changing function takes an address other than \`token\` or \`funder\``;
-    if (c.tx) return `${c.claim}: ${txLink(c.tx)}`;
-    if (c.kind === 'record') return `${c.claim} (record read through the Universal Resolver)`;
-    if (c.kind === 'call') return `${c.claim} (\`eth_call\`)`;
-    return c.claim;
+  const perName = new Map<string, string[]>();
+  const rest = cs.filter((c) => {
+    const m = c.id.match(/^C11\.([\w-]+)\.(25|26a|26b|28|31)$/);
+    if (!m || !c.name) return true;
+    perName.set(c.name, [...(perName.get(c.name) ?? []), ENSIP_LABEL[m[2]!]!]);
+    return false;
   });
-  return parts.join('<br>');
+  const records = [...perName.entries()].map(([n, ks]) => `\`${n}\`: ${ks.join(', ')} (read through the Universal Resolver)`);
+  return [...rest.map(proofLine), ...records].join('<br>');
+}
+
+function proofLine(c: Claim) {
+  if (c.kind === 'sourcify') return `[Sourcify](https://repo.sourcify.dev/11155111/${rukka}) exact match, [Etherscan](${ES}/address/${rukka}#code); source files compared with \`contracts/src/\``;
+  if (c.kind === 'abi-no-payee-address') return `the verified ABI ([Etherscan](${ES}/address/${rukka}#code)): no state-changing function takes an address other than \`token\` or \`funder\``;
+  if (c.tx) return `${c.claim}: ${txLink(c.tx)}`;
+  if (c.kind === 'record') return `${c.claim} (record read through the Universal Resolver)`;
+  if (c.kind === 'call') return `${c.claim} (\`eth_call\`)`;
+  return c.claim;
 }
 
 function claimsTable() {

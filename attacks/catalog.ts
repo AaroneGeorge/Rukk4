@@ -16,7 +16,7 @@ export type Attack = {
   note?: string;
 };
 
-/** Section 4 of the design: every attack, the refusal it must meet, and where it is shown (F forge, K fork, L live, S site, B agents). */
+/** Every attack, the refusal it must meet, and where it is shown (F forge, K fork, L live, S site, B agents). */
 export const CATALOG: Attack[] = [
   { id: '1', title: 'Emailed "our details changed, pay this address instead"', error: 'no payee address input', layer: 'B,S', check: 'abi-no-payee-address', test: ['an address mail gets no-address, even from the owner'] },
   { id: '2', title: 'A wrong account cashes the cheque', error: 'NotAListedAccount', layer: 'F,K,L,S' },

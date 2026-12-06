@@ -1,7 +1,7 @@
 {
   "chainId": 11155111,
   "rukka": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
-  "generatedAt": "2026-12-06T06:21:57.142Z",
+  "generatedAt": "2026-12-06T06:30:48.538Z",
   "groups": {
     "C0": "The contract is verified with an exact match, its verified source is the source in this repo, and its code has not changed",
     "C1": "No function takes a payee address",
@@ -141,7 +141,8 @@
             "name": "DataUpdated",
             "address": "0xcbFa4dE13B092899FC11CeD264E0feE49c184CDc",
             "args": {
-              "key": "payment-preference"
+              "key": "payment-preference",
+              "value": "0x00010000020128000001000003aa36a7141c7d4b196cb0c7b01d743fbc6116a902379c72380001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa"
             }
           }
         ]
@@ -175,7 +176,21 @@
       }
     },
     {
-      "id": "C5",
+      "id": "C5.1",
+      "group": "C5",
+      "claim": "dukaan.eth's payment-preference today is the record written in C4.3",
+      "kind": "record",
+      "name": "dukaan.eth",
+      "record": {
+        "type": "data",
+        "key": "payment-preference"
+      },
+      "expect": {
+        "equals": "0x00010000020128000001000003aa36a7141c7d4b196cb0c7b01d743fbc6116a902379c72380001000003aa36a714240b0316df57887dbbe58b586508b19e633a14aa"
+      }
+    },
+    {
+      "id": "C5.2",
       "group": "C5",
       "claim": "Paid in the earliest payable entry of the name's payment-preference (index 1)",
       "kind": "tx",
@@ -258,13 +273,20 @@
     {
       "id": "C8.1",
       "group": "C8",
-      "claim": "The cashier's key was refused when it wrote rukka.policy",
+      "claim": "The cashier's key was refused when it wrote rukka.policy on its own name",
       "kind": "tx",
       "tx": "0x3b21d4a7d044d67dbe7bbe1dda29540d5463b4199ce8cf2d76cdc7e7251ab72c",
       "expect": {
         "status": "reverted",
         "from": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83",
-        "to": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be"
+        "to": "0xe6C4c35087ED45f1C7eFBfC6926D7cbd91DAF3be",
+        "call": {
+          "function": "function setData(bytes name, string key, bytes value)",
+          "args": [
+            "dns:cashier.rukka.eth",
+            "rukka.policy"
+          ]
+        }
       }
     },
     {
@@ -420,7 +442,10 @@
         "events": [
           {
             "name": "LabelUnregistered",
-            "address": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF"
+            "address": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
+            "args": {
+              "tokenId": "label:scout-4"
+            }
           }
         ]
       }
@@ -457,7 +482,8 @@
             "name": "LabelRegistered",
             "address": "0xF012134626B5E2dB69cDbc02C409820F7D1718cF",
             "args": {
-              "label": "scout-4"
+              "label": "scout-4",
+              "tokenId": "label:scout-4"
             }
           }
         ]
@@ -478,7 +504,7 @@
       }
     },
     {
-      "id": "C11.28",
+      "id": "C11.cashier.28",
       "group": "C11",
       "claim": "cashier.rukka.eth lists its accounts (ENSIP-28)",
       "kind": "record",
@@ -489,7 +515,7 @@
       }
     },
     {
-      "id": "C11.31",
+      "id": "C11.cashier.31",
       "group": "C11",
       "claim": "cashier.rukka.eth publishes a payment preference (ENSIP-31)",
       "kind": "record",
@@ -500,9 +526,9 @@
       }
     },
     {
-      "id": "C11.26a",
+      "id": "C11.cashier.26a",
       "group": "C11",
-      "claim": "cashier.rukka.eth publishes what it does in agent-context (ENSIP-26)",
+      "claim": "cashier.rukka.eth says what it does in agent-context (ENSIP-26)",
       "kind": "record",
       "name": "cashier.rukka.eth",
       "record": {
@@ -511,7 +537,7 @@
       }
     },
     {
-      "id": "C11.26b",
+      "id": "C11.cashier.26b",
       "group": "C11",
       "claim": "cashier.rukka.eth publishes its A2A endpoint (ENSIP-26)",
       "kind": "record",
@@ -522,7 +548,7 @@
       }
     },
     {
-      "id": "C11.25",
+      "id": "C11.cashier.25",
       "group": "C11",
       "claim": "cashier.rukka.eth and ERC-8004 entry #11889 name each other (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e)",
       "kind": "ensip25",
@@ -531,6 +557,230 @@
       "agentId": "11889",
       "expect": {
         "owner": "0x1ff0c6D39AE03245D66611BA28234244ab89aB83"
+      }
+    },
+    {
+      "id": "C11.scout-1.28",
+      "group": "C11",
+      "claim": "scout-1.rukka.eth lists its accounts (ENSIP-28)",
+      "kind": "record",
+      "name": "scout-1.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "accounts[11155111]"
+      }
+    },
+    {
+      "id": "C11.scout-1.31",
+      "group": "C11",
+      "claim": "scout-1.rukka.eth publishes a payment preference (ENSIP-31)",
+      "kind": "record",
+      "name": "scout-1.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "payment-preference"
+      }
+    },
+    {
+      "id": "C11.scout-1.26a",
+      "group": "C11",
+      "claim": "scout-1.rukka.eth says what it does in agent-context (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-1.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-context"
+      }
+    },
+    {
+      "id": "C11.scout-1.26b",
+      "group": "C11",
+      "claim": "scout-1.rukka.eth publishes its A2A endpoint (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-1.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-endpoint[a2a]"
+      }
+    },
+    {
+      "id": "C11.scout-1.25",
+      "group": "C11",
+      "claim": "scout-1.rukka.eth and ERC-8004 entry #11894 name each other (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e)",
+      "kind": "ensip25",
+      "name": "scout-1.rukka.eth",
+      "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": "11894",
+      "expect": {
+        "owner": "0x01E25C89AC2D69c726b63C6815A8346FE87E610F"
+      }
+    },
+    {
+      "id": "C11.scout-2.28",
+      "group": "C11",
+      "claim": "scout-2.rukka.eth lists its accounts (ENSIP-28)",
+      "kind": "record",
+      "name": "scout-2.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "accounts[11155111]"
+      }
+    },
+    {
+      "id": "C11.scout-2.31",
+      "group": "C11",
+      "claim": "scout-2.rukka.eth publishes a payment preference (ENSIP-31)",
+      "kind": "record",
+      "name": "scout-2.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "payment-preference"
+      }
+    },
+    {
+      "id": "C11.scout-2.26a",
+      "group": "C11",
+      "claim": "scout-2.rukka.eth says what it does in agent-context (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-2.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-context"
+      }
+    },
+    {
+      "id": "C11.scout-2.26b",
+      "group": "C11",
+      "claim": "scout-2.rukka.eth publishes its A2A endpoint (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-2.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-endpoint[a2a]"
+      }
+    },
+    {
+      "id": "C11.scout-2.25",
+      "group": "C11",
+      "claim": "scout-2.rukka.eth and ERC-8004 entry #11895 name each other (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e)",
+      "kind": "ensip25",
+      "name": "scout-2.rukka.eth",
+      "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": "11895",
+      "expect": {
+        "owner": "0x496e4c5018A545fCb12f5dcaEd71cE7f0fCF6d53"
+      }
+    },
+    {
+      "id": "C11.scout-3.28",
+      "group": "C11",
+      "claim": "scout-3.rukka.eth lists its accounts (ENSIP-28)",
+      "kind": "record",
+      "name": "scout-3.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "accounts[11155111]"
+      }
+    },
+    {
+      "id": "C11.scout-3.31",
+      "group": "C11",
+      "claim": "scout-3.rukka.eth publishes a payment preference (ENSIP-31)",
+      "kind": "record",
+      "name": "scout-3.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "payment-preference"
+      }
+    },
+    {
+      "id": "C11.scout-3.26a",
+      "group": "C11",
+      "claim": "scout-3.rukka.eth says what it does in agent-context (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-3.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-context"
+      }
+    },
+    {
+      "id": "C11.scout-3.26b",
+      "group": "C11",
+      "claim": "scout-3.rukka.eth publishes its A2A endpoint (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-3.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-endpoint[a2a]"
+      }
+    },
+    {
+      "id": "C11.scout-3.25",
+      "group": "C11",
+      "claim": "scout-3.rukka.eth and ERC-8004 entry #11896 name each other (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e)",
+      "kind": "ensip25",
+      "name": "scout-3.rukka.eth",
+      "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": "11896",
+      "expect": {
+        "owner": "0xE04cF92488C24d274812634Dae63e2ae271Cf8B7"
+      }
+    },
+    {
+      "id": "C11.scout-4.28",
+      "group": "C11",
+      "claim": "scout-4.rukka.eth lists its accounts (ENSIP-28)",
+      "kind": "record",
+      "name": "scout-4.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "accounts[11155111]"
+      }
+    },
+    {
+      "id": "C11.scout-4.31",
+      "group": "C11",
+      "claim": "scout-4.rukka.eth publishes a payment preference (ENSIP-31)",
+      "kind": "record",
+      "name": "scout-4.rukka.eth",
+      "record": {
+        "type": "data",
+        "key": "payment-preference"
+      }
+    },
+    {
+      "id": "C11.scout-4.26a",
+      "group": "C11",
+      "claim": "scout-4.rukka.eth says what it does in agent-context (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-4.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-context"
+      }
+    },
+    {
+      "id": "C11.scout-4.26b",
+      "group": "C11",
+      "claim": "scout-4.rukka.eth publishes its A2A endpoint (ENSIP-26)",
+      "kind": "record",
+      "name": "scout-4.rukka.eth",
+      "record": {
+        "type": "text",
+        "key": "agent-endpoint[a2a]"
+      }
+    },
+    {
+      "id": "C11.scout-4.25",
+      "group": "C11",
+      "claim": "scout-4.rukka.eth and ERC-8004 entry #11897 name each other (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e)",
+      "kind": "ensip25",
+      "name": "scout-4.rukka.eth",
+      "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "agentId": "11897",
+      "expect": {
+        "owner": "0xEbcb8907D5d17e10362EDA85554cB6e448fa4FFD"
       }
     }
   ]
