@@ -8,7 +8,7 @@ export SEPOLIA_RPC_URL
 # A key comes from the environment, or else from the server's secret store. It is never echoed.
 key = $${$(1):-$$(sudo -n lechu-secret show rukka $(1) 2>/dev/null)}
 
-.PHONY: verify verify-deps test test-fork attack attack-live demo-seed proofs deploy ens site agents
+.PHONY: verify verify-deps test test-fork attack attack-live demo-seed proofs deploy ens site site-mirror agents
 
 verify: verify-deps
 	cd verify && node verify.mjs
@@ -45,9 +45,13 @@ ens:
 	cd ens && bun install && bun setup.ts
 
 site:
-	cd site && bun run build
-	@cd site && CLOUDFLARE_API_TOKEN=$${CLOUDFLARE_API_TOKEN:-$$(sudo -n lechu-secret show cloudflare API_TOKEN 2>/dev/null)} \
-	 bunx wrangler pages deploy dist --project-name rukka
+	@cd site && bun run build && \
+	 CLOUDFLARE_API_TOKEN=$${CLOUDFLARE_API_TOKEN:-$$(sudo -n lechu-secret show cloudflare API_TOKEN 2>/dev/null)} \
+	 CLOUDFLARE_ACCOUNT_ID=$${CLOUDFLARE_ACCOUNT_ID:-$$(sudo -n lechu-secret show cloudflare ACCOUNT_ID 2>/dev/null)} \
+	 bunx wrangler@3 pages deploy dist --project-name rukka --branch main
+
+site-mirror:
+	site/deploy-mirror.sh
 
 agents:
 	lechu-hosting deploy rukka-agents
