@@ -126,3 +126,12 @@ test('the ABI claim fails on a payee address input', async () => {
   assert.equal(r.ok, false);
   assert.match(r.detail, /cash\(payTo\)/);
 });
+
+test('a tx claim fails when the tx went to another address than the claim names', async () => {
+  const claim = { id: 'C', claim: 'sent to Rukka', kind: 'tx', tx: attackTx, expect: { status: 'reverted', to: ATTACKER } };
+  const [r] = await runVerify({ abi, rukka: RUKKA, claims: [claim], client: mockClient(attackHandlers()) });
+  assert.equal(r.ok, false);
+  assert.match(r.detail, /^to /);
+  const [ok] = await runVerify({ abi, rukka: RUKKA, claims: [{ ...claim, expect: { status: 'reverted', to: RUKKA } }], client: mockClient(attackHandlers()) });
+  assert.equal(ok.ok, true, ok.detail);
+});

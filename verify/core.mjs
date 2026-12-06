@@ -43,6 +43,16 @@ const OUTSIDE_ABI = parseAbi([
   'error ERC20InsufficientAllowance(address spender, uint256 allowance, uint256 needed)',
   'error ERC20InsufficientBalance(address sender, uint256 balance, uint256 needed)',
   'event Transfer(address indexed from, address indexed to, uint256 value)',
+  'event TextUpdated(uint256 indexed recordId, string indexed keyHash, string key, string value)',
+  'event DataUpdated(uint256 indexed recordId, string indexed keyHash, string key, bytes value)',
+  'event AddressUpdated(uint256 indexed recordId, uint256 coinType, bytes addressBytes)',
+  'event EACRolesChanged(uint256 indexed resource, address indexed account, uint256 oldRoleBitmap, uint256 newRoleBitmap)',
+  'event LabelRegistered(uint256 indexed tokenId, bytes32 indexed labelHash, string label, address owner, uint64 expiry, address indexed sender)',
+  'event LabelUnregistered(uint256 indexed tokenId, address indexed sender)',
+]);
+const ERC8004_ABI = parseAbi([
+  'function tokenURI(uint256 agentId) view returns (string)',
+  'function ownerOf(uint256 agentId) view returns (address)',
 ]);
 
 export function dnsEncode(name) {
@@ -225,7 +235,7 @@ export function createChecks(ctx) {
     async sourcify(c) {
       const url = `${SOURCIFY}/v2/contract/${ctx.chainId}/${c.address}?fields=sources,abi`;
       const r = await fetchJson(fetchFn, url);
-      if (!r.match) return { ok: false, detail: `not verified on Sourcify (${url})` };
+      if (r.match !== 'exact_match') return { ok: false, detail: `Sourcify match is ${r.match ?? 'none'}, not exact_match (${url})` };
       ctx.verifiedAbi = r.abi;
       if (!ctx.repoSources) return { ok: true, detail: `Sourcify ${r.match}` };
       const diffs = [];
@@ -278,6 +288,10 @@ export function createChecks(ctx) {
       const receipt = await client.getTransactionReceipt({ hash: c.tx });
       const want = c.expect?.status ?? 'success';
       if (receipt.status !== want) return { ok: false, detail: `status ${receipt.status}, expected ${want}` };
+      for (const side of ['from', 'to']) {
+        const w = c.expect?.[side];
+        if (w && receipt[side]?.toLowerCase() !== w.toLowerCase()) return { ok: false, detail: `${side} ${receipt[side]}, expected ${w}` };
+      }
       const events = decodeLogs(abi, receipt.logs);
       for (const w of c.expect?.events ?? []) {
         const hit = events.find((e) => e.name === w.name
@@ -288,27 +302,19 @@ export function createChecks(ctx) {
       return { ok: true, detail: `${receipt.status} in block ${receipt.blockNumber}; ${(c.expect?.events ?? []).map((e) => e.name).join(', ') || 'no events checked'}` };
     },
 
-    async 'outside-cheques'(c) {
-      const count = await client.readContract({ address: ctx.rukka, abi, functionName: 'chequeCount' });
-      const ids = Array.from({ length: Number(count) }, (_, i) => BigInt(i + 1));
-      const cheques = [];
-      for (let i = 0; i < ids.length; i += 200) {
-        const batch = await client.multicall({
-          allowFailure: false,
-          contracts: ids.slice(i, i + 200).map((id) => ({ address: ctx.rukka, abi, functionName: 'getCheque', args: [id] })),
-        });
-        cheques.push(...batch);
-      }
-      const drawers = new Set(c.drawers.map((n) => namehash(n)));
-      const ours = (name) => name === c.root || name.endsWith(`.${c.root}`) || c.ownNames.includes(name);
-      const outside = cheques
-        .filter((q) => drawers.has(q.drawerNode))
-        .map((q) => ({ name: dnsDecode(q.payee), status: q.status }))
-        .filter((q) => !ours(q.name));
-      const cashed = outside.filter((q) => q.status === 2);
-      const names = new Set(cashed.map((q) => q.name));
-      const ok = outside.length >= c.expect.minWritten && cashed.length >= c.expect.minCashed && names.size >= c.expect.minNames;
-      return { ok, detail: `${outside.length} agent cheques to outside names, ${cashed.length} cashed by ${names.size} distinct names` };
+    async ensip25(c) {
+      const registry7930 = `0x0001000003aa36a714${c.registry.slice(2).toLowerCase()}`;
+      const key = `agent-registration[${registry7930}][${c.agentId}]`;
+      const { value } = await ensRead(client, c.name, { type: 'text', key });
+      if (value !== '1') return { ok: false, detail: `${c.name} ${key} = ${short(value)}` };
+      const uri = await client.readContract({ address: c.registry, abi: ERC8004_ABI, functionName: 'tokenURI', args: [BigInt(c.agentId)] });
+      const prefix = 'data:application/json;base64,';
+      const file = uri.startsWith(prefix) ? JSON.parse(atob(uri.slice(prefix.length))) : await fetchJson(fetchFn, uri);
+      const ens = (file.services ?? []).find((x) => x.name === 'ENS');
+      if (ens?.endpoint !== c.name) return { ok: false, detail: `entry ${c.agentId} names ${ens?.endpoint ?? 'no ENS service'}` };
+      const owner = await client.readContract({ address: c.registry, abi: ERC8004_ABI, functionName: 'ownerOf', args: [BigInt(c.agentId)] });
+      if (c.expect?.owner && owner.toLowerCase() !== c.expect.owner.toLowerCase()) return { ok: false, detail: `entry ${c.agentId} owned by ${owner}` };
+      return { ok: true, detail: `${c.name} -> ERC-8004 #${c.agentId} -> ${ens.endpoint}, owner ${owner}` };
     },
 
     async cash(c) {
