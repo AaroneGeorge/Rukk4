@@ -2,6 +2,7 @@ import type { Cashier } from './cashier.ts';
 import { chequesFor } from './cashier.ts';
 import { RpcError } from './a2a.ts';
 import { config, names } from './config.ts';
+import { payability } from './payability.ts';
 
 const PROTOCOL = '2025-06-18';
 
@@ -22,6 +23,12 @@ const tools = [
   {
     name: 'cheques_for',
     description: 'Open Rukka cheques payable to an ENS name, with calldata and a cast line to cash each one.',
+    inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'payability_check',
+    description: 'Whether the Rukka contract can pay an ENS name today: readable on-chain, address record, ENSIP-28 consent status of each listed account with how to fix it, and the ENSIP-31 coin it would pick.',
     inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
     annotations: { readOnlyHint: true },
   },
@@ -66,6 +73,10 @@ export async function handleMcp(req: Request, cashier: Cashier): Promise<Respons
           const open = await chequesFor(name);
           return ok({ ...text(open.length ? JSON.stringify(open) : `No open cheques for ${name}.`), structuredContent: { name, cheques: open } });
         }
+        if (body.params?.name === 'payability_check') {
+          const p = await payability(name);
+          return ok({ ...text(p.summary), structuredContent: p });
+        }
         if (body.params?.name === 'pay_name') {
           const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'mcp';
           const r = await cashier.desk(name, ip, typeof args.memo === 'string' ? args.memo.slice(0, 500) : '');
@@ -73,7 +84,7 @@ export async function handleMcp(req: Request, cashier: Cashier): Promise<Respons
         }
         return Response.json({ jsonrpc: '2.0', id: body.id, error: { code: -32602, message: `Unknown tool: ${body.params?.name}` } });
       } catch (e) {
-        const reason = e instanceof RpcError ? `${e.message}${(e.data as { reason?: string })?.reason ? `: ${(e.data as { reason: string }).reason}` : ''}` : 'failed';
+        const reason = e instanceof RpcError ? `${e.message}${(e.data as { reason?: string })?.reason ? `: ${(e.data as { reason: string }).reason}` : ''}` : e instanceof Error ? e.message : 'failed';
         return ok(text(reason, true));
       }
     }

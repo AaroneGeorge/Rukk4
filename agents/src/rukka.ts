@@ -112,9 +112,19 @@ export function revertName(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
+/** The coin a cash would pay in for this preference record, under the contract's ENSIP-31 rule. */
+export async function coinPick(preference: Hex, chequeToken: Address, amount: bigint) {
+  const tender = await read<Address[]>('tender', []);
+  const tills = new Map(await Promise.all(tender.map(async (t) => [t.toLowerCase(), await read<bigint>('till', [t])] as const)));
+  return pickPreference(preference, { chequeToken, amount, tender, till: (t) => tills.get(t.toLowerCase()) ?? 0n });
+}
+
+export async function tenderTokens(): Promise<Address[]> {
+  return read<Address[]>('tender', []);
+}
+
 /** The `prefIndex` a cash of this cheque must pass: the payee's earliest payable ENSIP-31 entry, as the contract picks it. */
 export async function prefIndexFor(name: string, id: bigint): Promise<bigint> {
-  const [view, c, tender] = await Promise.all([inspect(name), getCheque(id), read<Address[]>('tender', [])]);
-  const tills = new Map(await Promise.all(tender.map(async (t) => [t.toLowerCase(), await read<bigint>('till', [t])] as const)));
-  return pickPreference(view.preference, { chequeToken: c.token, amount: c.amount, tender, till: (t) => tills.get(t.toLowerCase()) ?? 0n }).prefIndex;
+  const [view, c] = await Promise.all([inspect(name), getCheque(id)]);
+  return (await coinPick(view.preference, c.token, c.amount)).prefIndex;
 }

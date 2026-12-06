@@ -140,9 +140,11 @@ export function noticeText(o: { id: bigint; name: string; scout: string; at: str
   if (o.stopped) {
     return `Cheque ${o.id} for ${o.name} from ${o.scout} was written for our call at ${o.at} and then stopped: the reply was not judged a real answer (${o.stopped.why}). Nothing to cash. Page: ${config.siteUrl}/cheque/${o.id}`;
   }
-  return `Cheque ${o.id} for ${o.name}: 1 test USDC from ${o.scout} for your answer to our call at ${o.at}. Payable from ${date(o.payableFrom)}, stale after ${date(o.staleAfter)}. ` +
-    `Cash from an account your name lists: ${o.cast}. Verify this notice: signer must be an account ${o.scout} lists (ENSIP-28). Page: ${config.siteUrl}/name/${o.name}. ` +
-    `A cashed cheque is a public transaction showing that another team's agent found, verified and paid your ENS name. Link it in your own ENS prize submission before 22:30 IST.`;
+  return `Cheque ${o.id} for ${o.name}: 1 test USDC (Sepolia) from ${o.scout}, written for your answer to our call at ${o.at}. ` +
+    `A Rukka cheque is payable to your ENS name, never to an address: the contract reads your name when the cheque is cashed and pays your name's address record. ` +
+    `Payable from ${date(o.payableFrom)}, stale after ${date(o.staleAfter)}. ` +
+    `Cash it from an account your name lists with ENSIP-28 consent: ${o.cast}. Page: ${config.siteUrl}/name/${o.name}. ` +
+    `Verify this notice: its EIP-712 signer must be an account ${o.scout} lists (ENSIP-28); the cashier at ${config.publicUrl}/a2a/cashier checks it (skill verify_notice).`;
 }
 
 export class Scout {

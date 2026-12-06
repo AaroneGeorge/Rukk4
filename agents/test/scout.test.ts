@@ -62,6 +62,8 @@ describe('noticeText', () => {
     expect(t).toContain(base.cast);
     expect(t).toContain(`${config.siteUrl}/name/alice.eth`);
     expect(t).toContain('Cheque 12 for alice.eth');
+    expect(t).toContain('verify_notice');
+    expect(t).not.toMatch(/prize|submission/i);
   });
 
   test('stopped text says stopped', () => {

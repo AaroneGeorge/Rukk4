@@ -7,6 +7,7 @@ import type { Wallet } from './chain.ts';
 import { config, fleet, names, USDC } from './config.ts';
 import { DeskLimit, reserve } from './desk.ts';
 import { log } from './log.ts';
+import { payability } from './payability.ts';
 import { verifyNotice } from './notices.ts';
 import { scheduleBoard, setText } from './records.ts';
 import { chequeCount, consentOf, getCheque, prefIndexFor, revertName, rukkaAddress, STATUS, writeAs } from './rukka.ts';
@@ -30,6 +31,11 @@ export const cashierCard = () =>
         id: 'verify_notice', name: 'Verify a Rukka notice', tags: ['eip-712', 'ensip-28'],
         description: 'Checks a signed notice: the EIP-712 signer must be an account the sending name lists with valid consent, and the notice must be fresh and unseen. Send the notice as a data part {message, signature}.',
         examples: ['{"message":{"from":"scout-1.rukka.eth","to":"you.eth","chequeId":"1","nonce":"1","issuedAt":"1765000000"},"signature":"0x..."}'],
+      },
+      {
+        id: 'payability_check', name: 'Payability check', tags: ['ens', 'ensip-28', 'ensip-31'],
+        description: 'Whether the Rukka contract can pay an ENS name today, from its own views: readable on-chain, address record, consent status of each listed account (VALID, MISSING, EXPIRED, INVALID, with how to fix it), and the coin it would pick.',
+        examples: ['payability_check yourname.eth', '{"skill":"payability_check","name":"yourname.eth"}'],
       },
       {
         id: 'desk_cheque', name: 'Desk cheque', tags: ['faucet', 'demo'],
@@ -117,10 +123,14 @@ export class Cashier {
       ], m.contextId);
     }
     const asked = data.find((d) => typeof d.skill === 'string');
-    const skill = (asked?.skill as string) ?? text.match(/\b(cheques_for|desk_cheque)\b/)?.[1] ?? 'cheques_for';
+    const skill = (asked?.skill as string) ?? text.match(/\b(cheques_for|desk_cheque|payability_check)\b/)?.[1] ?? 'cheques_for';
     const name = (asked?.name as string) ?? text.match(NAME)?.[1];
     if (!name) {
       return reply([{ kind: 'text', text: 'Name an ENS name, for example "cheques_for yourname.eth" or "desk_cheque yourname.eth". A signed notice goes as a data part {message, signature}.' }], m.contextId);
+    }
+    if (skill === 'payability_check') {
+      const p = await payability(name);
+      return reply([{ kind: 'text', text: p.summary }, { kind: 'data', data: p }], m.contextId);
     }
     if (skill === 'desk_cheque') {
       const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'a2a';

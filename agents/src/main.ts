@@ -52,7 +52,7 @@ const server = Bun.serve({
       return json({
         service: 'Rukka agents', site: config.siteUrl,
         agents: { cashier: { name: names.cashier, card: `${config.publicUrl}${CASHIER_PATH}/.well-known/agent-card.json` }, scouts: names.scouts },
-        endpoints: { totals: 'GET /totals', desk: 'POST /desk {"name":"yourname.eth"}', log: 'GET /log (JSON lines)', mcp: 'POST /mcp (tools: pay_name, cheques_for, about)' },
+        endpoints: { totals: 'GET /totals', desk: 'POST /desk {"name":"yourname.eth"}', log: 'GET /log (JSON lines)', mcp: 'POST /mcp (tools: pay_name, cheques_for, payability_check, about)' },
       });
     }
     if (path === '/health') return json({ ok: true, desk: deskToday(), scouts: scouts.length, mail: !!config.mail.key });
