@@ -2,6 +2,7 @@ import {
   createPublicClient,
   decodeErrorResult,
   decodeEventLog,
+  decodeFunctionData,
   decodeFunctionResult,
   encodeFunctionData,
   fallback,
@@ -102,6 +103,9 @@ export function matches(actual, expected) {
     return actual != null && Object.entries(expected).every(([k, e]) => matches(actual[k], e));
   }
   if (actual == null) return expected == null;
+  if (typeof expected === 'string' && expected.startsWith('label:')) {
+    return BigInt(actual) >> 32n === BigInt(keccak256(stringToHex(expected.slice(6)))) >> 32n;
+  }
   const a = String(plain(actual));
   const e = String(expected);
   return a.startsWith('0x') || e.startsWith('0x') ? a.toLowerCase() === e.toLowerCase() : a === e;
@@ -242,7 +246,10 @@ export function createChecks(ctx) {
       let compared = 0;
       for (const [path, { content }] of Object.entries(r.sources ?? {})) {
         const local = ctx.repoSources[path];
-        if (local === undefined) continue;
+        if (local === undefined) {
+          if (path.startsWith('src/')) diffs.push(`${path} (missing in the repo)`);
+          continue;
+        }
         compared++;
         if (keccak256(stringToHex(local)) !== keccak256(stringToHex(content))) diffs.push(path);
       }
@@ -291,6 +298,20 @@ export function createChecks(ctx) {
       for (const side of ['from', 'to']) {
         const w = c.expect?.[side];
         if (w && receipt[side]?.toLowerCase() !== w.toLowerCase()) return { ok: false, detail: `${side} ${receipt[side]}, expected ${w}` };
+      }
+      if (want === 'reverted' || c.expect?.call) {
+        const tx = await client.getTransaction({ hash: c.tx });
+        if (want === 'reverted' && receipt.gasUsed >= tx.gas) return { ok: false, detail: `ran out of gas (${receipt.gasUsed}/${tx.gas})` };
+        if (c.expect?.call) {
+          const fn = parseAbiItem(c.expect.call.function);
+          let decoded;
+          try {
+            decoded = decodeFunctionData({ abi: [fn], data: tx.input });
+          } catch {
+            return { ok: false, detail: `calldata is not ${fn.name}` };
+          }
+          if (!matches(decoded.args, c.expect.call.args.map(encodeArg))) return { ok: false, detail: `${fn.name} called with ${short(decoded.args)}` };
+        }
       }
       const events = decodeLogs(abi, receipt.logs);
       for (const w of c.expect?.events ?? []) {

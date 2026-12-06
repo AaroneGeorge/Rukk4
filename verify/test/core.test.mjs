@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPublicClient, custom, encodeErrorResult, parseAbi } from 'viem';
+import { createPublicClient, custom, encodeErrorResult, encodeFunctionData, keccak256, parseAbi, stringToHex } from 'viem';
 import { sepolia } from 'viem/chains';
 import { decodeRevert, dnsEncode, matches, payeeAddressInputs, runVerify } from '../core.mjs';
 
@@ -134,4 +134,20 @@ test('a tx claim fails when the tx went to another address than the claim names'
   assert.match(r.detail, /^to /);
   const [ok] = await runVerify({ abi, rukka: RUKKA, claims: [{ ...claim, expect: { status: 'reverted', to: RUKKA } }], client: mockClient(attackHandlers()) });
   assert.equal(ok.ok, true, ok.detail);
+});
+
+test('a label: expectation matches a versioned ENSv2 token id', () => {
+  const id = (BigInt(keccak256(stringToHex('scout-4'))) >> 32n << 32n) | 1n;
+  assert.ok(matches(id, 'label:scout-4'));
+  assert.ok(!matches(id, 'label:scout-3'));
+});
+
+test('a refusal claim checks the calldata it names', async () => {
+  const fn = 'function cash(uint256 id, uint256 prefIndex)';
+  const input = encodeFunctionData({ abi: parseAbi([fn]), functionName: 'cash', args: [7n, 1n] });
+  const claim = (args) => ({ id: 'C', claim: 'refused', kind: 'tx', tx: attackTx, expect: { status: 'reverted', call: { function: fn, args } } });
+  const [ok] = await runVerify({ abi, rukka: RUKKA, claims: [claim(['7'])], client: mockClient(attackHandlers({ input })) });
+  assert.equal(ok.ok, true, ok.detail);
+  const [bad] = await runVerify({ abi, rukka: RUKKA, claims: [claim(['8'])], client: mockClient(attackHandlers({ input })) });
+  assert.equal(bad.ok, false);
 });
