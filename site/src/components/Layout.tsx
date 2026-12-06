@@ -3,6 +3,7 @@ import { NavLink, Outlet, Link } from 'react-router';
 import { ROOT_NAME } from '../config';
 import { useRukka } from '../chain/hooks';
 import { Addr, Loading } from './ui';
+import { BrandName } from './BrandName';
 
 const HeaderWallet = lazy(() => import('./HeaderWallet'));
 
@@ -22,7 +23,7 @@ export function Layout() {
         <div className="wrap">
           <div className="masthead-row">
             <Link to="/" className="brand">
-              <span className="brand-name">RUKKA</span>
+              <BrandName />
               <span className="brand-sub">cheques payable to a name</span>
             </Link>
             <Suspense

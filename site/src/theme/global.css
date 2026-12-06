@@ -156,10 +156,33 @@ main {
 }
 
 .brand-name {
+  display: inline-grid;
   font-family: var(--serif-display);
   font-size: 34px;
   letter-spacing: 0.16em;
   line-height: 1;
+}
+
+.brand-word {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.brand-word.on {
+  opacity: 1;
+}
+
+.brand-word.deva {
+  font-family: 'Tiro Devanagari Hindi', var(--serif-display);
+  letter-spacing: 0.02em;
+  font-size: 1.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-word {
+    transition: none;
+  }
 }
 
 .brand-sub {
