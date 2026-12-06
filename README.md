@@ -72,7 +72,7 @@ Every row is re-checked by `make verify` from public chain data. The table is ge
 <!-- claims:end -->
 
 <!-- outside:start -->
-Outside teams, counted from the chain at 2026-12-06 06:30 UTC: our scouts wrote **16** cheques to **16** other teams' names; **0** were cashed, by **0** names. The live count is on the board at https://rukka.pages.dev.
+Outside teams, counted from the chain at 2026-12-06 14:15 UTC: our scouts wrote **25** cheques to **25** other teams' names; **0** were cashed, by **0** names. The live count is on the board at https://rukka.pages.dev.
 <!-- outside:end -->
 
 ## ENS prize checklist
