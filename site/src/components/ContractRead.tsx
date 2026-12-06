@@ -110,13 +110,6 @@ export function ContractRead({ name, chequeToken, amount }: { name: string; cheq
               {pick.reason === 'no-payable-entry' && 'None of the name’s preferred coins can be paid on Sepolia: pays the cheque’s own token.'}
             </>
           )}
-          {entries && entries.length > 0 && (
-            <ol className="muted num" start={0} style={{ margin: '4px 0 0', paddingLeft: 22, fontSize: 13 }}>
-              {entries.map((e, i) => (
-                <li key={i}>{describeInterop(e)}</li>
-              ))}
-            </ol>
-          )}
         </dd>
         {policy && (
           <>
@@ -134,6 +127,13 @@ export function ContractRead({ name, chequeToken, amount }: { name: string; cheq
           it makes when a cheque is cashed. Accounts and signed consent follow ENSIP-28; the coin preference follows ENSIP-31
           {pick?.kind === 'entry' ? ` (entry ${pick.prefIndex}, passed to cash as prefIndex)` : ''}.
         </p>
+        {entries && entries.length > 0 && (
+          <ol className="muted num" start={0} style={{ margin: '4px 0 0', paddingLeft: 22, fontSize: 13 }}>
+            {entries.map((e, i) => (
+              <li key={i}>{describeInterop(e)}</li>
+            ))}
+          </ol>
+        )}
       </details>
     </div>
   );
