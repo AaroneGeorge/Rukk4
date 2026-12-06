@@ -50,7 +50,7 @@ site:
 	@cd site && bun run build && \
 	 CLOUDFLARE_API_TOKEN=$${CLOUDFLARE_API_TOKEN:-$$(sudo -n lechu-secret show cloudflare API_TOKEN 2>/dev/null)} \
 	 CLOUDFLARE_ACCOUNT_ID=$${CLOUDFLARE_ACCOUNT_ID:-$$(sudo -n lechu-secret show cloudflare ACCOUNT_ID 2>/dev/null)} \
-	 bunx wrangler@3 pages deploy dist --project-name rukka --branch main
+	 bun x wrangler@3 pages deploy dist --project-name rukka --branch main
 
 site-mirror:
 	site/deploy-mirror.sh
