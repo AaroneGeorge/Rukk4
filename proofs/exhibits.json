@@ -10,7 +10,8 @@
     "cashed": "10",
     "consent": "11",
     "stale": "12",
-    "follow": "13"
+    "follow": "13",
+    "preference": "29"
   },
   "txs": {
     "consentFixture": "0xcae7d07a5bee8e5e8b372b21c56581ceeaa3cd065c68d823283cd3052ca254c0",
@@ -24,7 +25,9 @@
     "cash": "0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535",
     "follow_write": "0x0b7c6241f1da5c596bfab2f1dcaf307f25907da1018c95eec57f5af38870939b",
     "follow_records": "0x0cf25643acf8ae166c0c3c7151cecde09f37b28ddabfe945a6eaece52b907271",
-    "follow_cash": "0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0"
+    "follow_cash": "0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0",
+    "preferenceFixture": "0x73ac5e511c55dce445105f8cb1adbb1ab65bcd45d16275b0a6acfe05906e7ee8",
+    "write_preference": "0x5ea4cd732fe1663b932f0069b3d0836dceec51793299627d8e545c664a4dcbf2"
   },
   "formerPayTo": "0xaD6D439424B9d3b73008793cc9Bb8CEd3A4d9813"
 }

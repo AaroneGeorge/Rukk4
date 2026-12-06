@@ -8,9 +8,10 @@
     "cashed": "10",
     "consent": "11",
     "stale": "12",
-    "follow": "13"
+    "follow": "13",
+    "preference": "29"
   },
-  "generatedAt": "2026-12-05T23:29:38.110Z",
+  "generatedAt": "2026-12-06T06:21:28.380Z",
   "attacks": [
     {
       "id": "1",
@@ -280,7 +281,7 @@
     },
     {
       "id": "19",
-      "title": "The payee's old address tries to cash after the name changed",
+      "title": "The payee's former address record (never a listed account) tries to cash after the name changed",
       "error": "NotAListedAccount",
       "layer": "F,L,S",
       "test": [
@@ -310,17 +311,17 @@
     },
     {
       "id": "21a",
-      "title": "Caller picks a later preference entry",
+      "title": "Caller picks a later preference entry (fixture listing the same token at index 0 and 1)",
       "error": "NotEarliestPreference",
       "layer": "F,L",
       "test": [
         "test_attack_21_laterEntryOrSkippedPreference"
       ],
-      "tx": "0x674fbb77d23b4ac21a0dc82a80cd84aae938db0eef66f7eb362a6346e2b4e94d",
+      "tx": "0x7f4419b5226ea1ca91a6debf081731ee39e6145cb0bcb63bafcbcaab0b773eb0",
       "simulate": {
         "from": "0xFc1DB2d85Ac9FAa8318B7649C94f0498A6A41cc0",
         "to": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
-        "data": "0xce5566c500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000002"
+        "data": "0xce5566c5000000000000000000000000000000000000000000000000000000000000001d0000000000000000000000000000000000000000000000000000000000000001"
       }
     },
     {

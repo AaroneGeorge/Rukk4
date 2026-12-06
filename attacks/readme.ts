@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { namehash } from '../sdk/src';
+import { manifest, rukka as chequebook } from './lib';
 
 const ROOT = join(import.meta.dir, '..');
 const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -7,7 +9,7 @@ const read = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 type Claim = { id: string; group: string; claim: string; kind: string; tx?: string; address?: string; name?: string };
 type Attack = { id: string; title: string; error: string; layer: string; test?: string[]; tx?: string; check?: string };
 
-const links = read('proofs/links.json') as { site: string; agents: string; repo: string | null; video: string | null };
+const links = read('proofs/links.json') as { site: string; mirror: string; agents: string; repo: string | null; video: string | null };
 const deployment = read('contracts/deployments/11155111.json');
 const rukka: string = deployment.Rukka?.address ?? deployment.Rukka ?? deployment.address;
 const claimsFile = existsSync(join(ROOT, 'proofs/claims.json')) ? read('proofs/claims.json') : { groups: {}, claims: [] };
@@ -22,7 +24,7 @@ const addrLink = (a: string, label = `${a.slice(0, 8)}…${a.slice(-4)}`) => `[$
 
 function header() {
   const lines = [
-    `**Live:** ${links.site} · **Contract:** ${addrLink(rukka, rukka)} ([Etherscan](${ES}/address/${rukka}#code), [Sourcify](https://repo.sourcify.dev/11155111/${rukka})) · **Root name:** \`${root}\` (Sepolia)`,
+    `**Live:** ${links.site} (mirror: ${links.mirror}) · **Contract:** ${addrLink(rukka, rukka)} ([Etherscan](${ES}/address/${rukka}#code), [Sourcify](https://repo.sourcify.dev/11155111/${rukka})) · **Root name:** \`${root}\` (Sepolia)`,
     `**Agents:** ${links.agents} (cashier A2A card at \`/a2a/cashier/.well-known/agent-card.json\`, public log at \`/log\`)`,
   ];
   if (links.video) lines.push(`**Demo video:** ${links.video}`);
@@ -69,8 +71,8 @@ function attacksTable() {
   return ['| # | Attack | Refusal | Shown as | Test | Live on Sepolia |', '|---|---|---|---|---|---|', ...rows].join('\n');
 }
 
-const CHECKLIST: { phrase: string; where: string; groups: string[] }[] = [
-  { phrase: 'a name others can find', where: 'Scouts find other teams\' agents from their ENS records (`agent-endpoint[a2a]`, `agent-context`), then filter with the contract\'s own `inspect` and `consentOf`', groups: ['C12'] },
+const CHECKLIST: { phrase: string; where: string; groups: string[]; proof?: string }[] = [
+  { phrase: 'a name others can find', where: 'Scouts find other teams\' agents from their ENS records (`agent-endpoint[a2a]`, `agent-context`), then filter with the contract\'s own `inspect` and `consentOf`', groups: [], proof: 'the counts below the claims table; the public scout log' },
   { phrase: 'verify', where: 'ENSIP-28 consent is verified on-chain at cash time', groups: ['C3'] },
   { phrase: 'and pay', where: 'A cheque is payable to a name; the contract pays the name\'s address record when cashed', groups: ['C2', 'C4'] },
   { phrase: 'fleet as a subtree … spawn … prune', where: '`cashier.` and `scout-N.` under the root name; `ens/spawn.ts`, `ens/prune.ts`', groups: ['C10'] },
@@ -87,7 +89,7 @@ const CHECKLIST: { phrase: string; where: string; groups: string[] }[] = [
 
 function checklist() {
   const have = new Set(claims.map((c) => c.group));
-  const rows = CHECKLIST.filter((r) => r.groups.every((g) => have.has(g))).map((r) => `| ${r.phrase} | ${r.where} | ${r.groups.join(', ')} |`);
+  const rows = CHECKLIST.filter((r) => r.groups.every((g) => have.has(g))).map((r) => `| ${r.phrase} | ${r.where} | ${r.proof ?? r.groups.join(', ')} |`);
   return [`| Prize text | Where it lives | Proof |`, '|---|---|---|', ...rows, `| live demo | ${links.site} | the site reads Sepolia directly |`].join('\n');
 }
 
@@ -97,7 +99,20 @@ function replaceBlock(text: string, tag: string, body: string) {
   return text.replace(re, `$1\n${body}\n$2`);
 }
 
+/** A snapshot of the scouts' cheques to other teams' names, read from the chain now; the board shows the live count. */
+async function outsideCounts() {
+  const scouts = new Set(Object.entries(manifest.names).filter(([, e]) => e.role === 'scout').map(([n]) => namehash(n)));
+  const own = [manifest.root, 'dukaan.eth'];
+  const ours = (n: string) => own.some((o) => n === o || n.endsWith(`.${o}`));
+  const outside = (await chequebook.listCheques()).filter((c) => scouts.has(c.drawerNode) && !ours(c.payeeName));
+  const cashed = outside.filter((c) => c.status === 'Cashed');
+  const names = (cs: typeof outside) => new Set(cs.map((c) => c.payeeName)).size;
+  const when = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  return `Outside teams, counted from the chain at ${when} UTC: our scouts wrote **${outside.length}** cheques to **${names(outside)}** other teams' names; **${cashed.length}** were cashed, by **${names(cashed)}** names. The live count is on the board at ${links.site}.`;
+}
+
 let readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+readme = replaceBlock(readme, 'outside', await outsideCounts());
 readme = replaceBlock(readme, 'links', header());
 readme = replaceBlock(readme, 'claims', claimsTable());
 readme = replaceBlock(readme, 'checklist', checklist());

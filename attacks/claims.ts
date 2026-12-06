@@ -1,11 +1,11 @@
-import { decodeEventLog, type Hex } from 'viem';
-import { accountsKey, ERC8004_REGISTRY, findResolver, keyResource, namehash, ResolverRole, RukkaKey } from '../sdk/src';
+import { decodeEventLog, keccak256, type Hex } from 'viem';
+import { accountsKey, ERC8004_REGISTRY, findResolver, keyResource, ResolverRole, RukkaKey } from '../sdk/src';
 import { loadExhibits, manifest, NAMES, PROOFS, pub, RUKKA, rukka, writeJson } from './lib';
 
 type Claim = { id: string; group: string; claim: string; kind: string; [k: string]: unknown };
 
 export const GROUPS: Record<string, string> = {
-  C0: 'The contract is verified, and its verified source is the source in this repo',
+  C0: 'The contract is verified with an exact match, its verified source is the source in this repo, and its code has not changed',
   C1: 'No function takes a payee address',
   C2: 'The contract reads ENS itself when a cheque is cashed',
   C3: 'Only an account the name lists with signed consent can cash (ENSIP-28, verified on-chain)',
@@ -13,11 +13,10 @@ export const GROUPS: Record<string, string> = {
   C5: "The coin is the name's ENSIP-31 preference; the caller's index is validated",
   C6: 'The drawer can stop a cheque before its date, never after',
   C7: "Each agent's policy is on its name; the contract checks the hash and enforces the caps",
-  C8: 'An agent cannot rewrite its policy: ENS refuses its key; it can edit exactly one record',
-  C9: 'Agents share one record on the parent name (EAC)',
+  C8: 'An agent cannot rewrite its policy: ENS refuses its key; it holds the role for its rukka.status record',
+  C9: 'Agent keys are granted one shared record on the parent name (EAC)',
   C10: 'The fleet is a subtree; agents are spawned and pruned',
   C11: 'Agents publish ENSIP-25/26/28/31 records, and the site finds the contract through ENS',
-  C12: "Our scouts wrote cheques to other teams' agents, payable to their names",
 };
 
 const statusOf = { Cashed: '2', Stopped: '3' };
@@ -32,7 +31,9 @@ async function main() {
     return v !== undefined && v !== null;
   };
 
-  add({ id: 'C0', group: 'C0', claim: GROUPS.C0!, kind: 'sourcify', address: '$rukka' });
+  add({ id: 'C0.1', group: 'C0', claim: 'Sourcify exact match; every verified source file is identical to contracts/src/', kind: 'sourcify', address: '$rukka' });
+  const code = await pub.getCode({ address: RUKKA });
+  add({ id: 'C0.2', group: 'C0', claim: 'The runtime code hash is the one recorded here', kind: 'code', address: '$rukka', expect: { keccak: keccak256(code!) } });
   add({ id: 'C1', group: 'C1', claim: GROUPS.C1!, kind: 'abi-no-payee-address' });
 
   if (need(ex?.txs.cash, 'C2/C4: no cashed exhibit yet (make demo-seed)')) {
@@ -58,18 +59,30 @@ async function main() {
   });
 
   if (need(ex?.txs.follow_cash, 'C4/C5: follows-the-name scene not run yet')) {
-    add({ id: 'C4.2', group: 'C4', claim: 'The "follows the name" cheque was written before the record changed', kind: 'tx', tx: ex!.txs.follow_write, expect: { events: [{ name: 'ChequeWritten', address: '$rukka', args: { id: ex!.cheques.follow } }] } });
-    add({ id: 'C4.3', group: 'C4', claim: 'The payee changed its address and coin on its own name', kind: 'tx', tx: ex!.txs.follow_records });
-    add({ id: 'C4.4', group: 'C4', claim: 'The same cheque then paid the new address', kind: 'cash', tx: ex!.txs.follow_cash });
     const r = await pub.getTransactionReceipt({ hash: ex!.txs.follow_cash as Hex });
-    const cashed = r.logs.find((l) => l.address.toLowerCase() === RUKKA.toLowerCase());
-    if (cashed) {
-      const { prefIndex, tokenPaid } = decodeEventLog({ abi: rukka.abi, data: cashed.data, topics: cashed.topics, eventName: 'ChequeCashed' }).args;
-      add({
-        id: 'C5', group: 'C5', claim: `Paid in the earliest payable entry of the name's payment-preference (index ${prefIndex})`, kind: 'tx', tx: ex!.txs.follow_cash,
-        expect: { events: [{ name: 'ChequeCashed', address: '$rukka', args: { prefIndex: prefIndex.toString(), tokenPaid } }] },
-      });
-    }
+    const log = r.logs.find((l) => l.address.toLowerCase() === RUKKA.toLowerCase())!;
+    const { payTo, prefIndex, tokenPaid } = decodeEventLog({ abi: rukka.abi, data: log.data, topics: log.topics, eventName: 'ChequeCashed' }).args;
+    const payeeResolver = await findResolver(pub, NAMES.payee);
+    add({ id: 'C4.2', group: 'C4', claim: 'The "follows the name" cheque was written before the record changed', kind: 'tx', tx: ex!.txs.follow_write, expect: { to: '$rukka', events: [{ name: 'ChequeWritten', address: '$rukka', args: { id: ex!.cheques.follow } }] } });
+    add({
+      id: 'C4.3', group: 'C4', claim: `${NAMES.payee} changed its address record and its coin preference on its own resolver`, kind: 'tx', tx: ex!.txs.follow_records,
+      expect: {
+        to: payeeResolver, from: manifest.accounts.PAYEE_OWNER,
+        events: [
+          { name: 'AddressUpdated', address: payeeResolver, args: { coinType: '60', addressBytes: payTo.toLowerCase() } },
+          { name: 'DataUpdated', address: payeeResolver, args: { key: RukkaKey.preference } },
+        ],
+      },
+    });
+    add({ id: 'C4.4', group: 'C4', claim: 'The same cheque then paid the new address', kind: 'cash', tx: ex!.txs.follow_cash });
+    add({
+      id: 'C4.5', group: 'C4', claim: `Cheque ${ex!.cheques.follow} was cashed to the new address ${payTo}`, kind: 'tx', tx: ex!.txs.follow_cash,
+      expect: { to: '$rukka', events: [{ name: 'ChequeCashed', address: '$rukka', args: { id: ex!.cheques.follow, payTo } }] },
+    });
+    add({
+      id: 'C5', group: 'C5', claim: `Paid in the earliest payable entry of the name's payment-preference (index ${prefIndex})`, kind: 'tx', tx: ex!.txs.follow_cash,
+      expect: { events: [{ name: 'ChequeCashed', address: '$rukka', args: { prefIndex: prefIndex.toString(), tokenPaid } }] },
+    });
   }
 
   if (need(ex?.txs.stop, 'C6: no stopped exhibit yet')) {
@@ -89,10 +102,13 @@ async function main() {
 
   const proofs = (manifest as unknown as { proofs: Record<string, { tx?: Hex }> }).proofs ?? {};
   if (need(proofs.policyWriteRefused?.tx, 'C8: no policy-refusal tx in the manifest')) {
-    add({ id: 'C8.1', group: 'C8', claim: "The cashier's key was refused when it wrote rukka.policy", kind: 'tx', tx: proofs.policyWriteRefused!.tx, expect: { status: 'reverted' } });
+    add({ id: 'C8.1', group: 'C8', claim: "The cashier's key was refused when it wrote rukka.policy", kind: 'tx', tx: proofs.policyWriteRefused!.tx, expect: { status: 'reverted', from: manifest.accounts.CASHIER, to: manifest.names[NAMES.cashier]?.resolver } });
   }
   if (need(proofs.statusWriteAllowed?.tx, 'C8: no status-write tx in the manifest')) {
-    add({ id: 'C8.2', group: 'C8', claim: 'The cashier key wrote its one delegated record, rukka.status', kind: 'tx', tx: proofs.statusWriteAllowed!.tx });
+    add({
+      id: 'C8.2', group: 'C8', claim: 'The cashier key wrote its delegated record, rukka.status', kind: 'tx', tx: proofs.statusWriteAllowed!.tx,
+      expect: { from: manifest.accounts.CASHIER, events: [{ name: 'TextUpdated', address: manifest.names[NAMES.cashier]?.resolver, args: { key: RukkaKey.status } }] },
+    });
   }
   const cashierResolver = await findResolver(pub, NAMES.cashier);
   if (need(cashierResolver, 'C8: cashier has no resolver')) {
@@ -107,23 +123,28 @@ async function main() {
   }
 
   const txs = (manifest as unknown as { txs: Record<string, { hash: Hex; status: string }> }).txs ?? {};
-  const txClaim = (id: string, group: string, key: string, claim: string) => {
+  const txClaim = (id: string, group: string, key: string, claim: string, expect: Record<string, unknown>) => {
     if (need(txs[key]?.status === 'success' ? txs[key] : undefined, `${group}: no ${key} tx in the manifest`)) {
-      add({ id, group, claim, kind: 'tx', tx: txs[key]!.hash });
+      add({ id, group, claim, kind: 'tx', tx: txs[key]!.hash, expect });
     }
   };
-  txClaim('C9.1', 'C9', 'grant-cashier-board', `${NAMES.root}'s resolver grants the cashier key the shared rukka.board record`);
-  txClaim('C9.2', 'C9', 'grant-scout-1-board', `${NAMES.root}'s resolver grants scout-1's key the same record`);
   const rootResolver = await findResolver(pub, NAMES.root);
+  const board = keyResource(RukkaKey.board).toString();
+  const grant = (account: string) => ({ to: rootResolver, events: [{ name: 'EACRolesChanged', address: rootResolver, args: { resource: board, account, newRoleBitmap: ResolverRole.SET_TEXT.toString() } }] });
+  txClaim('C9.1', 'C9', 'grant-cashier-board', `${NAMES.root}'s resolver grants the cashier key the shared rukka.board record`, grant(manifest.accounts.CASHIER!));
+  txClaim('C9.2', 'C9', 'grant-scout-1-board', `${NAMES.root}'s resolver grants scout-1's key the same record`, grant(manifest.accounts.SCOUT_1!));
   if (need(rootResolver, 'C9: root has no resolver')) {
     const hasRoles = 'function hasRoles(uint256 resource, uint256 roleBitmap, address account) view returns (bool)';
     for (const k of ['CASHIER', 'SCOUT_1'] as const) {
-      add({ id: `C9.${k.toLowerCase()}`, group: 'C9', claim: `${k.toLowerCase().replace('_', '-')} can write rukka.board on ${NAMES.root} today`, kind: 'call', address: rootResolver, function: hasRoles, args: [keyResource(RukkaKey.board).toString(), ResolverRole.SET_TEXT.toString(), manifest.accounts[k]], expect: { equals: true } });
+      add({ id: `C9.${k.toLowerCase()}`, group: 'C9', claim: `${k.toLowerCase().replace('_', '-')} holds the rukka.board role on ${NAMES.root} today`, kind: 'call', address: rootResolver, function: hasRoles, args: [board, ResolverRole.SET_TEXT.toString(), manifest.accounts[k]], expect: { equals: true } });
     }
   }
-  txClaim('C10.1', 'C10', 'prune-scout-4-unregister', 'scout-4 was pruned: its subname unregistered from the UserRegistry');
-  txClaim('C10.2', 'C10', 'prune-scout-4-revoke-status', "scout-4's grant revoked on prune");
-  txClaim('C10.3', 'C10', 'subname-scout-4', 'scout-4 spawned again under the root name');
+  const userRegistry = (manifest as unknown as { registries: { user: string } }).registries.user;
+  txClaim('C10.1', 'C10', 'prune-scout-4-unregister', 'scout-4 was pruned: its label unregistered from our UserRegistry', { to: userRegistry, events: [{ name: 'LabelUnregistered', address: userRegistry }] });
+  txClaim('C10.2', 'C10', 'prune-scout-4-revoke-status', "scout-4's key lost its rukka.status role on prune", {
+    events: [{ name: 'EACRolesChanged', args: { resource: keyResource(RukkaKey.status).toString(), account: manifest.accounts.SCOUT_4, newRoleBitmap: '0' } }],
+  });
+  txClaim('C10.3', 'C10', 'subname-scout-4', 'scout-4 was spawned again under the root name', { to: userRegistry, events: [{ name: 'LabelRegistered', address: userRegistry, args: { label: 'scout-4' } }] });
 
   add({ id: 'C11.chequebook', group: 'C11', claim: `${NAMES.root} publishes the contract address in rukka.chequebook`, kind: 'record', name: NAMES.root, record: { type: 'text', key: RukkaKey.chequebook }, expect: { equals: '$rukka' } });
   add({ id: 'C11.28', group: 'C11', claim: `${NAMES.cashier} lists its accounts (ENSIP-28)`, kind: 'record', name: NAMES.cashier, record: { type: 'data', key: accountsKey() } });
@@ -131,31 +152,17 @@ async function main() {
   add({ id: 'C11.26a', group: 'C11', claim: `${NAMES.cashier} publishes what it does in agent-context (ENSIP-26)`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: RukkaKey.context } });
   add({ id: 'C11.26b', group: 'C11', claim: `${NAMES.cashier} publishes its A2A endpoint (ENSIP-26)`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: RukkaKey.endpoint('a2a') } });
   const reg = Object.keys((manifest.names[NAMES.cashier] as { records?: { text?: Record<string, string> } })?.records?.text ?? {}).find((k) => k.startsWith('agent-registration['));
-  if (need(reg, 'C11: no ENSIP-25 agent-registration record on the cashier')) {
-    add({ id: 'C11.25', group: 'C11', claim: `${NAMES.cashier} links its ERC-8004 entry (ENSIP-25, registry ${ERC8004_REGISTRY})`, kind: 'record', name: NAMES.cashier, record: { type: 'text', key: reg }, expect: { equals: '1' } });
-  }
-
-  const census = await outsideCensus();
-  if (census.written > 0) {
+  const agentId = reg?.match(/\]\[(\d+)\]$/)?.[1];
+  if (need(agentId, 'C11: no ENSIP-25 agent-registration record on the cashier')) {
     add({
-      id: 'C12', group: 'C12', claim: `Our agents wrote ${census.written} cheques to outside names; ${census.cashed} were cashed by ${census.names} distinct names`,
-      kind: 'outside-cheques', root: NAMES.root, ownNames: [NAMES.payee], drawers: census.drawers,
-      expect: { minWritten: census.written, minCashed: census.cashed, minNames: census.names },
+      id: 'C11.25', group: 'C11', claim: `${NAMES.cashier} and ERC-8004 entry #${agentId} name each other (ENSIP-25, registry ${ERC8004_REGISTRY})`,
+      kind: 'ensip25', name: NAMES.cashier, registry: ERC8004_REGISTRY, agentId, expect: { owner: manifest.accounts.CASHIER },
     });
-  } else skipped.push('C12: no agent cheque to an outside name yet');
+  }
 
   writeJson(`${PROOFS}/claims.json`, { chainId: 11155111, rukka: RUKKA, generatedAt: new Date().toISOString(), groups: GROUPS, claims });
   console.log(`proofs/claims.json: ${claims.length} checks`);
   if (skipped.length) console.log(`left out (no proof yet):\n  ${skipped.join('\n  ')}`);
-}
-
-async function outsideCensus() {
-  const drawers = Object.entries(manifest.names).filter(([, e]) => e.role === 'cashier' || e.role === 'scout').map(([n]) => n);
-  const drawerNodes = new Set(drawers.map((n) => namehash(n)));
-  const ours = (n: string) => n === NAMES.root || n.endsWith(`.${NAMES.root}`) || n === NAMES.payee;
-  const outside = (await rukka.listCheques()).filter((c) => drawerNodes.has(c.drawerNode) && !ours(c.payeeName));
-  const cashed = outside.filter((c) => c.status === 'Cashed');
-  return { drawers, written: outside.length, cashed: cashed.length, names: new Set(cashed.map((c) => c.payeeName)).size };
 }
 
 await main();
