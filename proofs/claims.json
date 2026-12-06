@@ -1,7 +1,7 @@
 {
   "chainId": 11155111,
   "rukka": "0x2e2ebe021511772274ed9dabc8b9add5e110ccbe",
-  "generatedAt": "2026-12-06T06:30:48.538Z",
+  "generatedAt": "2026-12-06T14:15:41.345Z",
   "groups": {
     "C0": "The contract is verified with an exact match, its verified source is the source in this repo, and its code has not changed",
     "C1": "No function takes a payee address",
