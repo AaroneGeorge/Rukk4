@@ -1,7 +1,5 @@
 import { decodeAbiParameters, encodeAbiParameters, keccak256, size, type Address, type Hex } from 'viem';
 
-export const POLICY_KEY = 'rukka.policy';
-
 export type Policy = { token: Address; maxPerCheque: bigint; maxPerDay: bigint; minStopWindow: number };
 
 const policyParams = [

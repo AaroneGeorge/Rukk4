@@ -63,7 +63,7 @@ export function createRukka({ address, publicClient, walletClient }: { address: 
     return { id, ...c, payableFrom: BigInt(c.payableFrom), staleAfter: BigInt(c.staleAfter), status: ChequeStatus[c.status] ?? 'None', payeeName };
   }
 
-  async function send(functionName: string, args: readonly unknown[], gas?: bigint): Promise<TxResult> {
+  async function send(functionName: string, args: readonly unknown[]): Promise<TxResult> {
     if (!walletClient) throw new Error('createRukka: walletClient required for writes');
     try {
       const { request } = await publicClient.simulateContract({
@@ -73,17 +73,11 @@ export function createRukka({ address, publicClient, walletClient }: { address: 
         functionName: functionName as never,
         args: args as never,
       });
-      const hash = await walletClient.writeContract({ ...(request as object), gas } as never);
+      const hash = await walletClient.writeContract(request as never);
       return { ok: true, hash };
     } catch (cause) {
       return { ok: false, error: decodeRukkaError(cause), cause };
     }
-  }
-
-  /** Sends without simulating, with a fixed gas limit, so a refused call is mined as a reverted transaction. */
-  async function sendUnchecked(functionName: string, args: readonly unknown[], gas = 400_000n): Promise<Hex> {
-    if (!walletClient) throw new Error('createRukka: walletClient required for writes');
-    return walletClient.writeContract({ address, abi: rukkaAbi, functionName: functionName as never, args: args as never, gas } as never);
   }
 
   return {
@@ -133,7 +127,6 @@ export function createRukka({ address, publicClient, walletClient }: { address: 
     fund: (drawer: string, token: Address, amount: bigint) => send('fund', [dnsEncode(drawer), token, amount]),
     defund: (drawer: string, token: Address, amount: bigint) => send('defund', [dnsEncode(drawer), token, amount]),
     stockTill: (token: Address, amount: bigint) => send('stockTill', [token, amount]),
-    sendUnchecked,
 
     /** Cheque id from a write receipt's ChequeWritten log. */
     async chequeIdFromTx(hash: Hex): Promise<bigint | null> {
