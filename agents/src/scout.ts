@@ -68,13 +68,18 @@ export function questionFor(card: Partial<AgentCard> | undefined, scout: string)
   return `Hello from ${scout}. In two sentences: what can you do, with one concrete example answer?`;
 }
 
-async function callA2a(endpoint: string, scout: string): Promise<Call> {
+/** The agent's card, and the JSON-RPC address to send to: the card's url, else the published endpoint. */
+export async function a2aTarget(endpoint: string): Promise<{ card?: Partial<AgentCard>; url: string }> {
   let card: Partial<AgentCard> | undefined;
   try {
     const r = await politeFetch(cardUrl(endpoint));
     if (r.status < 400) card = JSON.parse(r.body);
   } catch {}
-  const url = card?.url && isPublicUrl(card.url) ? card.url : endpoint;
+  return { card, url: card?.url && isPublicUrl(card.url) ? card.url : endpoint };
+}
+
+async function callA2a(endpoint: string, scout: string): Promise<Call> {
+  const { card, url } = await a2aTarget(endpoint);
   const request = questionFor(card, scout);
   try {
     const r = await sendMessage(url, [{ kind: 'text', text: request }]);
