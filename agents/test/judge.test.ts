@@ -30,3 +30,18 @@ describe('judge without a key', () => {
     expect(await judge('question', '')).toEqual(heuristic(''));
   });
 });
+
+describe('clearFailure', () => {
+  test('empty and error replies are clear failures', async () => {
+    const { clearFailure } = await import('../src/judge.ts');
+    expect(clearFailure('  ')).toBe('empty reply');
+    expect(clearFailure('error: Method not found')).toBe('error reply');
+    expect(clearFailure('{"jsonrpc":"2.0","error":{"code":-32601}}')).toBe('error reply');
+  });
+
+  test('a short or weak answer is not a clear failure', async () => {
+    const { clearFailure } = await import('../src/judge.ts');
+    expect(clearFailure('ETH: 3400')).toBeUndefined();
+    expect(clearFailure('{"price":3400,"error":null}')).toBeUndefined();
+  });
+});

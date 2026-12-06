@@ -5,7 +5,7 @@ import { politeFetch, replyText, sendMessage, sseData, type AgentCard } from './
 import { loadCensus, type Candidate } from './census.ts';
 import type { Wallet } from './chain.ts';
 import { config, fleet, names, USDC } from './config.ts';
-import { judge, type Verdict } from './judge.ts';
+import { clearFailure, judge, type Verdict } from './judge.ts';
 import { log } from './log.ts';
 import { sendMail } from './mail.ts';
 import { scheduleBoard, setText } from './records.ts';
@@ -220,21 +220,23 @@ export class Scout {
       return reason;
     }
     const verdict = await judge(call.request, call.response);
+    const failure = clearFailure(call.response);
     let stopped: Verdict | undefined;
-    if (!verdict.real) {
+    if (failure) {
       try {
         await stopCheque(this.w, id);
-        stopped = verdict;
+        stopped = { real: false, why: failure, by: 'heuristic' };
       } catch (e) {
         log({ agent: this.name, event: 'stop-failed', chequeId: id.toString(), refused: revertName(e) });
       }
     }
     const notice = await this.notify(c, call.a2aUrl, id, at, payableFrom, staleAfter, stopped);
-    const result = stopped ? `stopped: ${verdict.why}` : `paid: ${verdict.why}`;
+    const judged = `${verdict.real ? 'yes' : 'no'} (${verdict.by}): ${verdict.why}`;
+    const result = stopped ? `stopped: ${stopped.why}; judged ${judged}` : `paid: judged ${judged}`;
     this.mark(c.name, { scout: this.name, at, result, chequeId: id.toString() });
     log({
       agent: this.name, event: stopped ? 'stopped' : 'paid', ...(stopped ? {} : { payee: c.name }),
-      call: `${call.kind} answered; judged by ${verdict.by}`, chequeId: id.toString(), tx, notice: notice.a2a, email: notice.email,
+      call: `${call.kind} answered`, judge: judged, chequeId: id.toString(), tx, notice: notice.a2a, email: notice.email,
     });
     setText(this.w, this.name, 'rukka.status', JSON.stringify({ last: id.toString(), result: stopped ? 'stopped' : 'paid', at }))
       .catch((e) => console.error('status update failed', revertName(e)));

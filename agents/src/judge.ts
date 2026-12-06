@@ -13,11 +13,19 @@ const SYSTEM =
   'A real answer addresses the request with content. Errors, refusals, empty replies, echoes of the request, placeholders and ' +
   'generic "not implemented" text are not real answers. Reply with real (true or false) and one short line why.';
 
+/** A reply that is plainly not an answer: empty, or an error. Only these get a written cheque stopped. */
+export function clearFailure(response: string): string | undefined {
+  const t = response.trim();
+  if (!t) return 'empty reply';
+  if (/^error\b|"error"\s*:\s*[{"]/i.test(t)) return 'error reply';
+  return undefined;
+}
+
 /** Fallback without a model key: non-empty, not an error, more than 40 characters. */
 export function heuristic(response: string): Verdict {
   const t = response.trim();
-  if (!t) return { real: false, why: 'empty reply', by: 'heuristic' };
-  if (/^error\b|"error"\s*:/i.test(t)) return { real: false, why: 'error reply', by: 'heuristic' };
+  const failure = clearFailure(t);
+  if (failure) return { real: false, why: failure, by: 'heuristic' };
   if (t.length <= 40) return { real: false, why: 'reply is 40 characters or less', by: 'heuristic' };
   return { real: true, why: 'non-empty, non-error reply over 40 characters', by: 'heuristic' };
 }

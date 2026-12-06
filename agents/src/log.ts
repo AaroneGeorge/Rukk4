@@ -5,6 +5,7 @@ export type LogLine = {
   event: string;
   payee?: string;
   call?: string;
+  judge?: string;
   chequeId?: string;
   tx?: string;
   notice?: string;
