@@ -3,6 +3,8 @@ import { cashCall, type Cheque } from '@sdk/index';
 import { useCheques, usePrefIndex, useRukka, useTokenSymbol } from '../chain/hooks';
 import { ChequeLedger } from '../components/ChequeLedger';
 import { ContractRead } from '../components/ContractRead';
+import { CashCard } from '../components/CashCard';
+import { WithWallet } from '../chain/wallet';
 import { checkName, NameVerdict } from '../components/NameField';
 import { CopyButton, ErrorNote, Loading } from '../components/ui';
 import { money } from '../lib/format';
@@ -33,6 +35,14 @@ function HowToCash({ c }: { c: Cheque }) {
 }
 
 export function NamePage() {
+  return (
+    <WithWallet>
+      <NamePageBody />
+    </WithWallet>
+  );
+}
+
+function NamePageBody() {
   const { name: raw = '' } = useParams();
   const typed = decodeURIComponent(raw);
   const check = checkName(typed);
@@ -53,16 +63,19 @@ export function NamePage() {
 
   const name = check.name;
   const mine = cheques.data?.filter((c) => c.payeeName === name) ?? [];
-  const open = mine.filter((c) => c.status === 'Open' && c.staleAfter > BigInt(Math.floor(Date.now() / 1000)));
+  const now = BigInt(Math.floor(Date.now() / 1000));
+  const open = mine.filter((c) => c.status === 'Open' && c.staleAfter > now);
+  const waiting = open.filter((c) => c.payableFrom <= now);
 
   return (
     <>
       <p className="kicker">A name</p>
       <h1 style={{ fontFamily: 'var(--hand)', fontSize: 'clamp(38px, 7vw, 56px)' }}>{name}</h1>
       <p className="lede">
-        Cheques made out to this name, and what the chequebook reads for it. Only an account the name lists with signed consent (ENSIP-28) can cash;
-        the money goes to the name’s address record on the day.
+        Cheques made out to this name, and what the chequebook reads for it. Only an account the name lists with signed consent can cash; the money
+        goes to the name’s address on the day.
       </p>
+      {rukka.data && waiting.length > 0 && <CashCard name={name} waiting={[...waiting].reverse()} />}
       {rukka.isError && <ErrorNote title="The chequebook could not be found." error={rukka.error} />}
       <div className="grid-2 section" style={{ marginTop: 24 }}>
         <div>

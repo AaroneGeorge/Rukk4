@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
-import { ROOT_NAME } from '../config';
+import { useQuery } from '@tanstack/react-query';
+import { dnsEncode } from '@sdk/index';
+import { DESK_URL, ROOT_NAME } from '../config';
 import { useRukka } from '../chain/hooks';
-import { Addr } from '../components/ui';
+import { Addr, CopyButton } from '../components/ui';
 import { CLAIM_GROUPS, EXHIBITS } from '../repoData';
 
 const EXHIBIT_WORDS: Record<string, string> = {
@@ -22,8 +24,41 @@ const LIMITS = [
   'ERC-20 only. Native-coin entries in a payment-preference record are skipped.',
   'All accepted test tokens count as one asset, the test dollar, when the contract reads a payment preference. ENSIP-31 leaves “same asset” to the sender; this is our choice.',
   'The desk is a demo tap: one small cheque per name per day, bounded by the cashier’s on-chain caps whatever the server does.',
+  'MetaMask currently warns that this site may be unsafe when you connect. It is a reputation check on new web addresses: it flags our mirror the same way, and it does not flag example.com. Everything here is on Sepolia with test tokens; read each request before you sign.',
   'Sepolia only. Test dollars only.',
 ];
+
+type Totals = { scouts?: { called?: number; paid?: number; stopped?: number; noAnswer?: number }; desk?: { written?: number } };
+
+function AgentsHealth() {
+  const q = useQuery({
+    queryKey: ['totals'],
+    queryFn: async (): Promise<Totals> => {
+      const r = await fetch(`${DESK_URL}/totals`, { signal: AbortSignal.timeout(8_000) });
+      if (!r.ok) throw new Error(`answered ${r.status}`);
+      return (await r.json()) as Totals;
+    },
+    retry: 0,
+    refetchInterval: 60_000,
+  });
+  const s = q.data?.scouts;
+  return (
+    <p className="health">
+      <span className={`st ${q.isError ? 'stopped' : q.data ? 'paid' : 'open'}`}>{q.isError ? 'not answering' : q.data ? 'up' : 'checking'}</span>{' '}
+      Agents host <span className="num">{new URL(DESK_URL).host}</span>
+      {s && (
+        <span className="muted">
+          {' '}
+          · scouts called {s.called ?? 0} agents, paid {s.paid ?? 0}, stopped {s.stopped ?? 0} · desk cheques today {q.data?.desk?.written ?? 0}
+        </span>
+      )}
+      {q.isError && <span className="muted"> · {(q.error as Error).message}</span>}
+    </p>
+  );
+}
+
+const SAMPLE_NAME = `cashier.${ROOT_NAME}`;
+const SAMPLE_DNS = dnsEncode(SAMPLE_NAME);
 
 export function Judges() {
   const rukka = useRukka();
@@ -31,6 +66,7 @@ export function Judges() {
     <>
       <p className="kicker">For judges</p>
       <h1>Five minutes with Rukka</h1>
+      <AgentsHealth />
       <ol className="steps">
         <li>
           <strong>Refusals, live.</strong> Open <Link to="/attacks">the refusal wall</Link> and press “Re-run in my browser”. Every on-chain attack is
@@ -52,7 +88,10 @@ export function Judges() {
         <li>
           <strong>Read it yourself.</strong> On Etherscan, call <code>inspect</code> on the chequebook{' '}
           {rukka.data ? <Addr a={rukka.data.address} /> : null} with a DNS-encoded name: the same read the contract makes when it pays. The
-          chequebook’s address is published as the <code>rukka.chequebook</code> record on <span className="num">{ROOT_NAME}</span>.
+          chequebook’s address is published as the <code>rukka.chequebook</code> record on <span className="num">{ROOT_NAME}</span>. For{' '}
+          <span className="num">{SAMPLE_NAME}</span> paste:
+          <pre className="cmd">{SAMPLE_DNS}</pre>
+          <CopyButton text={SAMPLE_DNS} label="Copy the encoded name" />
         </li>
       </ol>
 

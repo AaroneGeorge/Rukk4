@@ -173,21 +173,6 @@ function WriteBody() {
         cashed.
       </p>
 
-      <section aria-label="Preview of the cheque" style={{ marginTop: 22 }}>
-        <Cheque
-          face={{
-            payeeName: name ?? '',
-            amount,
-            symbol: token?.symbol ?? 'USDC',
-            decimals,
-            payableFrom,
-            staleAfter,
-            memoHash,
-            drawer: wallet.address ? short(wallet.address) : 'you',
-            chequebook: rukka.data?.address,
-          }}
-        />
-      </section>
 
       {rukka.isError && <ErrorNote title="The chequebook could not be found, so nothing can be written yet." error={rukka.error} />}
 
@@ -323,6 +308,22 @@ function WriteBody() {
         </div>
       </form>
 
+      <section className="section" aria-label="Preview of the cheque">
+        <p className="kicker">The cheque you are writing</p>
+        <Cheque
+          face={{
+            payeeName: name ?? '',
+            amount,
+            symbol: token?.symbol ?? 'USDC',
+            decimals,
+            payableFrom,
+            staleAfter,
+            memoHash,
+            drawer: wallet.address ? short(wallet.address) : 'you',
+            chequebook: rukka.data?.address,
+          }}
+        />
+      </section>
     </>
   );
 }

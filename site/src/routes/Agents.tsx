@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { zeroAddress, zeroHash, type Address } from 'viem';
+import { parseAbi, zeroAddress, zeroHash, type Address } from 'viem';
 import {
   agentRegistrationKey,
+  ERC8004_REGISTRY,
   decodePolicy,
   keyResource,
   permissionedResolverAbi,
@@ -49,6 +50,34 @@ function useGrants(resolver: Address | undefined, key: Address | undefined) {
   });
 }
 
+const registryAbi = parseAbi(['function tokenURI(uint256 agentId) view returns (string)']);
+
+type RegistrationFile = { name?: string; services?: { name?: string; endpoint?: string }[]; endpoints?: { name?: string; endpoint?: string }[] };
+
+async function readRegistration(agentId: string): Promise<RegistrationFile> {
+  const uri = await publicClient.readContract({ address: ERC8004_REGISTRY, abi: registryAbi, functionName: 'tokenURI', args: [BigInt(agentId)] });
+  const b64 = uri.match(/^data:application\/json;base64,(.*)$/)?.[1];
+  if (b64) return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)))) as RegistrationFile;
+  if (uri.startsWith('data:application/json,')) return JSON.parse(decodeURIComponent(uri.slice('data:application/json,'.length))) as RegistrationFile;
+  throw new Error('the entry is not stored on-chain');
+}
+
+/** ENSIP-25 read both ways: the name's agent-registration record points at the entry, and the entry's file names the ENS name back. */
+function useRegistryLink(agent: AgentEntry) {
+  return useQuery({
+    queryKey: ['registry-link', agent.name, agent.agentId],
+    enabled: !!agent.agentId,
+    queryFn: async () => {
+      const [record, file] = await Promise.all([readText(publicClient, agent.name, agentRegistrationKey(agent.agentId!)), readRegistration(agent.agentId!)]);
+      const entryNames = [...(file.services ?? []), ...(file.endpoints ?? [])]
+        .filter((x) => x.name?.toUpperCase() === 'ENS' && typeof x.endpoint === 'string')
+        .map((x) => x.endpoint!);
+      return { nameToEntry: !!record && record !== '0', entryToName: entryNames.includes(agent.name), entryNames };
+    },
+    retry: 1,
+  });
+}
+
 function AgentCard({ agent }: { agent: AgentEntry }) {
   const view = useInspect(agent.name);
   const policy = usePolicy(agent.name);
@@ -57,11 +86,7 @@ function AgentCard({ agent }: { agent: AgentEntry }) {
   const tills = useTills().data;
   const key = agent.key ?? view.data?.accounts[0];
   const grants = useGrants(agent.resolver ?? view.data?.resolver, key);
-  const registration = useQuery({
-    queryKey: ['registration', agent.name, agent.agentId],
-    enabled: !!agent.agentId,
-    queryFn: () => readText(publicClient, agent.name, agentRegistrationKey(agent.agentId!)),
-  });
+  const link = useRegistryLink(agent);
 
   const t = texts.data ?? {};
   const context = t[RukkaKey.context];
@@ -131,8 +156,17 @@ function AgentCard({ agent }: { agent: AgentEntry }) {
           </dd>
           <dt>Standards</dt>
           <dd>
-            <Check ok={agent.agentId ? (registration.data === undefined ? null : !!registration.data) : false} label="ENSIP-25">
-              {agent.agentId ? `ERC-8004 entry ${agent.agentId}` : 'no registry entry listed'}
+            <Check ok={!agent.agentId ? false : link.data ? link.data.nameToEntry && link.data.entryToName : link.isError ? false : null} label="ENSIP-25">
+              {!agent.agentId && 'no registry entry listed'}
+              {agent.agentId && !link.data && `ERC-8004 entry ${agent.agentId}`}
+              {link.data && (
+                <>
+                  {link.data.nameToEntry ? `name → entry ${agent.agentId}` : `name does not point to entry ${agent.agentId}`}
+                  {' · '}
+                  {link.data.entryToName ? `entry → ${agent.name}` : `entry names ${link.data.entryNames.join(', ') || 'no ENS name'}`}
+                  {link.data.nameToEntry && link.data.entryToName ? ' (both ways)' : ' (one way only)'}
+                </>
+              )}
             </Check>
             <Check ok={!!t[RukkaKey.context] && !!(t[RukkaKey.endpoint('a2a')] || t[RukkaKey.endpoint('mcp')])} label="ENSIP-26">
               context and endpoint records

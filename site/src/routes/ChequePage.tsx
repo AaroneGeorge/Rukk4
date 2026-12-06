@@ -1,7 +1,6 @@
 import { useParams, Link } from 'react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { decodeFunctionData, zeroAddress, zeroHash, type Address, type Hex } from 'viem';
-import { useWriteContract } from 'wagmi';
+import { useQuery } from '@tanstack/react-query';
+import { decodeFunctionData, zeroHash, type Hex } from 'viem';
 import { dnsDecode, NO_PREFERENCE, rukkaAbi, type Cheque as ChequeData } from '@sdk/index';
 import { publicClient } from '../chain/clients';
 import { WithWallet } from '../chain/wallet';
@@ -11,23 +10,12 @@ import { Stamp } from '../components/Stamp';
 import { Addr, CopyButton, ErrorNote, Loading, Tx } from '../components/ui';
 import { useWallet, WalletButton } from '../components/Wallet';
 import { dayTime, money, short, shownStatus } from '../lib/format';
-import { plainReason } from '../lib/reasons';
+import { quoteSentence } from '../lib/reasons';
+import { useChequeAction } from '../lib/chequeAction';
 import { useTxRunner } from '../lib/tx';
 import { drawerLabel } from '../lib/drawer';
 import { CAST_INDEX_NOTE, castCashCommand } from '../lib/cast';
 
-function quoteSentence(refusal: string, c: ChequeData, account: Address | undefined): string {
-  const args: Record<string, readonly unknown[]> = {
-    NotAListedAccount: [account ?? zeroAddress],
-    ConsentMissing: [account ?? zeroAddress],
-    ConsentInvalid: [account ?? zeroAddress],
-    NotYetPayable: [c.payableFrom],
-    ChequeStale: [c.staleAfter],
-    NoSuchCheque: [c.id],
-  };
-  if (refusal === 'ConsentExpired') return 'Your account’s signed consent on this name has expired.';
-  return plainReason({ name: refusal, args: args[refusal] ?? [], selector: '0x', data: '0x' });
-}
 
 function WriteInput({ hash }: { hash: Hex }) {
   const q = useQuery({
@@ -88,33 +76,15 @@ function WriteInput({ hash }: { hash: Hex }) {
 }
 
 function Actions({ c }: { c: ChequeData }) {
-  const rukka = useRukka().data!;
   const wallet = useWallet();
-  const queryClient = useQueryClient();
   const quote = useQuote(c.id, wallet.address);
   const tx = useTxRunner();
-  const { writeContractAsync } = useWriteContract();
   const symbol = useTender().data?.find((t) => t.address.toLowerCase() === quote.data?.tokenOut.toLowerCase())?.symbol ?? 'token';
 
   const isDrawer = !!wallet.address && [c.writer, c.funder].some((a) => a.toLowerCase() === wallet.address!.toLowerCase());
   const now = BigInt(Math.floor(Date.now() / 1000));
-  const after = () => queryClient.invalidateQueries({ predicate: (q) => ['cheque', 'cheques', 'quote', 'chequeTxs'].includes(String(q.queryKey[0])) });
 
-  const send = (label: string, functionName: 'cash' | 'stop' | 'reclaim', args: readonly [bigint] | readonly [bigint, bigint]) =>
-    tx.run(
-      label,
-      async () => {
-        const { request } = await publicClient.simulateContract({
-          account: wallet.address!,
-          address: rukka.address,
-          abi: rukkaAbi,
-          functionName,
-          args: args as never,
-        });
-        return writeContractAsync(request as never);
-      },
-      after,
-    );
+  const send = useChequeAction(tx);
 
   if (c.status !== 'Open') return null;
 

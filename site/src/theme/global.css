@@ -850,3 +850,104 @@ pre.cmd {
   color: var(--red);
   font-weight: 500;
 }
+
+.verdict {
+  border: 1.5px solid var(--ink);
+  padding: 10px 14px 4px;
+  margin-bottom: 16px;
+  background: var(--paper);
+}
+
+.verdict.yes {
+  border-color: var(--green);
+}
+
+.verdict.no {
+  border-color: var(--red);
+}
+
+.verdict-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.verdict-head strong {
+  font-family: var(--serif-display);
+  font-size: 26px;
+  letter-spacing: 0.08em;
+}
+
+.verdict.yes strong {
+  color: var(--green);
+}
+
+.verdict.no strong {
+  color: var(--red);
+}
+
+.verdict p {
+  margin: 4px 0 8px;
+}
+
+.readout-title {
+  font-size: 17px;
+}
+
+details.fine {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+details.fine summary {
+  cursor: pointer;
+  font-variant: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+details.fine p {
+  margin-top: 6px;
+}
+
+.cash-card {
+  border: 2px solid var(--green);
+  margin: 18px 0 8px;
+}
+
+.cash-card h2 {
+  font-size: 22px;
+}
+
+.cash-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+
+.cash-row {
+  border-top: 1px solid var(--rule);
+  padding: 10px 0 4px;
+}
+
+.cash-row-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cash-row-head .btn {
+  margin-left: auto;
+}
+
+.st-line {
+  color: var(--red);
+}
+
+.health {
+  font-size: 15px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 0;
+}

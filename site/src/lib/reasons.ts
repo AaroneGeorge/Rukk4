@@ -1,4 +1,5 @@
-import type { DecodedError } from '@sdk/index';
+import { zeroAddress, type Address } from 'viem';
+import type { Cheque, DecodedError } from '@sdk/index';
 import { day, dayTime, money, short } from './format';
 
 const s = (v: unknown) => String(v);
@@ -57,4 +58,18 @@ export function consentSentence(status: string, expiresAt: bigint): string {
   if (status === 'VALID') return `Signed consent, good until ${day(expiresAt)}.`;
   if (status === 'EXPIRED') return `Signed consent expired on ${day(expiresAt)}.`;
   return consentWords[status] ?? status;
+}
+
+/** Plain words for a `quoteCash` refusal, which carries only the error selector. */
+export function quoteSentence(refusal: string, c: Cheque, account: Address | undefined): string {
+  const args: Record<string, readonly unknown[]> = {
+    NotAListedAccount: [account ?? zeroAddress],
+    ConsentMissing: [account ?? zeroAddress],
+    ConsentInvalid: [account ?? zeroAddress],
+    NotYetPayable: [c.payableFrom],
+    ChequeStale: [c.staleAfter],
+    NoSuchCheque: [c.id],
+  };
+  if (refusal === 'ConsentExpired') return 'Your account’s signed consent on this name has expired.';
+  return plainReason({ name: refusal, args: args[refusal] ?? [], selector: '0x', data: '0x' });
 }

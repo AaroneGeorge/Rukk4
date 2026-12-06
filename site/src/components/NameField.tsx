@@ -26,8 +26,8 @@ export function NameVerdict({ check, onUse }: { check: NameCheck; onUse?: (name:
     return (
       <div className="note bad" role="alert">
         <p>
-          Refused: <span className="num">{check.typed}</span> is not written the normalised way (ENSIP-15). The contract cannot normalise names, so
-          the site refuses lookalikes here. The normalised spelling is <strong className="num">{check.normalized}</strong>.
+          Refused: <span className="num">{check.typed}</span> is not in its normalised form, so it could be a lookalike. The contract cannot
+          normalise names, so the site refuses them here. The normalised spelling is <strong className="num">{check.normalized}</strong>.
         </p>
         {onUse && (
           <button type="button" className="btn ghost" onClick={() => onUse(check.normalized)}>
