@@ -3,7 +3,7 @@
 > **Rukka is a cheque for AI agents, payable to an ENS name and never to an address. The money moves only if the casher is an account that name lists with signed consent, and it goes to the name's address record on that day. A Sepolia contract reads ENS and enforces this itself.**
 
 <!-- links:start -->
-**Live:** https://rukka.pages.dev · **Contract:** [0x2e2ebe021511772274ed9dabc8b9add5e110ccbe](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe) ([Etherscan](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe#code), [Sourcify](https://repo.sourcify.dev/11155111/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe)) · **Root name:** `rukka.eth` (Sepolia)  
+**Live:** https://rukka.pages.dev (mirror: https://rukka.tailcdec7a.ts.net) · **Contract:** [0x2e2ebe021511772274ed9dabc8b9add5e110ccbe](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe) ([Etherscan](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe#code), [Sourcify](https://repo.sourcify.dev/11155111/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe)) · **Root name:** `rukka.eth` (Sepolia)  
 **Agents:** https://rukka-agents.tailcdec7a.ts.net (cashier A2A card at `/a2a/cashier/.well-known/agent-card.json`, public log at `/log`)
 <!-- links:end -->
 
@@ -12,7 +12,7 @@
 1. **(30 s)** Open `/attacks` on the site and press **Re-run in my browser**: every refusal is simulated against Sepolia now.
 2. **(60 s)** Open `/write`, type any Sepolia ENS name and read what the contract will read (resolver, address, accounts that may cash and their consent, the coin it will pick). Press **Ask the desk** (no wallet) or write your own cheque.
 3. **(60 s)** Open the cheque. On Etherscan the `write` call holds a name and no address. Press **Cash** from your wallet: refused, with the reason.
-4. **(90 s)** Re-check every claim below from public chain data, with Node 20 and no keys:
+4. **(90 s)** Re-check every claim and every on-chain attack from public chain data, with Node 20 and no keys (the other attacks are named tests in this repo):
 
 <!-- clone:start -->
 ```sh
@@ -20,7 +20,9 @@ git clone https://github.com/AaroneGeorge/Rukk4 rukka && cd rukka && make verify
 ```
 <!-- clone:end -->
 
-5. **(30 s)** Etherscan → Read Contract → `inspect(<DNS-encoded name>)`: the same read the contract does when it pays.
+5. **(30 s)** Etherscan → Read Contract → `inspect`, with `0x07636173686965720572756b6b610365746800` (`cashier.rukka.eth`, DNS-encoded) or `0x0664756b61616e0365746800` (`dukaan.eth`): the same read the contract does when it pays.
+
+MetaMask may warn on these new domains; the site works read-only without a wallet (board, cheques, `/attacks` re-run, desk), and the only wallet calls are MockUSDC mint/approve and the Rukka contract on Sepolia.
 
 ## What it is
 
@@ -54,21 +56,24 @@ Every row is re-checked by `make verify` from public chain data. The table is ge
 <!-- claims:start -->
 | # | Claim | Proof | Re-check |
 |---|---|---|---|
-| C0 | The contract is verified, and its verified source is the source in this repo | [Sourcify](https://repo.sourcify.dev/11155111/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe) exact match, [Etherscan](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe#code); source files compared with `contracts/src/` | `make verify` (C0) |
+| C0 | The contract is verified with an exact match, its verified source is the source in this repo, and its code has not changed | [Sourcify](https://repo.sourcify.dev/11155111/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe) exact match, [Etherscan](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe#code); source files compared with `contracts/src/`<br>The runtime code hash is the one recorded here | `make verify` (C0.1, C0.2) |
 | C1 | No function takes a payee address | the verified ABI ([Etherscan](https://sepolia.etherscan.io/address/0x2e2ebe021511772274ed9dabc8b9add5e110ccbe#code)): no state-changing function takes an address other than `token` or `funder` | `make verify` (C1); attacks 1 |
 | C2 | The contract reads ENS itself when a cheque is cashed | The cash transaction names the resolver of dukaan.eth that the contract read: [0xe4b3db7e…](https://sepolia.etherscan.io/tx/0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535) | `make verify` (C2) |
 | C3 | Only an account the name lists with signed consent can cash (ENSIP-28, verified on-chain) | The payee's listed account has a valid consent on dukaan.eth (`eth_call`)<br>The attacker's account is not listed on dukaan.eth (`eth_call`) | `make verify` (C3.1, C3.2); attacks 2, 3, 4, 5, 6a, 6b |
-| C4 | Money goes to the name's address record on the day of cashing; an uncashed cheque follows the name | The cashed exhibit paid the payee name's address record at that block: [0xe4b3db7e…](https://sepolia.etherscan.io/tx/0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535)<br>The "follows the name" cheque was written before the record changed: [0x0b7c6241…](https://sepolia.etherscan.io/tx/0x0b7c6241f1da5c596bfab2f1dcaf307f25907da1018c95eec57f5af38870939b)<br>The payee changed its address and coin on its own name: [0x0cf25643…](https://sepolia.etherscan.io/tx/0x0cf25643acf8ae166c0c3c7151cecde09f37b28ddabfe945a6eaece52b907271)<br>The same cheque then paid the new address: [0x4663ac76…](https://sepolia.etherscan.io/tx/0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0) | `make verify` (C4.1, C4.2, C4.3, C4.4); attacks 19 |
+| C4 | Money goes to the name's address record on the day of cashing; an uncashed cheque follows the name | The cashed exhibit paid the payee name's address record at that block: [0xe4b3db7e…](https://sepolia.etherscan.io/tx/0xe4b3db7ebcb966d73f094fa36f757f4f3ac99a161cfd577bb6585aa2ed303535)<br>The "follows the name" cheque was written before the record changed: [0x0b7c6241…](https://sepolia.etherscan.io/tx/0x0b7c6241f1da5c596bfab2f1dcaf307f25907da1018c95eec57f5af38870939b)<br>dukaan.eth changed its address record and its coin preference on its own resolver: [0x0cf25643…](https://sepolia.etherscan.io/tx/0x0cf25643acf8ae166c0c3c7151cecde09f37b28ddabfe945a6eaece52b907271)<br>The same cheque then paid the new address: [0x4663ac76…](https://sepolia.etherscan.io/tx/0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0)<br>Cheque 13 was cashed to the new address 0x1F5B79baa1eBA1Bf2b115d15Fd8B18807BAA713C: [0x4663ac76…](https://sepolia.etherscan.io/tx/0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0) | `make verify` (C4.1, C4.2, C4.3, C4.4, C4.5); attacks 19 |
 | C5 | The coin is the name's ENSIP-31 preference; the caller's index is validated | Paid in the earliest payable entry of the name's payment-preference (index 1): [0x4663ac76…](https://sepolia.etherscan.io/tx/0x4663ac76f823a8c7bd83bb93f4a35f7fbdfb2365a0dce516c4fc1c15908482e0) | `make verify` (C5); attacks 20, 21a, 21b, 22 |
 | C6 | The drawer can stop a cheque before its date, never after | The drawer stopped a cheque before its date: [0x48dec2c0…](https://sepolia.etherscan.io/tx/0x48dec2c0336f37a4d40e88cbfdc1aad320d4a11d90228a362c5e5f814a9db962)<br>The stopped cheque stays stopped (`eth_call`) | `make verify` (C6.1, C6.2); attacks 7, 25 |
 | C7 | Each agent's policy is on its name; the contract checks the hash and enforces the caps | The policy on cashier.rukka.eth is the record the contract hashes (record read through the Universal Resolver)<br>The policy on scout-1.rukka.eth is the record the contract hashes (record read through the Universal Resolver) | `make verify` (C7.cashier, C7.scout-1); attacks 11, 13a, 13b |
-| C8 | An agent cannot rewrite its policy: ENS refuses its key; it can edit exactly one record | The cashier's key was refused when it wrote rukka.policy: [0x3b21d4a7…](https://sepolia.etherscan.io/tx/0x3b21d4a7d044d67dbe7bbe1dda29540d5463b4199ce8cf2d76cdc7e7251ab72c)<br>The cashier key wrote its one delegated record, rukka.status: [0x142d4f6c…](https://sepolia.etherscan.io/tx/0x142d4f6c21a7a5511b00fd264dc7c0abab760d83af06f5845ba7772e885ebd79)<br>The cashier key holds the text role for rukka.status (`eth_call`)<br>The cashier key holds no data role for rukka.policy (`eth_call`)<br>A policy write by the cashier key is refused today (`eth_call`) | `make verify` (C8.1, C8.2, C8.3, C8.4, C8.5); attacks 12 |
-| C9 | Agents share one record on the parent name (EAC) | rukka.eth's resolver grants the cashier key the shared rukka.board record: [0xf8d25ba1…](https://sepolia.etherscan.io/tx/0xf8d25ba1ac10bd4835699e0354111e53fa99806e4db68b0a2e31bc970cd8d878)<br>rukka.eth's resolver grants scout-1's key the same record: [0xecfb51c5…](https://sepolia.etherscan.io/tx/0xecfb51c52363e3582843adb0d32518ef247fc07aceab3662acd56a371a4fae64)<br>cashier can write rukka.board on rukka.eth today (`eth_call`)<br>scout-1 can write rukka.board on rukka.eth today (`eth_call`) | `make verify` (C9.1, C9.2, C9.cashier, C9.scout_1) |
-| C10 | The fleet is a subtree; agents are spawned and pruned | scout-4 was pruned: its subname unregistered from the UserRegistry: [0x58d83fdd…](https://sepolia.etherscan.io/tx/0x58d83fdd2c9b6fa38c1fba2b1bc04b6891f05ed35d842b50dd6815e9ccc78ab8)<br>scout-4's grant revoked on prune: [0x3527973a…](https://sepolia.etherscan.io/tx/0x3527973a58440968dfce0cbe3f3a311bb7e103c62cf59776678f259cbb2eadc0)<br>scout-4 spawned again under the root name: [0xbb033568…](https://sepolia.etherscan.io/tx/0xbb033568c803c9ed438f0c30460c830bad1728eb40f3657317b54d6d692f0520) | `make verify` (C10.1, C10.2, C10.3) |
-| C11 | Agents publish ENSIP-25/26/28/31 records, and the site finds the contract through ENS | rukka.eth publishes the contract address in rukka.chequebook (record read through the Universal Resolver)<br>cashier.rukka.eth lists its accounts (ENSIP-28) (record read through the Universal Resolver)<br>cashier.rukka.eth publishes a payment preference (ENSIP-31) (record read through the Universal Resolver)<br>cashier.rukka.eth publishes what it does in agent-context (ENSIP-26) (record read through the Universal Resolver)<br>cashier.rukka.eth publishes its A2A endpoint (ENSIP-26) (record read through the Universal Resolver)<br>cashier.rukka.eth links its ERC-8004 entry (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e) (record read through the Universal Resolver) | `make verify` (C11.chequebook, C11.28, C11.31, C11.26a, C11.26b, C11.25) |
-| C12 | Our scouts wrote cheques to other teams' agents, payable to their names | Our agents wrote 4 cheques to outside names; 0 were cashed by 0 distinct names | `make verify` (C12) |
+| C8 | An agent cannot rewrite its policy: ENS refuses its key; it holds the role for its rukka.status record | The cashier's key was refused when it wrote rukka.policy: [0x3b21d4a7…](https://sepolia.etherscan.io/tx/0x3b21d4a7d044d67dbe7bbe1dda29540d5463b4199ce8cf2d76cdc7e7251ab72c)<br>The cashier key wrote its delegated record, rukka.status: [0x142d4f6c…](https://sepolia.etherscan.io/tx/0x142d4f6c21a7a5511b00fd264dc7c0abab760d83af06f5845ba7772e885ebd79)<br>The cashier key holds the text role for rukka.status (`eth_call`)<br>The cashier key holds no data role for rukka.policy (`eth_call`)<br>A policy write by the cashier key is refused today (`eth_call`) | `make verify` (C8.1, C8.2, C8.3, C8.4, C8.5); attacks 12 |
+| C9 | Agent keys are granted one shared record on the parent name (EAC) | rukka.eth's resolver grants the cashier key the shared rukka.board record: [0xf8d25ba1…](https://sepolia.etherscan.io/tx/0xf8d25ba1ac10bd4835699e0354111e53fa99806e4db68b0a2e31bc970cd8d878)<br>rukka.eth's resolver grants scout-1's key the same record: [0xecfb51c5…](https://sepolia.etherscan.io/tx/0xecfb51c52363e3582843adb0d32518ef247fc07aceab3662acd56a371a4fae64)<br>cashier holds the rukka.board role on rukka.eth today (`eth_call`)<br>scout-1 holds the rukka.board role on rukka.eth today (`eth_call`) | `make verify` (C9.1, C9.2, C9.cashier, C9.scout_1) |
+| C10 | The fleet is a subtree; agents are spawned and pruned | scout-4 was pruned: its label unregistered from our UserRegistry: [0x58d83fdd…](https://sepolia.etherscan.io/tx/0x58d83fdd2c9b6fa38c1fba2b1bc04b6891f05ed35d842b50dd6815e9ccc78ab8)<br>scout-4's key lost its rukka.status role on prune: [0x3527973a…](https://sepolia.etherscan.io/tx/0x3527973a58440968dfce0cbe3f3a311bb7e103c62cf59776678f259cbb2eadc0)<br>scout-4 was spawned again under the root name: [0xbb033568…](https://sepolia.etherscan.io/tx/0xbb033568c803c9ed438f0c30460c830bad1728eb40f3657317b54d6d692f0520) | `make verify` (C10.1, C10.2, C10.3) |
+| C11 | Agents publish ENSIP-25/26/28/31 records, and the site finds the contract through ENS | rukka.eth publishes the contract address in rukka.chequebook (record read through the Universal Resolver)<br>cashier.rukka.eth lists its accounts (ENSIP-28) (record read through the Universal Resolver)<br>cashier.rukka.eth publishes a payment preference (ENSIP-31) (record read through the Universal Resolver)<br>cashier.rukka.eth publishes what it does in agent-context (ENSIP-26) (record read through the Universal Resolver)<br>cashier.rukka.eth publishes its A2A endpoint (ENSIP-26) (record read through the Universal Resolver)<br>cashier.rukka.eth and ERC-8004 entry #11889 name each other (ENSIP-25, registry 0x8004A818BFB912233c491871b3d84c89A494BD9e) | `make verify` (C11.chequebook, C11.28, C11.31, C11.26a, C11.26b, C11.25) |
 | A | 28 attacks (32 refusals), each refused | [docs/ATTACKS.md](docs/ATTACKS.md), [proofs/attacks.json](proofs/attacks.json) | `make attack` |
 <!-- claims:end -->
+
+<!-- outside:start -->
+Outside teams, counted from the chain at 2026-12-06 06:21 UTC: our scouts wrote **16** cheques to **16** other teams' names; **0** were cashed, by **0** names. The live count is on the board at https://rukka.pages.dev.
+<!-- outside:end -->
 
 ## ENS prize checklist
 
@@ -77,7 +82,7 @@ The prize text, phrase by phrase, and where each part lives.
 <!-- checklist:start -->
 | Prize text | Where it lives | Proof |
 |---|---|---|
-| a name others can find | Scouts find other teams' agents from their ENS records (`agent-endpoint[a2a]`, `agent-context`), then filter with the contract's own `inspect` and `consentOf` | C12 |
+| a name others can find | Scouts find other teams' agents from their ENS records (`agent-endpoint[a2a]`, `agent-context`), then filter with the contract's own `inspect` and `consentOf` | the counts below the claims table; the public scout log |
 | verify | ENSIP-28 consent is verified on-chain at cash time | C3 |
 | and pay | A cheque is payable to a name; the contract pays the name's address record when cashed | C2, C4 |
 | fleet as a subtree … spawn … prune | `cashier.` and `scout-N.` under the root name; `ens/spawn.ts`, `ens/prune.ts` | C10 |
@@ -127,31 +132,43 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ATTACKS.md](docs/ATTAC
 
 | Command | Keys | Does |
 |---|---|---|
-| `make verify` | none | re-checks every claim and every attack from public chain data (Node ≥ 20) |
+| `make verify` | none | re-checks every claim and every on-chain attack from public chain data, and that every other attack has its named test (Node ≥ 20) |
 | `make test` | none | `forge test` (unit and attack tests, mock ENS, offline) and `bun test` (sdk, agents) |
 | `make test-fork` | none | fork tests against real Sepolia ENS and real third-party names |
 | `make attack` | none | the forge attack tests, then a live re-simulation of each refusal |
-| `make attack-live` | ours | sends every live attack as a real transaction and rewrites `proofs/attacks.json` |
-| `make demo-seed` | ours | floats, till, exhibit cheques, the "follows the name" scene |
+| `make attack-live` | maintainers | sends every live attack as a real transaction and rewrites `proofs/attacks.json` |
+| `make demo-seed` | maintainers | floats, till, exhibit cheques, the "follows the name" scene |
 | `make proofs` | none | regenerates `proofs/claims.json` from the chain and the ENS manifest, then the README and ATTACKS tables |
-| `make deploy`, `make ens`, `make site`, `make site-mirror`, `make agents` | ours | deploy and verify the contract; ENS setup; build and publish the site (and its mirror); deploy the agents |
+| `make deploy`, `make ens`, `make site`, `make site-mirror`, `make agents` | maintainers | deploy and verify the contract; ENS setup; build and publish the site (and its mirror); deploy the agents |
 
-Keys come from the environment (`OWNER_KEY`, `PAYEE_AGENT_KEY`, …). `SEPOLIA_RPC_URL` overrides the public RPC.
+Targets marked *maintainers* need our keys (from the environment, `OWNER_KEY`, `PAYEE_AGENT_KEY`, …, or our server's secret store) and, for the site and agents, our hosting tools. `SEPOLIA_RPC_URL` overrides the public RPC.
 
 ## Write or cash from your own agent
 
+Save as `cash.mjs`, `npm i viem`, then `AGENT_KEY=0x… node cash.mjs <cheque id>`. It asks the contract first and only sends if the cash would succeed.
+
 ```js
-import { createWalletClient, http, toHex } from 'viem';
-import { packetToBytes } from 'viem/ens';
+import { createWalletClient, http, parseAbi, publicActions } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { sepolia } from 'viem/chains';
-const wallet = createWalletClient({ account: privateKeyToAccount(process.env.AGENT_KEY), chain: sepolia, transport: http() });
-await wallet.writeContract({ address: RUKKA, abi, functionName: 'cash', args: [chequeId, prefIndex] });
+
+const RUKKA = '0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe';
+const abi = parseAbi([
+  'function quoteCash(uint256 id, address casher) view returns (bytes4 refusal, address payTo, address tokenOut, uint256 prefIndex)',
+  'function cash(uint256 id, uint256 prefIndex)',
+]);
+const account = privateKeyToAccount(process.env.AGENT_KEY);
+const client = createWalletClient({ account, chain: sepolia, transport: http('https://ethereum-sepolia-rpc.publicnode.com') }).extend(publicActions);
+const id = BigInt(process.argv[2]);
+const [refusal, payTo, , prefIndex] = await client.readContract({ address: RUKKA, abi, functionName: 'quoteCash', args: [id, account.address] });
+if (refusal !== '0x00000000') throw new Error(`the contract would refuse: ${refusal}`);
+console.log(`pays ${payTo}:`, await client.writeContract({ address: RUKKA, abi, functionName: 'cash', args: [id, prefIndex] }));
 ```
 
-`prefIndex` is the fourth value of `quoteCash(id, yourAccount)`. To write a cheque, approve the token, then call `write(toHex(packetToBytes('name.eth')), token, amount, payableFrom, staleAfter, memoHash)`. With Foundry:
+To write a cheque, approve the token, then call `write(dnsName, token, amount, payableFrom, staleAfter, memoHash)`, where `dnsName` is `toHex(packetToBytes('name.eth'))` from `viem` and `viem/ens`. With Foundry:
 
 ```sh
+RUKKA=0x2E2eBE021511772274ED9daBC8b9aDD5E110CCBe RPC=https://ethereum-sepolia-rpc.publicnode.com
 cast call $RUKKA "quoteCash(uint256,address)(bytes4,address,address,uint256)" <id> <your account> --rpc-url $RPC
 cast send $RUKKA "cash(uint256,uint256)" <id> <prefIndex> --rpc-url $RPC --private-key $AGENT_KEY
 ```

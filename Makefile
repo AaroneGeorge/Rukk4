@@ -28,15 +28,17 @@ attack: verify-deps
 	cd contracts && forge test --match-path 'test/attacks/*' -vv
 	cd verify && node verify.mjs --attacks
 
+proofs:
+	bun attacks/claims.ts
+	bun attacks/readme.ts
+
+# Maintainer-only targets below: they need our keys (environment or the server's secret store) and our hosting tools.
+
 attack-live:
 	bun attacks/run-live.ts
 
 demo-seed:
 	bun attacks/seed.ts
-
-proofs:
-	bun attacks/claims.ts
-	bun attacks/readme.ts
 
 deploy:
 	@DEPLOYER_KEY=$(call key,DEPLOYER_KEY) ETHERSCAN_API_KEY=$(call key,ETHERSCAN_API_KEY) contracts/script/deploy.sh

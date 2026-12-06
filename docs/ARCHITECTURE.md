@@ -52,4 +52,4 @@ The root name and every agent are listed in [`ens/manifest.json`](../ens/manifes
 - `attacks/exhibits.ts` writes permanent exhibit cheques once per contract address: open and long-dated, payable in 2099, stopped, cashed, past its stale date, and one to a consent fixture name. They are never touched again, so every refusal can be re-simulated at the latest block.
 - `attacks/run-live.ts` sends each live attack as a real transaction with a fixed gas limit, so it is mined and reverts, and writes `proofs/attacks.json` with the transaction and the exact call to re-simulate.
 - `attacks/claims.ts` writes `proofs/claims.json`; `attacks/readme.ts` renders the README tables from both files.
-- `verify/verify.mjs` (Node 20, viem only, no keys) re-checks all of it from public chain data. The same checks are exported by `verify/core.mjs` for the browser.
+- `verify/verify.mjs` (Node 20, viem only, no keys) re-checks every claim and every on-chain attack from public chain data, and that every other attack has its named test. The same checks are exported by `verify/core.mjs` for the browser.
