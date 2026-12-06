@@ -72,7 +72,7 @@ export function storeKey(name: string, pk: Hex, stack = 'rukka') {
 export const wallet = (account: PrivateKeyAccount) =>
   createWalletClient({ account, chain: sepolia, transport: fallback(rpcs.map((u) => http(u, { timeout: 60_000 }))) });
 
-export type TxRecord = { hash: Hex; status: 'success' | 'reverted'; gasUsed: string; block: string; from: Address; to: Address | null };
+type TxRecord = { hash: Hex; status: 'success' | 'reverted'; gasUsed: string; block: string; from: Address; to: Address | null };
 
 export type Manifest = {
   chainId: number;
@@ -100,7 +100,7 @@ export type NameEntry = {
   pruned?: boolean;
 };
 
-export const MANIFEST_PATH = here('manifest.json');
+const MANIFEST_PATH = here('manifest.json');
 
 export function loadManifest(): Manifest | null {
   return existsSync(MANIFEST_PATH) ? (JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) as Manifest) : null;

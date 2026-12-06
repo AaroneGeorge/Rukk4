@@ -31,7 +31,7 @@ import {
 } from './v2';
 
 /** ETH each key should hold (PLAN 2.3); topped up when below half. */
-export const FUNDING: Record<string, bigint> = {
+const FUNDING: Record<string, bigint> = {
   OWNER_KEY: parseEther('0.15'),
   CASHIER_KEY: parseEther('0.05'),
   SCOUT_1_KEY: parseEther('0.04'),
@@ -307,7 +307,7 @@ async function grant(ctx: Ctx, e: NameEntry, name: string, key: string, account:
   }
 }
 
-export function chequebookAddress(): Address | null {
+function chequebookAddress(): Address | null {
   if (process.env.CHEQUEBOOK) return getAddress(process.env.CHEQUEBOOK);
   const p = new URL('../../contracts/deployments/11155111.json', import.meta.url).pathname;
   if (!existsSync(p)) return null;

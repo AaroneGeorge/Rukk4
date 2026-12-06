@@ -22,15 +22,12 @@ export const registryAbi = parseAbi([
   'function setSubregistry(uint256 anyId, address registry)',
   'function register(string label, address owner, address registry, address resolver, uint256 roleBitmap, uint64 expiry) returns (uint256)',
   'function unregister(uint256 anyId)',
-  'function ownerOf(uint256 tokenId) view returns (address)',
   'function safeTransferFrom(address from, address to, uint256 id, uint256 value, bytes data)',
-  'function roles(uint256 resource, address account) view returns (uint256)',
   'error TransferDisallowed(uint256 tokenId, address from)',
   'error LabelAlreadyRegistered(string label)',
 ]);
 
 export const registrarAbi = parseAbi([
-  'function isAvailable(string) view returns (bool)',
   'function getRegisterPrice(string,uint64,address) view returns (uint256,uint256)',
   'function makeCommitment(string,address,bytes32,address,address,uint64,bytes32) pure returns (bytes32)',
   'function commit(bytes32)',
@@ -38,7 +35,7 @@ export const registrarAbi = parseAbi([
   'function register(string,address,bytes32,address,address,uint64,address,bytes32) returns (uint256)',
 ]);
 
-export const factoryAbi = parseAbi([
+const factoryAbi = parseAbi([
   'function deployProxy(address implementation, uint256 salt, bytes data) returns (address)',
   'event ProxyDeployed(address indexed sender, address indexed proxyAddress, uint256 salt, address implementation)',
 ]);
@@ -48,18 +45,14 @@ export const erc20Abi = parseAbi([
   'function approve(address,uint256) returns (bool)',
   'function transfer(address,uint256) returns (bool)',
   'function balanceOf(address) view returns (uint256)',
-  'function allowance(address,address) view returns (uint256)',
 ]);
 
 export const erc8004Abi = parseAbi([
   'function register(string agentURI) returns (uint256 agentId)',
-  'function setAgentURI(uint256 agentId, string agentURI)',
-  'function tokenURI(uint256 agentId) view returns (string)',
-  'function ownerOf(uint256 agentId) view returns (address)',
   'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)',
 ]);
 
-export const RegistryRole = {
+const RegistryRole = {
   REGISTRAR: 1n << 0n,
   UNREGISTER: 1n << 12n,
   RENEW: 1n << 16n,
@@ -79,7 +72,7 @@ export async function registryState(registry: Address, label: string) {
 }
 
 /** One PermissionedResolver per name: salt binds owner, name and generation, so a rebuild gets fresh addresses. */
-export function resolverSalt(owner: Address, name: string, generation: number): bigint {
+function resolverSalt(owner: Address, name: string, generation: number): bigint {
   const version = BigInt(keccak256(stringToHex(`${name}#${generation}`)));
   return BigInt(
     keccak256(
@@ -88,7 +81,7 @@ export function resolverSalt(owner: Address, name: string, generation: number): 
   );
 }
 
-export function userRegistrySalt(parent: string, generation: number): bigint {
+function userRegistrySalt(parent: string, generation: number): bigint {
   return BigInt(
     keccak256(
       encodeAbiParameters(

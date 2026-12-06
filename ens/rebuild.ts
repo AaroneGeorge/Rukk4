@@ -12,9 +12,9 @@ const generation = (prev?.generation ?? 0) + 1;
 
 if (dryRun) {
   console.log(`rebuild plan, generation ${generation}${prev ? ` (manifest has generation ${prev.generation})` : ''}:`);
-  const keys = Object.fromEntries(Object.entries(prev?.accounts ?? {}).map(([k, a]) => [`${k}_KEY`, { address: a }])) as never;
-  const ctx: Ctx = { m: structuredClone(prev ?? initManifest({}, generation)), keys, dryRun: true, plan: [] };
   if (!prev) throw new Error('no manifest.json; run setup.ts first');
+  const keys = Object.fromEntries(Object.entries(prev.accounts).map(([k, a]) => [`${k}_KEY`, { address: a }])) as never;
+  const ctx: Ctx = { m: structuredClone(prev), keys, dryRun: true, plan: [] };
   await converge(ctx);
   console.log(`${ctx.plan.length} steps. Nothing was sent.`);
 } else {

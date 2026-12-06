@@ -16,15 +16,15 @@ import { addresses, type NameEntry } from './chain';
 
 export const ROOT = process.env.RUKKA_ROOT ?? 'rukka.eth';
 export const PAYEE = process.env.RUKKA_PAYEE ?? 'dukaan.eth';
-export const AGENTS_URL = process.env.AGENTS_URL ?? 'https://rukka-agents.tailcdec7a.ts.net';
-export const SITE_URL = process.env.SITE_URL ?? 'https://rukka.pages.dev';
+const AGENTS_URL = process.env.AGENTS_URL ?? 'https://rukka-agents.tailcdec7a.ts.net';
+const SITE_URL = process.env.SITE_URL ?? 'https://rukka.pages.dev';
 export const CONSENT_DAYS = 365n;
 const USDC = 1_000000n;
 
 export type AgentSpec = { label: string; role: 'cashier' | 'scout'; key: string; policy: Policy; email?: string };
 
-export const cashierPolicy: Policy = { token: addresses.mockUSDC, maxPerCheque: 2n * USDC, maxPerDay: 60n * USDC, minStopWindow: 0 };
-export const scoutPolicy: Policy = { token: addresses.mockUSDC, maxPerCheque: 2n * USDC, maxPerDay: 30n * USDC, minStopWindow: 900 };
+const cashierPolicy: Policy = { token: addresses.mockUSDC, maxPerCheque: 2n * USDC, maxPerDay: 60n * USDC, minStopWindow: 0 };
+const scoutPolicy: Policy = { token: addresses.mockUSDC, maxPerCheque: 2n * USDC, maxPerDay: 30n * USDC, minStopWindow: 900 };
 
 export function scoutSpec(n: number): AgentSpec {
   return { label: `scout-${n}`, role: 'scout', key: `SCOUT_${n}_KEY`, policy: scoutPolicy };
@@ -61,7 +61,7 @@ function context(a: AgentSpec, name: string): string {
   ].join('\n');
 }
 
-export function preferenceRecord(): Hex {
+function preferenceRecord(): Hex {
   return eip155Interop(11155111n, addresses.mockUSDC);
 }
 
