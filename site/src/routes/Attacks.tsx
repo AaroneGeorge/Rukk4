@@ -38,7 +38,7 @@ async function rerun(a: Attack, rukka: Address | undefined): Promise<Outcome> {
       return {
         state: 'refused',
         name: a.error,
-        plain: `Sourcify’s verified ABI: ${r.checked.join(', ')} take no payee address (their only address inputs: ${r.otherInputs.join(', ')}).`,
+        plain: `Sourcify’s verified ABI: ${r.checked.join(', ')} take no payee address (their only address inputs: ${r.addressInputs.join(', ')}).`,
         expected: true,
       };
     } catch (err) {

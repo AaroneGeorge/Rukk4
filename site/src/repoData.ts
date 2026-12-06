@@ -16,30 +16,22 @@ const asAddress = (v: unknown): Address | null => (typeof v === 'string' && isAd
 
 export const DEPLOYED_AT: Address | null = asAddress(deployment.Rukka);
 
-export const DEPLOY_BLOCK: bigint | null = (() => {
-  const b = deployment.blockNumber ?? deployment.block ?? deployment.deployBlock;
-  return typeof b === 'number' || typeof b === 'string' ? BigInt(b) : null;
-})();
+export const DEPLOY_BLOCK: bigint | null = typeof deployment.block === 'number' ? BigInt(deployment.block) : null;
 
 export type AgentEntry = { name: string; role: string; resolver: Address | null; key: Address | null; agentId: string | null };
 
+const manifestNames = Object.entries((manifest.names ?? {}) as Record<string, Json>);
+
 export const AGENTS: AgentEntry[] = (() => {
-  const raw = manifest.names ?? manifest.agents;
-  const out: AgentEntry[] = [];
-  const add = (name: unknown, entry: Json) => {
-    if (typeof name !== 'string' || !name.endsWith(`.${ROOT_NAME}`)) return;
-    const erc8004 = (entry.erc8004 ?? {}) as Json;
-    const id = entry.agentId ?? entry.erc8004Id ?? erc8004.agentId ?? erc8004.id;
-    out.push({
+  const out = manifestNames
+    .filter(([name]) => name.endsWith(`.${ROOT_NAME}`))
+    .map(([name, e]) => ({
       name,
-      role: typeof entry.role === 'string' ? entry.role : name.split('.')[0]!.replace(/-\d+$/, ''),
-      resolver: asAddress(entry.resolver),
-      key: asAddress(entry.key) ?? asAddress(entry.address) ?? asAddress(entry.account),
-      agentId: typeof id === 'string' || typeof id === 'number' ? String(id) : null,
-    });
-  };
-  if (Array.isArray(raw)) for (const a of raw) add(typeof a === 'string' ? a : (a as Json)?.name, typeof a === 'object' && a ? (a as Json) : {});
-  else if (raw && typeof raw === 'object') for (const [k, a] of Object.entries(raw)) add((a as Json)?.name ?? k, typeof a === 'object' && a ? (a as Json) : {});
+      role: String(e.role),
+      resolver: asAddress(e.resolver),
+      key: asAddress(e.address),
+      agentId: typeof e.agentId === 'string' ? e.agentId : null,
+    }));
   if (out.length) return out;
   return ['cashier', 'scout-1', 'scout-2', 'scout-3'].map((l) => ({
     name: `${l}.${ROOT_NAME}`,
@@ -51,9 +43,7 @@ export const AGENTS: AgentEntry[] = (() => {
 })();
 
 export const FIXTURE_NAMES: string[] = (() => {
-  const raw = manifest.fixtures ?? manifest.fixture ?? manifest.payee;
-  const names = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  const out = names.map((n) => (typeof n === 'string' ? n : (n as Json)?.name)).filter((n): n is string => typeof n === 'string');
+  const out = manifestNames.filter(([, e]) => e.role === 'payee').map(([name]) => name);
   return out.length ? out : ['dukaan.eth'];
 })();
 

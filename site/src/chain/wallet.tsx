@@ -3,7 +3,7 @@ import { sepolia } from 'viem/chains';
 import { createConfig, injected, WagmiProvider } from 'wagmi';
 import { transport } from './clients';
 
-export const wagmiConfig = createConfig({
+const wagmiConfig = createConfig({
   chains: [sepolia],
   connectors: [injected()],
   transports: { [sepolia.id]: transport() },

@@ -7,7 +7,7 @@ import { plainReason } from './reasons';
 
 export type Refusal = { name: string; plain: string; raw: string };
 
-export function refusalOf(err: unknown): Refusal | null {
+function refusalOf(err: unknown): Refusal | null {
   const d = decodeRukkaError(err);
   if (!d) return null;
   return { name: d.name, plain: plainReason(d), raw: formatDecodedError(d) };

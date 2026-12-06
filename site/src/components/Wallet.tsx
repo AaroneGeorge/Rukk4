@@ -3,7 +3,7 @@ import { useAccount, useConnect, useDisconnect, useSwitchChain } from 'wagmi';
 import { toast } from 'sonner';
 import { short } from '../lib/format';
 
-export const hasInjectedWallet = () => typeof window !== 'undefined' && !!(window as { ethereum?: unknown }).ethereum;
+const hasInjectedWallet = () => typeof window !== 'undefined' && !!(window as { ethereum?: unknown }).ethereum;
 
 export function useWallet() {
   const { address, chainId, isConnected } = useAccount();

@@ -8,7 +8,7 @@ const MONEY_PATH = ['write', 'writeAs', 'cash'];
 const NOT_A_PAYEE = ['token', 'funder'];
 
 /** Reads the ABI Sourcify verified for the chequebook and lists every address input of write, writeAs and cash. */
-export async function payeeAddressInputs(rukka: Address): Promise<{ checked: string[]; payeeInputs: string[]; otherInputs: string[] }> {
+export async function payeeAddressInputs(rukka: Address): Promise<{ checked: string[]; payeeInputs: string[]; addressInputs: string[] }> {
   const r = await fetch(`${SOURCIFY}/v2/contract/${CHAIN_ID}/${rukka}?fields=abi`, { signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`Sourcify answered ${r.status}`);
   const { abi } = (await r.json()) as { abi: AbiItem[] };
@@ -17,6 +17,6 @@ export async function payeeAddressInputs(rukka: Address): Promise<{ checked: str
   return {
     checked: fns.map((f) => f.name!),
     payeeInputs: addressInputs.filter((n) => !NOT_A_PAYEE.includes(n.split('.')[1]!)),
-    otherInputs: addressInputs,
+    addressInputs,
   };
 }

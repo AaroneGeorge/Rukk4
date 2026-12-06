@@ -7,7 +7,7 @@ import { Addr, ErrorNote, Loading } from './ui';
 
 type Verdict = { ok: boolean; because: string };
 
-export function payableVerdict(v: Inspection): Verdict {
+function payableVerdict(v: Inspection): Verdict {
   if (!v.readable)
     return { ok: false, because: 'a contract cannot read this name: it has no resolver, or its records live off-chain. The chequebook refuses to write to it.' };
   if (v.payTo === zeroAddress)
@@ -22,7 +22,7 @@ export function payableVerdict(v: Inspection): Verdict {
   return { ok: true, because: 'the contract can read the name, it has an address to pay, and at least one account it lists has signed consent to cash.' };
 }
 
-export function VerdictLine({ verdict }: { verdict: Verdict }) {
+function VerdictLine({ verdict }: { verdict: Verdict }) {
   return (
     <div className={`verdict ${verdict.ok ? 'yes' : 'no'}`} role="status">
       <div className="verdict-head">

@@ -70,9 +70,7 @@ async function askDesk(name: string): Promise<DeskReply> {
   let body: Record<string, unknown> | null = null;
   try {
     body = JSON.parse(text) as Record<string, unknown>;
-  } catch {
-    body = null;
-  }
+  } catch {}
   return { ok: r.ok, status: r.status, body, text };
 }
 

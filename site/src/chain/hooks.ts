@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { erc20Abi, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
+import { erc20Abi, zeroAddress, type Address, type Hex } from 'viem';
 import {
   chequebookOf,
   NO_PREFERENCE,
@@ -15,8 +15,6 @@ import {
 import { ROOT_NAME } from '../config';
 import { DEPLOY_BLOCK, DEPLOYED_AT } from '../repoData';
 import { publicClient } from './clients';
-
-const tenderAbi = parseAbi(['function tender() view returns (address[])']);
 
 /** Public nodes sometimes hang; a read that takes longer than this fails into a "retry" state instead of spinning. */
 function within<T>(ms: number, what: string, p: Promise<T>): Promise<T> {
@@ -44,7 +42,7 @@ export function useTender() {
     queryKey: ['tender', rukka?.address],
     enabled: !!rukka,
     queryFn: async (): Promise<Token[]> => {
-      const list = await publicClient.readContract({ address: rukka!.address, abi: tenderAbi, functionName: 'tender' });
+      const list = await publicClient.readContract({ address: rukka!.address, abi: rukkaAbi, functionName: 'tender' });
       return Promise.all(
         list.map(async (address) => {
           const [symbol, decimals] = await Promise.all([
