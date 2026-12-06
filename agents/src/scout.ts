@@ -80,6 +80,7 @@ export async function a2aTarget(endpoint: string): Promise<{ card?: Partial<Agen
 
 async function callA2a(endpoint: string, scout: string): Promise<Call> {
   const { card, url } = await a2aTarget(endpoint);
+  if ((card as { preferredTransport?: string } | undefined)?.preferredTransport === 'MCP') return callMcp(url);
   const request = questionFor(card, scout);
   try {
     const r = await sendMessage(url, [{ kind: 'text', text: request }]);
