@@ -2,7 +2,7 @@
 
 ## Five minutes
 
-1. Open `/attacks` on the site and press **Re-run in my browser**: every refusal is simulated against Sepolia now.
+1. Open `/attacks` on the site and press **Re-run in my browser**: every on-chain refusal is re-simulated against Sepolia now; the rest are marked test only.
 2. Open `/write`, type any Sepolia ENS name and read what the contract will read. Press **Ask the desk** (no wallet) or write your own cheque.
 3. Open the cheque. On Etherscan the `write` call holds a name and no address. Press **Cash** from your wallet: refused, with the reason.
 4. Run `make verify` from a fresh clone (Node 20, no keys). It prints one PASS or FAIL line per claim and per attack and exits non-zero on any FAIL.

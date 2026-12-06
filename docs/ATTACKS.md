@@ -8,7 +8,7 @@ Every way we could think of to make Rukka pay the wrong party, and the refusal e
 - **S**: a row on the site's `/attacks` page with a **Re-run in my browser** button.
 - **B**: a `bun test` in `agents/` and a live call to the public agent.
 
-The live attacks target permanent exhibit cheques that are never touched again (one payable in 2099, one open and long-dated, one cashed, one stopped, one past its stale date, one to a consent fixture name), so each refusal can be re-checked at the latest block without an archive node. Their ids are in [`proofs/exhibits.json`](../proofs/exhibits.json).
+The live attacks target permanent exhibit cheques that are never touched again (one payable in 2099, one open and long-dated, one cashed, one stopped, one past its stale date, one to a consent fixture name, one to a preference fixture name that lists the same token at index 0 and 1), so each refusal can be re-checked at the latest block without an archive node. Their ids are in [`proofs/exhibits.json`](../proofs/exhibits.json).
 
 <!-- attacks:start -->
 | # | Attack | Refusal | Shown as | Test | Live on Sepolia |
