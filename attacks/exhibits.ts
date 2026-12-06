@@ -1,18 +1,21 @@
-import { encodeFunctionData, keccak256, stringToHex, type Address, type Hex, type LocalAccount } from 'viem';
+import { concat, encodeFunctionData, keccak256, stringToHex, type Address, type Hex, type LocalAccount } from 'viem';
 import {
   accountsKey,
   consentDomain,
   consentTypes,
   dnsEncode,
   encodeAccounts,
+  eip155Interop,
   encodeProof,
   findResolver,
   namehash,
   NO_PREFERENCE,
   permissionedResolverAbi,
   proofKey,
+  RukkaKey,
   setter,
   SEPOLIA_CHAIN_ID,
+  signConsent,
 } from '../sdk/src';
 import {
   account,
@@ -36,6 +39,7 @@ import {
 } from './lib';
 
 export const CONSENT_FIXTURE = `consent-fixture.${NAMES.payee}`;
+export const PREFERENCE_FIXTURE = `preference-fixture.${NAMES.payee}`;
 const PAYABLE_2099 = 4_070_908_800n;
 const LIFE = 360n * DAY;
 
@@ -142,6 +146,35 @@ export async function ensureExhibits(): Promise<Exhibits> {
   const staleAfter = (await rukka.getCheque(BigInt(ex.cheques.stale!))).staleAfter;
   while ((await now()) <= staleAfter) await Bun.sleep(12_000);
   console.log('  "stale" exhibit is now past its stale date');
+  return ex;
+}
+
+/**
+ * A payee whose ENSIP-31 record lists the cheque's own token twice (index 0 and 1), so "a later entry" is refused
+ * whatever the till holds. The payee agent is its one listed account, with a valid consent.
+ */
+export async function ensurePreferenceExhibit(ex: Exhibits): Promise<Exhibits> {
+  if (ex.cheques.preference) return ex;
+  const payeeOwner = account('PAYEE_OWNER_KEY');
+  const payeeAgent = account('PAYEE_AGENT_KEY');
+  const resolver = await findResolver(pub, NAMES.payee);
+  if (!resolver) throw new Error(`${NAMES.payee} has no resolver`);
+  const consent = await signConsent({ account: payeeAgent, node: namehash(PREFERENCE_FIXTURE), expiresAt: (await now()) + 365n * DAY });
+  const token = eip155Interop(SEPOLIA_CHAIN_ID, MOCK_USDC);
+  const calls = [
+    setter.address(PREFERENCE_FIXTURE, 60n, payeeOwner.address),
+    setter.text(PREFERENCE_FIXTURE, 'description', 'Test fixture for the Rukka attack suite: a payment preference that lists the same token at index 0 and 1.'),
+    setter.data(PREFERENCE_FIXTURE, accountsKey(), encodeAccounts([payeeAgent.address])),
+    setter.data(PREFERENCE_FIXTURE, consent.key, consent.value),
+    setter.data(PREFERENCE_FIXTURE, RukkaKey.preference, concat([token, token])),
+  ];
+  const data = encodeFunctionData({ abi: permissionedResolverAbi, functionName: 'multicall', args: [calls] });
+  ex.txs.preferenceFixture = (await sendOk(payeeOwner, { to: resolver, data }, `records on ${PREFERENCE_FIXTURE}`)).hash;
+  const t = await now();
+  const w = await writeCheque(exhibitDrawer(), PREFERENCE_FIXTURE, t, t + LIFE, 'rukka exhibit: preference');
+  ex.cheques.preference = w.id.toString();
+  ex.txs.write_preference = w.hash;
+  writeJson(EXHIBITS_FILE, ex);
   return ex;
 }
 

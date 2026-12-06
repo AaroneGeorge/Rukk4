@@ -35,7 +35,7 @@ function deployedRukka(): Address {
 }
 export const RUKKA = (process.env.RUKKA_ADDRESS as Address | undefined) ?? deployedRukka();
 
-export const manifest = readJson<{ root: string; accounts: Record<string, Address>; names: Record<string, { role?: string; pruned?: boolean }> }>(
+export const manifest = readJson<{ root: string; accounts: Record<string, Address>; names: Record<string, { role?: string; pruned?: boolean; resolver?: Address | null }> }>(
   'ens/manifest.json',
 );
 const root = process.env.RUKKA_ROOT ?? manifest.root;
@@ -56,12 +56,13 @@ export function agentNames(): { name: string; role: string }[] {
 
 const rpcs = [
   process.env.SEPOLIA_RPC_URL,
-  'https://sepolia.gateway.tenderly.co',
   'https://ethereum-sepolia-rpc.publicnode.com',
+  'https://sepolia.gateway.tenderly.co',
   'https://sepolia.drpc.org',
 ].filter((u): u is string => !!u);
 
-export const pub = createPublicClient({ chain: sepolia, transport: fallback(rpcs.map((u) => http(u, { timeout: 30_000 }))) });
+const transport = fallback(rpcs.map((u) => http(u, { timeout: 30_000 })));
+export const pub = createPublicClient({ chain: sepolia, transport });
 export const rukka = createRukka({ address: RUKKA, publicClient: pub as never });
 
 /** A private key from the environment, else from the server's secret store. Never printed. */
@@ -88,7 +89,7 @@ export type Mined = { hash: Hex; status: 'success' | 'reverted'; block: bigint; 
 export const REFUSAL_GAS = 3_000_000n;
 
 export async function send(from: LocalAccount, call: Call & { value?: bigint }, gas: bigint): Promise<Mined> {
-  const wallet = createWalletClient({ account: from, chain: sepolia, transport: http(rpcs[0]) });
+  const wallet = createWalletClient({ account: from, chain: sepolia, transport });
   const nonce = await pub.getTransactionCount({ address: from.address, blockTag: 'pending' });
   const hash = await wallet.sendTransaction({ ...call, gas, nonce });
   const r = await pub.waitForTransactionReceipt({ hash, timeout: 180_000 });

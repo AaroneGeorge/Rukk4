@@ -10,7 +10,7 @@ import {
   setter,
 } from '../sdk/src';
 import { buildAttacks, type Attack } from './catalog';
-import { consentAttackers, ensureExhibits, exhibitDrawer } from './exhibits';
+import { consentAttackers, ensureExhibits, ensurePreferenceExhibit, exhibitDrawer } from './exhibits';
 import { resolve } from 'node:path';
 import { account, DAY, MOCK_USDC, NAMES, now, PROOFS, pub, REFUSAL_GAS, ROOT, RUKKA, rukka, rukkaCall, send, simulate, USDC, writeJson, type Call } from './lib';
 
@@ -25,16 +25,12 @@ async function preferenceIndexes(record: Hex) {
   const earliest = payable.indexOf(true);
   return {
     earliest: earliest < 0 ? undefined : BigInt(earliest),
-    later: earliest < 0 ? undefined : (() => {
-      const i = payable.indexOf(true, earliest + 1);
-      return i < 0 ? undefined : BigInt(i);
-    })(),
     notPayable: BigInt(payable.indexOf(false) >= 0 ? payable.indexOf(false) : payable.length),
   };
 }
 
 async function main() {
-  const ex = await ensureExhibits();
+  const ex = await ensurePreferenceExhibit(await ensureExhibits());
   const id = (k: string) => BigInt(ex.cheques[k]!);
   const t = await now();
   const memo = (s: string) => keccak256(stringToHex(`rukka attack: ${s}`));
@@ -90,9 +86,7 @@ async function main() {
       ? [{ id: '19', from: () => account('PAYEE_OWNER_KEY'), call: async () => rukkaCall('cash', [id('open'), earliestOrNone]) }]
       : []),
     { id: '20', from: payeeAgent, call: async () => rukkaCall('cash', [id('open'), pref.notPayable]) },
-    ...(pref.later !== undefined
-      ? [{ id: '21a', from: payeeAgent, call: async () => rukkaCall('cash', [id('open'), pref.later!]) }]
-      : []),
+    { id: '21a', from: payeeAgent, call: async () => rukkaCall('cash', [id('preference'), 1n]) },
     ...(pref.earliest !== undefined
       ? [{ id: '21b', from: payeeAgent, call: async () => rukkaCall('cash', [id('open'), NO_PREFERENCE]) }]
       : []),
