@@ -11,7 +11,7 @@ import { readJson, writeJson } from './store.ts';
 
 const API = 'https://api.agentmail.to/v0';
 
-export const NO_ADDRESS_REPLY = 'A Rukka cheque has no address field. To change where you are paid, edit your own name.';
+const NO_ADDRESS_REPLY = 'A Rukka cheque has no address field. To change where you are paid, edit your own name.';
 
 export type MailMessage = {
   message_id: string;

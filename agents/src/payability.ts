@@ -1,4 +1,4 @@
-import { type Address } from 'viem';
+import type { Address } from 'viem';
 import { proofKey } from '../../sdk/src/consent.ts';
 import { isNormalized } from '../../sdk/src/dns.ts';
 import { describeInterop } from '../../sdk/src/preference.ts';
@@ -6,7 +6,7 @@ import { pub } from './chain.ts';
 import { USDC } from './config.ts';
 import { coinPick, consentOf, inspect, tenderTokens } from './rukka.ts';
 
-export type AccountCheck = { account: Address; status: string; delegated7702: boolean; fix?: string };
+type AccountCheck = { account: Address; status: string; delegated7702: boolean; fix?: string };
 
 export type Payability = {
   name: string;

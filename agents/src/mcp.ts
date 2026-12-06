@@ -1,6 +1,5 @@
-import type { Cashier } from './cashier.ts';
-import { chequesFor } from './cashier.ts';
-import { RpcError } from './a2a.ts';
+import { RPC, RpcError } from './a2a.ts';
+import { chequesFor, type Cashier } from './cashier.ts';
 import { config, names } from './config.ts';
 import { payability } from './payability.ts';
 
@@ -53,7 +52,7 @@ export async function handleMcp(req: Request, cashier: Cashier): Promise<Respons
   try {
     body = await req.json();
   } catch {
-    return Response.json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+    return Response.json({ jsonrpc: '2.0', id: null, error: { code: RPC.parse, message: 'Parse error' } });
   }
   if (body.id === undefined) return new Response(null, { status: 202 });
   const ok = (result: unknown) => Response.json({ jsonrpc: '2.0', id: body.id, result });
@@ -82,13 +81,13 @@ export async function handleMcp(req: Request, cashier: Cashier): Promise<Respons
           const r = await cashier.desk(name, ip, typeof args.memo === 'string' ? args.memo.slice(0, 500) : '');
           return ok({ ...text(`Wrote cheque ${r.chequeId}: 1 test USDC payable to ${r.name}. ${r.page}`), structuredContent: r });
         }
-        return Response.json({ jsonrpc: '2.0', id: body.id, error: { code: -32602, message: `Unknown tool: ${body.params?.name}` } });
+        return Response.json({ jsonrpc: '2.0', id: body.id, error: { code: RPC.invalidParams, message: `Unknown tool: ${body.params?.name}` } });
       } catch (e) {
         const reason = e instanceof RpcError ? `${e.message}${(e.data as { reason?: string })?.reason ? `: ${(e.data as { reason: string }).reason}` : ''}` : e instanceof Error ? e.message : 'failed';
         return ok(text(reason, true));
       }
     }
     default:
-      return Response.json({ jsonrpc: '2.0', id: body.id, error: { code: -32601, message: `Method not found: ${body.method}` } });
+      return Response.json({ jsonrpc: '2.0', id: body.id, error: { code: RPC.methodNotFound, message: `Method not found: ${body.method}` } });
   }
 }

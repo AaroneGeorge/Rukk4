@@ -21,7 +21,7 @@ export function clearFailure(response: string): string | undefined {
   return undefined;
 }
 
-/** Fallback without a model key: non-empty, not an error, more than 40 characters. */
+/** Fallback when no model key is set. */
 export function heuristic(response: string): Verdict {
   const t = response.trim();
   const failure = clearFailure(t);

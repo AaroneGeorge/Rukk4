@@ -1,11 +1,9 @@
 import { decodeFunctionResult, encodeFunctionData, getAddress, size, type Address, type Hex } from 'viem';
 import { resolverProfileAbi as profile, universalResolverAbi as urAbi } from '../../sdk/src/abi.ts';
-import { decodeAccounts } from '../../sdk/src/consent.ts';
+import { accountsKey, decodeAccounts } from '../../sdk/src/consent.ts';
 import { dnsEncode, namehash } from '../../sdk/src/dns.ts';
+import { SEPOLIA_COIN_TYPE, UNIVERSAL_RESOLVER } from '../../sdk/src/ens.ts';
 import { pub } from './chain.ts';
-
-export const UNIVERSAL_RESOLVER = '0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe' as const;
-const SEPOLIA_COIN = 0x80000000n | 11155111n;
 
 async function resolve(name: string, data: Hex): Promise<Hex | undefined> {
   try {
@@ -28,9 +26,9 @@ export async function data(name: string, key: string): Promise<Hex> {
 
 export async function addr(name: string): Promise<Address | undefined> {
   const node = namehash(name);
-  const coin = await resolve(name, encodeFunctionData({ abi: profile, functionName: 'addr', args: [node, SEPOLIA_COIN] }));
+  const coin = await resolve(name, encodeFunctionData({ abi: profile, functionName: 'addr', args: [node, SEPOLIA_COIN_TYPE] }));
   if (coin) {
-    const raw = decodeFunctionResult({ abi: profile, functionName: 'addr', args: [node, SEPOLIA_COIN], data: coin }) as Hex;
+    const raw = decodeFunctionResult({ abi: profile, functionName: 'addr', args: [node, SEPOLIA_COIN_TYPE], data: coin }) as Hex;
     if (size(raw) === 20) return getAddress(raw);
   }
   const eth = await resolve(name, encodeFunctionData({ abi: profile, functionName: 'addr', args: [node] }));
@@ -40,5 +38,5 @@ export async function addr(name: string): Promise<Address | undefined> {
 }
 
 export async function accounts(name: string): Promise<Address[]> {
-  return decodeAccounts(await data(name, 'accounts[11155111]'));
+  return decodeAccounts(await data(name, accountsKey()));
 }

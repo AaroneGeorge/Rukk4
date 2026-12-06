@@ -52,7 +52,7 @@ export function isPublicUrl(raw: string): boolean {
   return true;
 }
 
-export type Call = { kind: 'a2a' | 'mcp'; request: string; response: string; ok: boolean; a2aUrl?: string; raw?: string };
+type Call = { kind: 'a2a' | 'mcp'; request: string; response: string; ok: boolean; a2aUrl?: string; raw?: string };
 
 function cardUrl(endpoint: string) {
   return /\.json($|\?)/.test(endpoint) ? endpoint : `${endpoint.replace(/\/+$/, '')}/.well-known/agent-card.json`;
@@ -129,7 +129,7 @@ async function cashableAccount(name: string): Promise<Address | undefined> {
 }
 
 /** The agent's public endpoint to call: A2A first, else MCP. */
-export function endpointOf(c: Pick<Candidate, 'a2a' | 'mcp'>): { kind: 'a2a' | 'mcp'; url: string } | undefined {
+function endpointOf(c: Pick<Candidate, 'a2a' | 'mcp'>): { kind: 'a2a' | 'mcp'; url: string } | undefined {
   if (c.a2a && isPublicUrl(c.a2a)) return { kind: 'a2a', url: c.a2a };
   if (c.mcp && isPublicUrl(c.mcp)) return { kind: 'mcp', url: c.mcp };
   return undefined;
