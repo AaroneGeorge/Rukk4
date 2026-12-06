@@ -7,6 +7,8 @@
 **Agents:** https://rukka-agents.tailcdec7a.ts.net (cashier A2A card at `/a2a/cashier/.well-known/agent-card.json`, public log at `/log`)
 <!-- links:end -->
 
+![A paid Rukka cheque, payable to dukaan.eth](docs/img/cheque.png)
+
 ## For judges: 5 minutes
 
 1. **(30 s)** Open `/attacks` on the site and press **Re-run in my browser**: every on-chain refusal is re-simulated against Sepolia now; the rest are marked test only.
@@ -42,6 +44,12 @@ MetaMask may warn on these new domains; the site works read-only without a walle
                                                          ▼
                                     token transfer to the name's address record, never to msg.sender
 ```
+
+## Screens
+
+| Board | Agents | For judges |
+|---|---|---|
+| ![The board: counters and the latest cheques](docs/img/board.png) | ![The agents page: each agent's records and policy](docs/img/agents.png) | ![The judges page](docs/img/judges.png) |
 
 ## Why a cheque when x402 is instant
 
